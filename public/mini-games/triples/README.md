@@ -6,7 +6,7 @@ TileSchool opens Triples directly. The Angular shell loads this game in a sandbo
 | --- | --- |
 | `settings.js` → `rules` | Board size, move budget, minimum starting empty spaces, distance-based scoring, the black tile's gray-tile rule, shuffle sampling, color spacing, and drag threshold. |
 | `settings.js` → `copy` | Title, interface labels, accessibility labels, and status messages. Keep any named placeholders such as `{limit}` and `{groups}` where you want their values inserted. |
-| `settings.js` → `families` | Organ, condition, care label, reference link and note, family swatch, transparent PNG filename in `public/assets/triples/organs`. Use unique IDs and six-digit hex colors. Use `\n` to break a label across lines. |
+| `organ-statements.js` | Edit the `facts` list under each organ to change its in-game statements. Each entry includes the organ name, a color, and an artwork filename. Use unique IDs and six-digit hex colors. Use `\n` to break a tile label across lines. |
 | `settings.js` → `art` | Black and gray tile colors. |
 | `theme.css` | Font import and families, font sizes, weights, gaps, margins, board width, colors, corners, active scale, and animation timings. |
 | `game.js`, `game.css`, `index.html` | Game rules, presentation selectors, and page structure. |

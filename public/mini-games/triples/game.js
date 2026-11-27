@@ -38,13 +38,6 @@ if (
     'Check the board size, family count, empty spaces, move limit, and shuffle samples in settings.js.',
   );
 }
-const examples = families.map(({ organ, condition, care, source, note }) => [
-  organ,
-  condition,
-  care,
-  source,
-  note,
-]);
 const labelTypes = copy.roles;
 
 function format(text, values) {
@@ -57,20 +50,6 @@ function plainLabel(text) {
 
 document.title = copy.title;
 const organFact = document.querySelector('#organ-fact');
-// document.querySelector('#reference-title').textContent = copy.reference;
-
-const reference = document.querySelector('#reference');
-for (const [organ, condition, care, url, note] of examples) {
-  const item = document.createElement('li');
-  item.textContent =
-    [organ, condition, care].map(plainLabel).join(' → ') + '. ' + (note ? note + ' ' : '');
-  // const link = document.createElement('a');
-  // link.href = url;
-  // link.textContent = copy.source;
-  // item.append(link);
-  // reference.append(item);
-}
-
 const tileLabels = new Map();
 const colors = families.map((family) => family.id);
 const familyTileColors = families.map((family) => family.tileColor);
@@ -242,7 +221,7 @@ function setTileLabel(position, familyIndex, role) {
   const family = families[familyIndex];
   tileLabels.set(position, {
     role,
-    text: role === 3 ? family.organ : examples[familyIndex][role],
+    text: role === 1 || role === 2 ? family.facts[role] : family.organ,
     type: labelTypes[role],
     organ: role === 0 ? family.art : null,
     fact: family.facts[role],
@@ -832,7 +811,7 @@ function render(animateNewHoles = true) {
     }
     const label = tileLabels.get(index);
     const hideLabel = !label?.organ && index !== selected && !partner;
-    const description = label ? label.type + (hideLabel ? '' : ', ' + plainLabel(label.text)) : '';
+    const description = label ? label.type + (hideLabel || !label.text ? '' : ', ' + plainLabel(label.text)) : '';
     button.setAttribute(
       'aria-label',
       (tile === 'fixed'

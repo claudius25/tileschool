@@ -8,6 +8,7 @@
   const blackTile = intro.querySelector('#intro-black');
   const yellow = intro.querySelector('#intro-yellow');
   const blue = intro.querySelector('#intro-blue');
+  const red = intro.querySelector('#intro-red');
   const gesture = intro.querySelector('.intro-gesture');
   const lessonPanel = intro.querySelector('.intro-lesson');
   const skipButton = intro.querySelector('#intro-skip');
@@ -21,6 +22,7 @@
   showTileFace(partners[1].firstElementChild, tiles[heart.id]);
   showTileFace(board.querySelector('#intro-yellow .tile-face'), { color: TILE_COLORS.kidney });
   showTileFace(board.querySelector('#intro-blue .tile-face'), { color: TILE_COLORS.stomach });
+  showTileFace(board.querySelector('#intro-red .tile-face'), { color: TILE_COLORS.bladder });
   target.disabled = true;
 
   let drag = null;
@@ -58,14 +60,15 @@
       // Storage may be disabled for this page.
     }
   });
-  function placePracticeTiles({ yellowAt = 4, blueAt = 7, heartAt, partnerAt, targetAt = 13, blackAt }) {
-    const positions = { [yellowAt]: yellow, [blueAt]: blue, [targetAt]: target, 12: source };
+  function placePracticeTiles({ yellowAt = 4, blueAt = 7, redAt = 2, heartAt, partnerAt, targetAt = 13, blackAt }) {
+    const positions = { [yellowAt]: yellow, [blueAt]: blue, [redAt]: red, [targetAt]: target, 12: source };
     const place = (index, tile, label) => {
       positions[index] = tile;
       tile.setAttribute('aria-label', `${label}, row ${Math.floor(index / 4) + 1}, column ${index % 4 + 1}`);
     };
     place(yellowAt, yellow, 'Yellow tile');
     place(blueAt, blue, 'Blue tile');
+    place(redAt, red, 'Red tile');
     if (heartAt !== undefined) place(heartAt, partners[0], 'Heart');
     place(partnerAt, partners[1], lesson === 4 ? 'Gray tile' : 'Matching tile');
     if (blackAt !== undefined) place(blackAt, blackTile, 'Black tile');
@@ -148,7 +151,7 @@
 
   function showRouteLesson() {
     lesson = 3;
-    placePracticeTiles({ yellowAt: 9, blueAt: 13, heartAt: 7, partnerAt: 11, targetAt: 3 });
+    placePracticeTiles({ yellowAt: 9, blueAt: 13, redAt: 14, heartAt: 7, partnerAt: 11, targetAt: 3 });
     board.classList.add('route-lesson');
     resetLesson('Slide around a corner');
   }
