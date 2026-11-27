@@ -1,6 +1,6 @@
 'use strict';
 
-{
+if (!playground) {
   const intro = document.querySelector('.intro');
   const board = intro.querySelector('.intro-board');
   const source = intro.querySelector('#intro-source');

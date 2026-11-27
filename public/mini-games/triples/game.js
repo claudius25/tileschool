@@ -1,5 +1,8 @@
 'use strict';
 
+const playground = new URLSearchParams(window.location.search).get('playground') === '1';
+const playgroundProfile = { size: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
+
 const { rules, copy, art, families, difficulty, factFonts } = TRIPLES_SETTINGS;
 const difficultyProfiles = difficulty.levels.map((level) => ({
   size: level.size ?? rules.size,
@@ -48,7 +51,7 @@ function plainLabel(text) {
   return text.replaceAll('-\n', '').replaceAll('\n', ' ');
 }
 
-document.title = copy.title;
+document.title = playground ? 'Triples Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const tileLabels = new Map();
 const colors = families.map((family) => family.id);
@@ -213,7 +216,7 @@ function prepareBoard(profile) {
   fourTilesOption.disabled = countGroups(4) < 1;
   if (fourTilesOption.disabled) groupSizeControl.value = '3';
   groupSize = profile.groupSize ?? Number(groupSizeControl.value);
-  groupCount = countGroups(groupSize);
+  groupCount = playground ? 1 : countGroups(groupSize);
   board.querySelectorAll('.hole-dust').forEach((effect) => effect.remove());
 }
 
@@ -234,11 +237,7 @@ function rollDiamondMove(window) {
   return first + Math.floor(Math.random() * (last - first + 1));
 }
 
-function newBoard(profile = activeProfile) {
-  prepareBoard(profile);
-  diamondAt = rollDiamondMove(profile.diamondWindow);
-  diamondPosition = null;
-  diamondCollected = false;
+function shuffledBoard() {
   const emptyCount = size * size - groupCount * groupSize - 1;
   const activeColors = chooseBoardColors();
   const deck = activeColors.flatMap((color) => Array(groupSize).fill(color));
@@ -255,7 +254,23 @@ function newBoard(profile = activeProfile) {
       bestPenalty = penalty;
     }
   }
-  cells = bestBoard;
+  return bestBoard;
+}
+
+function playgroundBoard() {
+  const layout = Array(size * size).fill(null);
+  const yellow = colors[familyTileColors.indexOf(TILE_COLORS.kidney)];
+  for (const position of [7, 9, 19]) layout[position] = yellow;
+  layout[28] = 'black';
+  return layout;
+}
+
+function newBoard(profile = activeProfile) {
+  prepareBoard(playground ? playgroundProfile : profile);
+  diamondAt = rollDiamondMove(activeProfile.diamondWindow);
+  diamondPosition = null;
+  diamondCollected = false;
+  cells = playground ? playgroundBoard() : shuffledBoard();
   tileLabels.clear();
   colors.forEach((color, index) => {
     const positions = cells.flatMap((tile, position) => (tile === color ? [position] : []));
@@ -380,7 +395,7 @@ function play(index, route) {
       tileLabels.delete(index);
       merged++;
       status.textContent =
-        merged === groupCount ? format(copy.win, { groups: groupCount }) : copy.merged;
+        !playground && merged === groupCount ? format(copy.win, { groups: groupCount }) : copy.merged;
     } else {
       status.textContent = copy.moved;
     }
@@ -415,7 +430,7 @@ function play(index, route) {
           count: captured.length,
           cost: captured.length * grayCost,
         });
-        if (merged !== groupCount) {
+        if (playground || merged !== groupCount) {
           status.textContent = matched ? copy.merged + ' ' + message : message;
         }
       }
@@ -433,7 +448,7 @@ function play(index, route) {
       }
       addDueHoles();
     }
-    if (merged === groupCount) {
+    if (!playground && merged === groupCount) {
       result = 'win';
     } else if (moves === moveLimit) {
       result = 'loss';
@@ -778,7 +793,7 @@ function render(animateNewHoles = true) {
   boardResult.textContent = result ? copy[result === 'win' ? 'winTitle' : 'lossTitle'] : '';
   if (result) board.dataset.result = result;
   else delete board.dataset.result;
-  moveCount.textContent = String(moveLimit - moves);
+  if (!playground) moveCount.textContent = String(moveLimit - moves);
   movesLabel.classList.toggle('moves-label-hidden', moves > 0);
   const selectedTile = selected === null ? null : cells[selected];
   cells.forEach((tile, index) => {
@@ -849,7 +864,7 @@ function cellAtPointer(event) {
   return button && board.contains(button) ? Number(button.dataset.index) : null;
 }
 
-function cellAtRelease(event) {
+function dragTargetAtPointer(event) {
   const directHit = cellAtPointer(event);
   if (directHit !== null || event.pointerType !== 'touch') return directHit;
 
@@ -877,7 +892,35 @@ function cellCenter(index) {
   };
 }
 
-function updateDragRoute(target) {
+function shortestDragRoute(source, target) {
+  if (target === null || (target !== source && cells[target] !== null)) return [source];
+
+  const previous = new Map([[source, null]]);
+  const queue = [source];
+  for (let head = 0; head < queue.length; head++) {
+    const current = queue[head];
+    if (current === target) {
+      const route = [];
+      for (let index = target; index !== null; index = previous.get(index)) route.push(index);
+      return route.reverse();
+    }
+    for (const next of [current - size, current - 1, current + 1, current + size]) {
+      if (cells[next] !== null || previous.has(next) || !adjacent(current, next)) continue;
+      previous.set(next, current);
+      queue.push(next);
+    }
+  }
+  return [source];
+}
+
+function updateDragRoute(target, pointerType) {
+  if (pointerType === 'touch') {
+    const route = shortestDragRoute(drag.source, target);
+    if (route.at(-1) === drag.route.at(-1)) return;
+    drag.route = route;
+    drawDragRoute();
+    return;
+  }
   const current = drag.route.at(-1);
   if (target === null || target === current) return;
   const sameRow = Math.floor(current / size) === Math.floor(target / size);
@@ -909,27 +952,16 @@ function drawDragRoute() {
   drag.trail.replaceChildren(...segments);
 }
 
-function positionDragPreview(event, target) {
-  const current = drag.route.at(-1);
-  const { x, y } = cellCenter(current);
+function positionDragPreview(event) {
+  if (event.pointerType === 'touch') {
+    drag.preview.style.left = `${event.clientX}px`;
+    drag.preview.style.top = `${event.clientY}px`;
+    return;
+  }
+  const { x, y } = cellCenter(drag.route.at(-1));
   const rect = board.getBoundingClientRect();
-  const followsTouch = event.pointerType === 'touch' &&
-    (target === current || (target === null && isOpenDragGap(event, current)));
-  drag.preview.style.left = `${followsTouch ? event.clientX : rect.left + x}px`;
-  drag.preview.style.top = `${followsTouch ? event.clientY : rect.top + y}px`;
-}
-
-function isOpenDragGap(event, current) {
-  const from = buttons[current].getBoundingClientRect();
-  return [current - size, current - 1, current + 1, current + size].some((next) => {
-    if (!buttons[next] || !adjacent(current, next)) return false;
-    if (cells[next] !== null && next !== drag.source) return false;
-    const to = buttons[next].getBoundingClientRect();
-    return event.clientX >= Math.min(from.left, to.left) &&
-      event.clientX <= Math.max(from.right, to.right) &&
-      event.clientY >= Math.min(from.top, to.top) &&
-      event.clientY <= Math.max(from.bottom, to.bottom);
-  });
+  drag.preview.style.left = `${rect.left + x}px`;
+  drag.preview.style.top = `${rect.top + y}px`;
 }
 
 function startDrag(event) {
@@ -953,7 +985,7 @@ function startDrag(event) {
   drag.trail.setAttribute('aria-hidden', 'true');
   drag.trail.style.setProperty('--route-color', tile.color);
   board.append(drag.trail);
-  positionDragPreview(event, drag.source);
+  positionDragPreview(event);
 }
 
 board.addEventListener('pointerdown', (event) => {
@@ -973,12 +1005,12 @@ board.addEventListener('pointermove', (event) => {
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < rules.dragThreshold) return;
     startDrag(event);
   }
-  const target = cellAtPointer(event);
-  updateDragRoute(target);
+  const target = dragTargetAtPointer(event);
+  updateDragRoute(target, event.pointerType);
   if (drag.route.length > 1 || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= rules.dragThreshold) {
     drag.moved = true;
   }
-  positionDragPreview(event, target);
+  positionDragPreview(event);
 });
 
 function finishDrag() {
@@ -992,8 +1024,8 @@ function finishDrag() {
 
 board.addEventListener('pointerup', (event) => {
   if (!drag || drag.pointerId !== event.pointerId) return;
-  const target = drag.active ? cellAtRelease(event) : null;
-  if (drag.active) updateDragRoute(target);
+  const target = drag.active ? dragTargetAtPointer(event) : null;
+  if (drag.active) updateDragRoute(target, event.pointerType);
   const { source, active, moved, route } = drag;
   finishDrag();
   if (!active) return;
@@ -1021,7 +1053,9 @@ function cancelDrag(event) {
 }
 
 board.addEventListener('pointercancel', cancelDrag);
-board.addEventListener('lostpointercapture', cancelDrag);
+board.addEventListener('lostpointercapture', (event) => {
+  if (event.target === board) cancelDrag(event);
+});
 board.addEventListener('pointerleave', (event) => {
   if (!drag?.active) cancelDrag(event);
 });
@@ -1092,7 +1126,7 @@ function updateTileGap() {
 const triplesRunKey = 'triples.activeRun.v1';
 
 function saveTriplesRun() {
-  if (main.hidden) return;
+  if (playground || main.hidden) return;
   const snapshot = JSON.stringify({
     difficulty: difficultyProfiles.indexOf(activeProfile),
     queuedDifficulty: difficultyInput.valueAsNumber,
@@ -1262,4 +1296,15 @@ shuffle.addEventListener('click', () => {
   closeSettings();
 });
 groupSizeControl.addEventListener('change', () => newBoard());
+if (playground) {
+  document.querySelector('.intro').hidden = true;
+  main.hidden = false;
+  document.querySelector('.move-counter').hidden = true;
+  difficultyInput.closest('.settings-slider').hidden = true;
+  shuffle.querySelector('span').textContent = 'Reset board';
+  shuffle.title = 'Reset board';
+  const reset = document.querySelector('#playground-reset');
+  reset.hidden = false;
+  reset.addEventListener('click', () => newBoard());
+}
 newBoard();

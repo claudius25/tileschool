@@ -231,6 +231,16 @@ button {
   justify-items: center;
   gap: 2px;
 }
+.move-counter[hidden] {
+  display: none;
+}
+#playground-reset {
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+}
 .move-counter label {
   position: relative;
   z-index: 1;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
     <link rel="stylesheet" href="theme.css?v=viewport-fit" />
-    <link rel="stylesheet" href="game.css?v=viewport-fit" />
+    <link rel="stylesheet" href="game.css?v=playground" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title">
@@ -64,6 +64,7 @@
       </dialog>
       <div class="game-layout">
         <div class="toolbar">
+          <button id="playground-reset" type="button" hidden>Reset board</button>
           <div class="move-counter">
             <label for="move-count" id="moves-label"></label>
             <output class="move-count" id="move-count"></output>
@@ -77,7 +78,7 @@
     </main>
     <script src="organ-statements.js?v=facts-only"></script>
     <script src="settings.js?v=facts-only"></script>
-    <script src="game.js?v=facts-only"></script>
-    <script src="intro.js?v=viewport-resize"></script>
+    <script src="game.js?v=shortest-touch-route"></script>
+    <script src="intro.js?v=playground"></script>
   </body>
 </html>

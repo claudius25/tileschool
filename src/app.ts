@@ -14,7 +14,7 @@ let initialFrameLoad = true;
       #gameFrame
       [src]="gameUrl"
       (load)="restoreGame()"
-      title="Slide &amp; Match: Triples"
+      [title]="playground ? 'Triples Playground' : 'Slide & Match: Triples'"
       sandbox="allow-scripts"
     ></iframe>
   `,
@@ -33,13 +33,21 @@ let initialFrameLoad = true;
 })
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
+  protected readonly playground = /^\/playground\/?$/.test(window.location.pathname);
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    this.introSkipCount() >= SKIP_INTRO_THRESHOLD
-      ? 'mini-games/triples/index.html?skipIntro=1'
-      : 'mini-games/triples/index.html',
+    this.playground
+      ? '/mini-games/triples/index.html?playground=1'
+      : this.mainGameUrl(),
   );
 
+  private mainGameUrl(): string {
+    return this.introSkipCount() >= SKIP_INTRO_THRESHOLD
+      ? 'mini-games/triples/index.html?skipIntro=1'
+      : 'mini-games/triples/index.html';
+  }
+
   protected restoreGame(): void {
+    if (this.playground) return;
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined;
@@ -58,7 +66,7 @@ export class TriplesPage {
   }
 
   protected handleGameMessage(event: MessageEvent): void {
-    if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
+    if (this.playground || event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
     try {
       if (event.data === 'triples:reset-storage') {
         localStorage.removeItem(SKIP_INTRO_KEY);
