@@ -1,5 +1,6 @@
 /node_modules/
 /dist/
+/art/
 /.angular/
 /android/local.properties
 *.jks
