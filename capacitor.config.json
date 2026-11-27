@@ -1,0 +1,5 @@
+{
+  "appId": "com.tileschool.game",
+  "appName": "TileSchool",
+  "webDir": "dist/tileschool/browser"
+}

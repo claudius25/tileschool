@@ -1,0 +1,6 @@
+/node_modules/
+/dist/
+/.angular/
+/android/local.properties
+*.jks
+*.keystore
