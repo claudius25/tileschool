@@ -361,7 +361,7 @@ if (!playground) {
     const restored = restoreTriplesRun(snapshot, freshBoard);
     if (restored || skipIntro) {
       openGame(false);
-      if (freshBoard || !restored) saveTriplesRun();
+      saveTriplesRun();
     } else {
       intro.hidden = false;
     }

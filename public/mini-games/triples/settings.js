@@ -26,6 +26,7 @@ const TRIPLES_SETTINGS = {
     moveLabel: 'Moves made',
     newBoard: 'New board',
     board: '{columns} by {rows} game board',
+    boardInstructions: 'Slide tiles into empty spaces. Join {count} matching tiles to merge.',
     roles: ['Organ', 'Organ fact', 'Organ fact', 'Organ name'],
     ready: '',
     fixed: 'Gray tiles are fixed in place.',
@@ -60,7 +61,7 @@ const TRIPLES_SETTINGS = {
     initialIndex: 2,
     levels: [
       { id: 'easy', label: 'Easy', size: 5, moveLimit: 70 },
-      { id: 'regular', label: 'Regular', columns: 7, rows: 5, groupSize: 3, moveLimit: 90 },
+      { id: 'regular', label: 'Regular', columns: 6, rows: 5, groupSize: 3, moveLimit: 90 },
       { id: 'normal', label: 'Normal', moveMultiplier: 1 },
       {
         id: 'hard',
@@ -74,13 +75,6 @@ const TRIPLES_SETTINGS = {
     ],
   },
   factFonts: ['Charis SIL', 'Story Script', 'Birthstone', 'Playwrite AU SA Guides', 'Roboto'],
-  art: {
-    black: {
-      color: '#090a10',
-    },
-    fixed: {
-      color: '#a2a5b2',
-    },
-  },
-  families: TRIPLES_ORGAN_FAMILIES,
+  specialTiles: TRIPLES_SPECIAL_TILES,
+  families: TRIPLES_ANIMAL_FAMILIES,
 };

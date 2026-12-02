@@ -1,20 +1,5 @@
 'use strict';
 
-const defaultFamilyColors = {
-  [TILE_COLORS.heart]: '#ff8eb2',
-  [TILE_COLORS.brain]: '#39bcd9',
-  [TILE_COLORS.lung]: '#5e1742',
-  [TILE_COLORS.liver]: '#8ecf45',
-  [TILE_COLORS.kidney]: '#fbba20',
-  [TILE_COLORS.stomach]: '#267ddc',
-  [TILE_COLORS.pancreas]: '#008f78',
-  [TILE_COLORS.spleen]: '#9564d4',
-  [TILE_COLORS.skin]: '#192c50',
-  [TILE_COLORS.bladder]: '#f6635c',
-  [TILE_COLORS.largeIntestine]: '#ffffff',
-};
-const blackHighlightFamilies = new Set([TILE_COLORS.spleen, TILE_COLORS.liver, TILE_COLORS.stomach, TILE_COLORS.pancreas]);
-
 function applyBoardColor(property, color, tileColor, highlightColor) {
   const style = document.body.style;
   style.setProperty(property, color);
@@ -39,12 +24,11 @@ if (canvasBoard) {
 }
 
 if (canvasBoard && !boardEditor) {
-  document.body.classList.add('main-canvas-board', 'board-editor-hide-organs', 'board-editor-picture-tile-colors');
-  applyBoardColor('--editor-black', '#2c2723', true);
-  applyBoardColor('--editor-gray', art.fixed.color, true);
-  families.forEach(({ tileColor }, index) => {
-    applyBoardColor('--editor-family-' + (index + 1), defaultFamilyColors[tileColor] ?? tileColor, true,
-      blackHighlightFamilies.has(tileColor) ? '#000000' : undefined);
+  document.body.classList.add('main-canvas-board', 'board-editor-picture-tile-colors');
+  applyBoardColor('--editor-black', specialTiles.black.canvasColor, true);
+  applyBoardColor('--editor-gray', specialTiles.fixed.canvasColor, true);
+  families.forEach(({ tileColor, canvasColor, canvasHighlight }, index) => {
+    applyBoardColor('--editor-family-' + (index + 1), canvasColor ?? tileColor, true, canvasHighlight);
   });
   mountBoardEditorCanvas(board);
 }
@@ -234,20 +218,16 @@ if (boardEditor) {
   addSlider(dimensions, 'Tile height', '--editor-tile-height', 24, 112, 80);
   addSlider(dimensions, 'Tile border radius', '--editor-tile-radius', 0, 56, 9);
 
-  addToggle(dimensions, 'Show organ images', 'showOrgans', false, (visible) => {
-    document.body.classList.toggle('board-editor-hide-organs', !visible);
-  });
   addToggle(dimensions, 'Show picture tile colors', 'showPictureTileColors', true, (visible) => {
     document.body.classList.toggle('board-editor-picture-tile-colors', visible);
   });
 
   const palette = addSection('Tile colors', 'board-editor-palette');
-  addColor(palette, 'Black tile', '--editor-black', '#2c2723', true);
-  addColor(palette, 'Fixed gray tiles', '--editor-gray', art.fixed.color, true);
-  families.forEach(({ organ, tileColor }, index) => {
-    const highlight = blackHighlightFamilies.has(tileColor) ? '#000000' : undefined;
-    addColor(palette, plainLabel(organ), '--editor-family-' + (index + 1),
-      defaultFamilyColors[tileColor] ?? tileColor, true, highlight);
+  addColor(palette, 'Black tile', '--editor-black', specialTiles.black.canvasColor, true);
+  addColor(palette, 'Fixed gray tiles', '--editor-gray', specialTiles.fixed.canvasColor, true);
+  families.forEach(({ tileColor, canvasColor, canvasHighlight }, index) => {
+    addColor(palette, familyDisplayName(index), '--editor-family-' + (index + 1),
+      canvasColor ?? tileColor, true, canvasHighlight);
   });
 
   if (window.parent !== window) {

@@ -6,8 +6,7 @@ TileSchool opens Triples directly. The Angular shell loads this game in a sandbo
 | --- | --- |
 | `settings.js` → `rules` | Board size, move budget, minimum starting empty spaces, distance-based scoring, the black tile's gray-tile rule, shuffle sampling, color spacing, and drag threshold. |
 | `settings.js` → `copy` | Title, interface labels, accessibility labels, and status messages. Keep any named placeholders such as `{limit}` and `{groups}` where you want their values inserted. |
-| `organ-statements.js` | Edit the `facts` list under each organ to change its in-game statements. Each entry includes the organ name, a color, and an artwork filename. Use unique IDs and six-digit hex colors. Use `\n` to break a tile label across lines. |
-| `settings.js` → `art` | Black and gray tile colors. |
+| `tile-families.js` | Edit each family's `actor` filename, `canvasColor`, and `facts` together. Put animal images in `public/assets/triples/animals/`. Use unique IDs and six-digit hex colors when adding families. The file also defines the black and gray tiles. |
 | `theme.css` | Font import and families, font sizes, weights, gaps, margins, board width, colors, corners, active scale, and animation timings. |
 | `game.js`, `game.css`, `index.html` | Game rules, presentation selectors, and page structure. |
 
@@ -17,7 +16,7 @@ TileSchool opens Triples directly. The Angular shell loads this game in a sandbo
 - During a drag, a translucent ghost follows the pointer while the real tile stays in its starting cell. Touch dragging finds the shortest legal route from the starting cell to the cell under your finger. It can turn through empty cells. Release on a reachable empty cell to move, or release over an invalid destination to cancel. Mouse dragging can trace a route through empty cells.
 - By default, each cell traveled costs one move. Moves that exceed the remaining budget are blocked. Merging the final family wins, including on the last move. Running out of moves or legal slides before then ends the run.
 - When all tiles of a family connect horizontally or vertically, they merge into one fixed gray tile. The black tile absorbs neighboring gray tiles for two extra moves each. It can also absorb a gray tile formed next to it by a merge.
-- Regular uses 7 columns and 5 rows, 11 groups of three, and a 90-move budget. Normal starts on a 6×6 board with a 100-move budget. With the default minimum of one empty space, a 6×6 board fits 11 groups of three or 8 groups of four. Harder uses four-tile groups on a 7×7 board. Hard introduces blocked cells and a golden diamond. Moving the black tile onto the diamond removes the extra move cost of absorbing gray tiles.
+- Regular uses 6 columns and 5 rows, nine groups of three, and a 90-move budget. Normal starts on a 6×6 board with a 100-move budget. With the default minimum of one empty space, a 6×6 board fits 11 groups of three or 8 groups of four. Harder uses four-tile groups on a 7×7 board. Hard introduces blocked cells and a golden diamond. Moving the black tile onto the diamond removes the extra move cost of absorbing gray tiles.
 
 ## Playground
 
@@ -35,7 +34,7 @@ Image-backed cells use a `texture` filename in the `notebookPieces` layout in `g
 
 ## Color blocks playground
 
-Open `/playground3` for a flat HTML board with a grainy color-block palette and black seams. It uses all 11 families, one black tile, and two empty cells. Reset board shuffles a fresh layout. The palette lives in `colorBlockPalette` in `game.js` and the paper styling is in `color-blocks.css`.
+Open `/playground3` for a flat HTML board with a grainy color-block palette and black seams. It uses all 11 families, one black tile, and two empty cells. Reset board shuffles a fresh layout. Edit each family's `colorBlockColor` in `tile-families.js`. The paper styling is in `color-blocks.css`.
 
 ## Board editor playground
 

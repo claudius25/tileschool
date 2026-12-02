@@ -251,11 +251,6 @@
   translate: -50% -50%;
   border-radius: 50%;
 }
-.canvas-board main .tile-top > .organ-art {
-  inset: 14%;
-  width: 72%;
-  height: 72%;
-}
 .canvas-board:not(.board-editor-picture-tile-colors) main .tile-top:not(.editor-merged-tile):has(> .editor-tile-picture) {
   background: transparent;
 }
@@ -271,6 +266,9 @@
   height: 100%;
   object-fit: cover;
   border-radius: inherit;
+}
+.board-minimalist .editor-tile-picture {
+  display: none;
 }
 .canvas-board #board > .cell:is(.partner, .drag-family, .drag-source, [aria-pressed='true']) .tile-top {
   box-shadow: 0 0 0 var(--editor-highlight-width, 1px) var(--editor-active-highlight, var(--tile-highlight-color, #202432));
@@ -371,10 +369,6 @@
   margin-inline: 7px;
   accent-color: #9fc0ff;
 }
-.board-editor-hide-organs main .organ-art {
-  display: none;
-}
-
 .canvas-board #board .diamond-link-right::before,
 .canvas-board #board .diamond-link-down::after {
   content: '';
@@ -402,9 +396,6 @@
   }
 }
 
-.canvas-board main .tile-bonding-diamond .organ-art {
-  rotate: -45deg;
-}
 .canvas-board main .tile-bonding-diamond > .tile-top:not(:has(> .editor-tile-picture)) {
   inset: 50% auto auto 50%;
   width: calc(min(var(--editor-tile-width), var(--editor-tile-height)) * 0.8);

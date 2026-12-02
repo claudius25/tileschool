@@ -97,11 +97,11 @@ function mountBoardEditorCanvas(board) {
       (bounds.left - surface.left) * scaleX, (bounds.top - surface.top) * scaleY);
     const style = getComputedStyle(board);
     const setting = (key) => style.getPropertyValue('--editor-' + key).trim();
+    const showPictures = !document.body.classList.contains('board-minimalist');
     const background = setting('background');
     const highlights = parseFloat(setting('highlight-width')) || 0;
     const selectedScale = Number(setting('selected-scale')) || 1;
     const partnerLift = parseFloat(setting('partner-lift')) || 0;
-    const showOrgans = !document.body.classList.contains('board-editor-hide-organs');
     let hasEyes = false;
     let eyeDelay = 0;
     let gaze = [0, 0, 1];
@@ -167,7 +167,7 @@ function mountBoardEditorCanvas(board) {
           const topStyle = getComputedStyle(top);
           const color = topStyle.backgroundColor;
           const radius = round ? tileWidth / 2 : parseFloat(topStyle.borderTopLeftRadius) || 0;
-          const hasPicture = picture?.complete && picture.naturalWidth;
+          const hasPicture = showPictures && picture?.complete && picture.naturalWidth;
           const highlight = isCell && element.matches('.partner, .drag-family, .drag-source, [aria-pressed="true"]');
 
           context.save();
@@ -215,14 +215,6 @@ function mountBoardEditorCanvas(board) {
             const pictureWidth = picture.naturalWidth * scale;
             const pictureHeight = picture.naturalHeight * scale;
             context.drawImage(picture, -pictureWidth / 2, -pictureHeight / 2, pictureWidth, pictureHeight);
-          }
-          const image = top.querySelector('.organ-art');
-          if (showOrgans && image?.complete && image.naturalWidth) {
-            if (diamond) context.rotate(-Math.PI / 4);
-            const scale = .72 * Math.min(tileWidth / image.naturalWidth, tileHeight / image.naturalHeight);
-            const imageWidth = image.naturalWidth * scale;
-            const imageHeight = image.naturalHeight * scale;
-            context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
           }
           context.restore();
         }

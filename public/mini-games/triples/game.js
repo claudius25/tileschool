@@ -9,7 +9,7 @@ const playground = htmlPlayground || playgroundMode === '1';
 const canvasBoard = boardEditor || !playground;
 const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
 
-const { rules, copy, art, families, difficulty, factFonts } = TRIPLES_SETTINGS;
+const { rules, copy, specialTiles, families, difficulty, factFonts } = TRIPLES_SETTINGS;
 const editorPairFamily = boardEditor
   ? families.find(({ tileColor }) => tileColor === TILE_COLORS.heart)?.id
   : null;
@@ -100,13 +100,14 @@ function toOklab(channels) {
 }
 
 const tiles = Object.fromEntries(
-  colors.map((id, index) => {
-    const color = familyTileColors[index];
+  families.map(({ id, tileColor: color, actor, colorBlockColor }, index) => {
     const channels = rgb(color);
     return [
       id,
       {
         color,
+        actor,
+        colorBlockColor,
         channels,
         lab: toOklab(channels),
         symbol: String(index + 1),
@@ -114,8 +115,8 @@ const tiles = Object.fromEntries(
     ];
   }),
 );
-tiles.black = { color: art.black.color, kind: 'black' };
-tiles.fixed = { color: art.fixed.color };
+tiles.black = { ...specialTiles.black, kind: 'black' };
+tiles.fixed = { ...specialTiles.fixed };
 
 const board = document.querySelector('#board');
 const main = document.querySelector('main');
@@ -249,13 +250,17 @@ function prepareBoard(profile) {
   board.querySelectorAll('.hole-dust').forEach((effect) => effect.remove());
 }
 
+function familyDisplayName(index) {
+  const name = families[index]?.actor?.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+  return name ? name[0].toUpperCase() + name.slice(1) : `Family ${index + 1}`;
+}
+
 function setTileLabel(position, familyIndex, role) {
   const family = families[familyIndex];
   tileLabels.set(position, {
     role,
-    text: role === 1 || role === 2 ? family.facts[role] : family.organ,
+    text: role === 1 || role === 2 ? family.facts[role] : familyDisplayName(familyIndex),
     type: labelTypes[role],
-    organ: role === 0 ? family.art : null,
     fact: family.facts[role],
   });
 }
@@ -317,21 +322,6 @@ const playgroundPieces = new Map([
   [32, { color: TILE_COLORS.spleen }],
 ]);
 
-const colorBlockPalette = {
-  [TILE_COLORS.heart]: '#a3ab58',
-  [TILE_COLORS.brain]: '#9ac6c9',
-  [TILE_COLORS.lung]: '#a17bb5',
-  [TILE_COLORS.liver]: '#518454',
-  [TILE_COLORS.pancreas]: '#ae6542',
-  [TILE_COLORS.skin]: '#4b649b',
-  [TILE_COLORS.largeIntestine]: '#f0dcbd',
-  [TILE_COLORS.kidney]: '#daa455',
-  [TILE_COLORS.stomach]: '#26938e',
-  [TILE_COLORS.spleen]: '#873b46',
-  [TILE_COLORS.bladder]: '#c62638',
-  [art.black.color]: '#111217',
-  [art.fixed.color]: '#b5a898',
-};
 const notebookFamilyTextures = {
   [TILE_COLORS.stomach]: 'blue-paper.jpg',
   [TILE_COLORS.kidney]: 'yellow-paper.jpg',
@@ -460,11 +450,15 @@ function slideDistance(source, target) {
 }
 
 function showOrganFact(index) {
-  if (result) return;
+  if (result || minimalistInput.checked) return;
   const label = tileLabels.get(index);
   if (!label?.fact) return;
   const text = label.kind ? label.kind + '. ' + label.fact : label.fact;
   if (organFact.textContent !== text) organFact.textContent = text;
+}
+
+function showBoardInstructions() {
+  organFact.textContent = format(copy.boardInstructions, { count: groupSize });
 }
 
 function play(index, route, animate = true) {
@@ -669,12 +663,12 @@ function createCellButton(index) {
   return button;
 }
 
-function showTileFace(element, tile, { organ, texture, shape, mergedFamily, solid = false } = {}) {
+function showTileFace(element, tile, { texture, shape, mergedFamily, solid = false } = {}) {
   const styledBoard = canvasBoard;
   element.classList.toggle('black-piece', tile?.kind === 'black');
   element.classList.toggle('tile-bonding-diamond', shape === 'diamond' || Boolean(editorBondingFamily && tile === tiles[editorBondingFamily]));
   element.classList.toggle('tile-pair', shape === 'circle' || Boolean(editorPairFamily && tile === tiles[editorPairFamily]));
-  const color = colorBlocks ? colorBlockPalette[tile?.color] ?? tile?.color : tile?.color;
+  const color = colorBlocks ? tile?.colorBlockColor ?? tile?.color : tile?.color;
   let editorColor = color;
   if (styledBoard && tile) {
     const key = tile === tiles.black ? 'black' : tile === tiles.fixed ? 'gray' : 'family-' + tile.symbol;
@@ -697,7 +691,7 @@ function showTileFace(element, tile, { organ, texture, shape, mergedFamily, soli
 
   const mergedTile = styledBoard && tile === tiles.fixed ? tiles[mergedFamily] : undefined;
   top.classList.toggle('editor-merged-tile', Boolean(mergedTile));
-  const picture = styledBoard && editorTilePictures[(mergedTile ?? tile).color];
+  const picture = styledBoard && (mergedTile ?? tile).actor;
   if (picture) {
     const image = document.createElement('img');
     image.className = 'editor-tile-picture';
@@ -715,14 +709,6 @@ function showTileFace(element, tile, { organ, texture, shape, mergedFamily, soli
     top.append(image);
   }
 
-  const organArt = mergedTile ? families[Number(mergedTile.symbol) - 1]?.art : organ;
-  if (organArt) {
-    const image = document.createElement('img');
-    image.className = 'organ-art';
-    image.alt = '';
-    image.src = '../../assets/triples/organs/' + organArt.image;
-    top.append(image);
-  }
 }
 
 function makeSlidingFace(tile, label) {
@@ -1124,6 +1110,9 @@ function render(animateNewHoles = true) {
   if (result || wasShowingResult) {
     organFact.textContent = result ? copy[result === 'win' ? 'winTitle' : 'lossTitle'] : '';
   }
+  if (!playground && !organFact.textContent) {
+    showBoardInstructions();
+  }
   if (!playground) moveCount.textContent = `${moves}/${moveLimit}`;
   movesLabel.classList.toggle('moves-label-hidden', moves > 0);
   if (playgroundRenderer?.active) {
@@ -1164,7 +1153,7 @@ function render(animateNewHoles = true) {
       button.append(dust);
     }
     const label = tileLabels.get(index);
-    const hideLabel = !label?.organ && index !== selected && !partner;
+    const hideLabel = label?.role !== 0 && index !== selected && !partner;
     const description = label ? label.type + (hideLabel || !label.text ? '' : ', ' + plainLabel(label.text)) : '';
     button.setAttribute(
       'aria-label',
@@ -1510,7 +1499,7 @@ board.addEventListener('keydown', (event) => {
     }
     const tile = cells[playgroundCursor];
     const label = tileLabels.get(playgroundCursor);
-    const description = label ? (label.kind ?? families[colors.indexOf(tile)].organ.replaceAll('\n', ' ')) + ' tile' : {
+    const description = label ? (label.kind ?? familyDisplayName(colors.indexOf(tile))) + ' tile' : {
       black: copy.blackTile, fixed: copy.fixedTile, hole: copy.holeTile,
     }[tile] ?? copy.emptyTile;
     status.textContent = description + ', ' + format(copy.position, {
@@ -1569,6 +1558,7 @@ const difficultyCurrent = document.querySelector('#difficulty-current');
 const fontInput = document.querySelector('#fact-font');
 const fontPreview = document.querySelector('#fact-font-preview');
 const fontSizeInput = document.querySelector('#fact-font-size');
+const minimalistInput = document.querySelector('#minimalist-style');
 const fontSizeValue = document.querySelector('#fact-font-size-value');
 const lastDifficultyIndex = difficulty.levels.length - 1;
 difficultyInput.max = lastDifficultyIndex;
@@ -1613,6 +1603,7 @@ function saveTriplesRun() {
     queuedDifficulty: difficultyProfiles[difficultyInput.valueAsNumber].id,
     factFont: factFonts[fontInput.valueAsNumber],
     factFontSize: fontSizeInput.valueAsNumber,
+    minimalistStyle: minimalistInput.checked,
     columns, rows, moveLimit, groupSize, moves, merged, result, nextHole, cells,
     diamondAt, diamondPosition, diamondCollected,
     roles: cells.map((_, index) => tileLabels.get(index)?.role ?? null),
@@ -1646,6 +1637,8 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   }
   const profileIndex = savedProfileIndex(saved?.difficulty);
   const profile = difficultyProfiles[profileIndex];
+  const legacyRegularBoard = profile?.id === 'regular' && saved.columns === 7 && saved.rows === 5;
+  const savedProfile = legacyRegularBoard ? { ...profile, columns: 7 } : profile;
   if (profile?.diamondWindow && Array.isArray(saved.cells) && saved.diamondPosition === undefined) {
     const oldPosition = saved.cells.indexOf('diamond');
     if (oldPosition !== -1) {
@@ -1654,16 +1647,16 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
     }
   }
   if (
-    !profile || (saved.columns ?? saved.size) !== profile.columns || (saved.rows ?? saved.size) !== profile.rows || saved.moveLimit !== profile.moveLimit ||
+    !profile || (saved.columns ?? saved.size) !== savedProfile.columns || (saved.rows ?? saved.size) !== savedProfile.rows || saved.moveLimit !== profile.moveLimit ||
     ![3, 4].includes(saved.groupSize) || countGroups(saved.groupSize, profile) < 1 ||
     (profile.groupSize !== undefined && saved.groupSize !== profile.groupSize) ||
     !Number.isInteger(saved.moves) || saved.moves < 0 || saved.moves > profile.moveLimit ||
     !Number.isInteger(saved.merged) || saved.merged < 0 ||
-    saved.merged > countGroups(saved.groupSize, profile) ||
+    saved.merged > countGroups(saved.groupSize, savedProfile) ||
     ![null, 'win', 'loss'].includes(saved.result) ||
     !Number.isInteger(saved.nextHole) || saved.nextHole < 0 ||
     saved.nextHole > profile.holeMilestones.length ||
-    !Array.isArray(saved.cells) || saved.cells.length !== profile.columns * profile.rows ||
+    !Array.isArray(saved.cells) || saved.cells.length !== savedProfile.columns * savedProfile.rows ||
     (saved.diamondPosition != null && (!profile.diamondWindow ||
       !Number.isInteger(saved.diamondPosition) || saved.diamondPosition < 0 ||
       saved.diamondPosition >= saved.cells.length || saved.cells[saved.diamondPosition] === 'hole')) ||
@@ -1684,7 +1677,9 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   showFactFont();
   fontSizeInput.value = Number.isInteger(saved.factFontSize) ? saved.factFontSize : fontSizeInput.defaultValue;
   showFactFontSize();
-  if (freshBoard) {
+  minimalistInput.checked = saved.minimalistStyle === true;
+  document.body.classList.toggle('board-minimalist', minimalistInput.checked);
+  if (freshBoard || legacyRegularBoard) {
     newBoard(profile);
     return true;
   }
@@ -1703,6 +1698,7 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
     }
   }
   selected = null;
+  organFact.textContent = '';
   tileLabels.clear();
   cells.forEach((tile, index) => {
     if (isMovable(tile) && tile !== 'black') setTileLabel(index, colors.indexOf(tile), saved.roles[index]);
@@ -1730,6 +1726,15 @@ fontSizeInput.addEventListener('input', () => {
   saveTriplesRun();
 });
 showFactFontSize();
+minimalistInput.closest('label').hidden = playground;
+minimalistInput.addEventListener('change', () => {
+  document.body.classList.toggle('board-minimalist', minimalistInput.checked);
+  if (!result) {
+    showBoardInstructions();
+    if (selected !== null) showOrganFact(selected);
+  }
+  saveTriplesRun();
+});
 
 const settingsDialog = document.querySelector('#settings-dialog');
 const settingsOpen = document.querySelector('#settings-open');
@@ -1802,7 +1807,7 @@ newBoard();
 
 if (playground && !htmlPlayground) {
   const script = document.createElement('script');
-  script.src = 'playground.bundle.js?v=taller-fence';
+  script.src = 'playground.bundle.js?v=actor-artwork';
   script.onload = () => {
     cancelDrag();
     playgroundRenderer = window.createTriplesPlaygroundRenderer(board, () => {
@@ -1821,7 +1826,7 @@ if (playground && !htmlPlayground) {
           black: tile === 'black',
           raised: index === focus,
           lit: tile != null && tile !== 'black' && tile === family,
-          art: tileLabels.get(index)?.organ,
+          actor: tileLabels.get(index)?.role === 0 ? tiles[tile]?.actor : undefined,
           kind: tileLabels.get(index)?.kind,
         })),
         edges: playgroundEdges,

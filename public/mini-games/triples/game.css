@@ -340,6 +340,20 @@ button {
   margin: 0 42px 14px 0;
   font-size: 1.15rem;
 }
+.minimalist-setting:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 26px;
+  cursor: pointer;
+}
+.minimalist-setting input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--difficulty-accent);
+}
 #settings-close {
   position: absolute;
   border: 0;

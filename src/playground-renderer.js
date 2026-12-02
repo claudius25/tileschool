@@ -348,14 +348,14 @@ window.createTriplesPlaygroundRenderer = (board, readFrame, reducedMotion) => {
         advanceRaySpin(piece.spin, elapsed);
         piece.rays.rotateZ(piece.spin.angle);
       }
-      if (cell.art) {
+      if (cell.actor) {
         if (!piece.art) {
           piece.art = document.createElement('img');
           piece.art.className = 'organ-art playground-art';
           piece.art.alt = '';
           board.append(piece.art);
         }
-        const image = '../../assets/triples/organs/' + cell.art.image;
+        const image = '../../assets/triples/animals/' + cell.actor;
         if (piece.art.getAttribute('src') !== image) piece.art.src = image;
         piece.art.style.width = piece.art.style.height = `${size * shape.width * 0.83}px`;
         const artDepth = slotTop + piece.lift + size * 2 * halfTileDepth * shape.thickness;
