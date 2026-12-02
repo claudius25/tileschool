@@ -1,5 +1,54 @@
 'use strict';
 
+const defaultFamilyColors = {
+  [TILE_COLORS.heart]: '#ff8eb2',
+  [TILE_COLORS.brain]: '#39bcd9',
+  [TILE_COLORS.lung]: '#5e1742',
+  [TILE_COLORS.liver]: '#8ecf45',
+  [TILE_COLORS.kidney]: '#fbba20',
+  [TILE_COLORS.stomach]: '#267ddc',
+  [TILE_COLORS.pancreas]: '#008f78',
+  [TILE_COLORS.spleen]: '#9564d4',
+  [TILE_COLORS.skin]: '#192c50',
+  [TILE_COLORS.bladder]: '#f6635c',
+  [TILE_COLORS.largeIntestine]: '#ffffff',
+};
+const blackHighlightFamilies = new Set([TILE_COLORS.spleen, TILE_COLORS.liver, TILE_COLORS.stomach, TILE_COLORS.pancreas]);
+
+function applyBoardColor(property, color, tileColor, highlightColor) {
+  const style = document.body.style;
+  style.setProperty(property, color);
+  if (!tileColor) return;
+  const [red, green, blue] = linearRgb(rgb(color));
+  const dark = .2126 * red + .7152 * green + .0722 * blue < .22;
+  const manual = dark ? 'var(--editor-dark-tile-highlight, #f4f5ff)' : 'var(--editor-highlight-color, #202432)';
+  style.setProperty(property + '-highlight', highlightColor ?? manual);
+  style.setProperty(property + '-auto-highlight',
+    `color-mix(in oklab, ${color} 42%, ${dark ? 'white' : 'black'})`);
+}
+
+if (canvasBoard) {
+  document.body.classList.add('canvas-board');
+  const viewport = document.createElement('div');
+  viewport.className = 'board-editor-viewport';
+  viewport.tabIndex = 0;
+  viewport.setAttribute('role', 'region');
+  viewport.setAttribute('aria-label', 'Playable board');
+  board.before(viewport);
+  viewport.append(board);
+}
+
+if (canvasBoard && !boardEditor) {
+  document.body.classList.add('main-canvas-board', 'board-editor-hide-organs', 'board-editor-picture-tile-colors');
+  applyBoardColor('--editor-black', '#2c2723', true);
+  applyBoardColor('--editor-gray', art.fixed.color, true);
+  families.forEach(({ tileColor }, index) => {
+    applyBoardColor('--editor-family-' + (index + 1), defaultFamilyColors[tileColor] ?? tileColor, true,
+      blackHighlightFamilies.has(tileColor) ? '#000000' : undefined);
+  });
+  mountBoardEditorCanvas(board);
+}
+
 if (boardEditor) {
   const editorStyle = document.body.style;
   const storageKey = 'triples.boardEditor.v1';
@@ -36,13 +85,6 @@ if (boardEditor) {
   const panel = document.createElement('aside');
   panel.className = 'board-editor-controls';
   panel.setAttribute('aria-label', 'Board editor');
-  const viewport = document.createElement('div');
-  viewport.className = 'board-editor-viewport';
-  viewport.tabIndex = 0;
-  viewport.setAttribute('role', 'region');
-  viewport.setAttribute('aria-label', 'Playable board');
-  board.before(viewport);
-  viewport.append(board);
   main.append(panel);
 
   function addSection(title, className) {
@@ -64,17 +106,7 @@ if (boardEditor) {
     picker.type = 'color';
     picker.value = initial;
     function apply() {
-      editorStyle.setProperty(property, picker.value);
-      if (tileColor) {
-        const [red, green, blue] = linearRgb(rgb(picker.value));
-        const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-        const dark = luminance < 0.22;
-        const manualHighlight = dark ? 'var(--editor-dark-tile-highlight, #f4f5ff)'
-          : 'var(--editor-highlight-color, #202432)';
-        editorStyle.setProperty(property + '-highlight', highlightColor ?? manualHighlight);
-        editorStyle.setProperty(property + '-auto-highlight',
-          `color-mix(in oklab, ${picker.value} 42%, ${dark ? 'white' : 'black'})`);
-      }
+      applyBoardColor(property, picker.value, tileColor, highlightColor);
     }
     picker.addEventListener('input', () => {
       apply();
@@ -212,20 +244,6 @@ if (boardEditor) {
   const palette = addSection('Tile colors', 'board-editor-palette');
   addColor(palette, 'Black tile', '--editor-black', '#2c2723', true);
   addColor(palette, 'Fixed gray tiles', '--editor-gray', art.fixed.color, true);
-  const defaultFamilyColors = {
-    [TILE_COLORS.heart]: '#ff8eb2',
-    [TILE_COLORS.brain]: '#39bcd9',
-    [TILE_COLORS.lung]: '#5e1742',
-    [TILE_COLORS.liver]: '#8ecf45',
-    [TILE_COLORS.kidney]: '#fbba20',
-    [TILE_COLORS.stomach]: '#267ddc',
-    [TILE_COLORS.pancreas]: '#008f78',
-    [TILE_COLORS.spleen]: '#9564d4',
-    [TILE_COLORS.skin]: '#192c50',
-    [TILE_COLORS.bladder]: '#f6635c',
-    [TILE_COLORS.largeIntestine]: '#ffffff',
-  };
-  const blackHighlightFamilies = new Set([TILE_COLORS.spleen, TILE_COLORS.liver, TILE_COLORS.stomach, TILE_COLORS.pancreas]);
   families.forEach(({ organ, tileColor }, index) => {
     const highlight = blackHighlightFamilies.has(tileColor) ? '#000000' : undefined;
     addColor(palette, plainLabel(organ), '--editor-family-' + (index + 1),

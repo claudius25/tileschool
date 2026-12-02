@@ -17,12 +17,15 @@ if (!playground) {
   const title = intro.querySelector('#intro-title');
   const heart = TRIPLES_SETTINGS.families.find(({ id }) => id === 'group-1');
   const partners = board.querySelectorAll('.intro-partner');
-  showTileFace(source.firstElementChild, tiles[heart.id]);
-  showTileFace(partners[0].firstElementChild, tiles[heart.id], { organ: heart.art });
-  showTileFace(partners[1].firstElementChild, tiles[heart.id]);
-  showTileFace(board.querySelector('#intro-yellow .tile-face'), { color: TILE_COLORS.kidney });
-  showTileFace(board.querySelector('#intro-blue .tile-face'), { color: TILE_COLORS.stomach });
-  showTileFace(board.querySelector('#intro-red .tile-face'), { color: TILE_COLORS.bladder });
+  const solid = { solid: true };
+  const practiceTile = (square, tile) => showTileFace(square.firstElementChild, tile, solid);
+  practiceTile(source, tiles[heart.id]);
+  for (const partner of partners) practiceTile(partner, tiles[heart.id]);
+  for (const [square, color] of [
+    [yellow, TILE_COLORS.kidney], [blue, TILE_COLORS.stomach], [red, TILE_COLORS.bladder],
+  ]) {
+    practiceTile(square, tiles[colors[familyTileColors.indexOf(color)]]);
+  }
   target.disabled = true;
 
   let drag = null;
@@ -73,11 +76,13 @@ if (!playground) {
     place(partnerAt, partners[1], lesson === 4 ? 'Gray tile' : 'Matching tile');
     if (blackAt !== undefined) place(blackAt, blackTile, 'Black tile');
     const squares = Array.from({ length: 16 }, (_, index) => {
-      if (positions[index]) return positions[index];
-      const empty = document.createElement('span');
-      empty.className = 'cell empty';
-      empty.setAttribute('aria-hidden', 'true');
-      return empty;
+      const square = positions[index] ?? document.createElement('span');
+      if (!positions[index]) {
+        square.className = 'cell empty';
+        square.setAttribute('aria-hidden', 'true');
+      }
+      square.style.setProperty('--intro-row', Math.floor(index / 4));
+      return square;
     });
     board.replaceChildren(...squares, gesture);
   }
@@ -87,6 +92,20 @@ if (!playground) {
   function selectTile(selected) {
     source.setAttribute('aria-pressed', String(selected));
     target.disabled = !selected;
+    board.classList.toggle('has-selection', selected);
+  }
+
+  async function absorbPracticeTile(gray, destination) {
+    if (!reducedMotion.matches) {
+      absorptionMotion = animateAbsorbedSlide(gray.firstElementChild, [gray, destination]);
+      await absorptionMotion.finished;
+      absorptionMotion.cancel();
+      absorptionMotion = undefined;
+    }
+    gray.classList.remove('fixed');
+    gray.classList.add('empty');
+    practiceTile(gray);
+    gray.setAttribute('aria-label', 'Cleared space');
   }
 
   async function completeMatch(clickEvent) {
@@ -98,44 +117,39 @@ if (!playground) {
     source.setAttribute('aria-hidden', 'true');
     target.disabled = true;
     target.classList.remove('empty');
+    const duration = clickEvent ? slideDurationMs : 0;
+    const path = clickEvent
+      ? lesson === 3 ? [source, board.children[0], target] : [source, target]
+      : [target, target];
     if (lesson === 4) {
-      showTileFace(target.firstElementChild, tiles.black);
+      practiceTile(target, tiles.black);
       target.setAttribute('aria-label', 'Black tile');
+      if (clickEvent && !reducedMotion.matches) {
+        await animateSlide({ face: makeSlidingFace(tiles.black, solid), path, duration }, board);
+      }
+      if (intro.hidden) return;
+      await absorbPracticeTile(partners[1], target);
     } else {
       target.classList.add('fixed');
-      showTileFace(target.firstElementChild, tiles.fixed);
+      practiceTile(target, tiles.fixed);
       target.setAttribute('aria-label', 'Matched gray tile');
-    }
-    if (lesson !== 4 && !reducedMotion.matches) {
-      const tile = tiles[heart.id];
-      const followers = [...partners].map((partner, index) => ({
-        face: makeSlidingFace(tile, index === 0 ? { organ: heart.art } : undefined),
-        source: partner,
-      }));
-      await animateMerge(board, makeSlidingFace(tile), clickEvent ? source : target, target,
-        clickEvent ? slideDurationMs : 0, followers, 4);
-      if (intro.hidden) return;
+      if (!reducedMotion.matches) {
+        const tile = tiles[heart.id];
+        const followers = [...partners].map((partner) => ({
+          face: makeSlidingFace(tile, solid),
+          source: partner,
+        }));
+        await animateEditorMerge({ face: makeSlidingFace(tile, solid), path, duration }, followers, board, 4);
+        if (intro.hidden) return;
+      }
     }
     if (lesson === 5) {
-      if (!reducedMotion.matches) {
-        const distance = blackTile.offsetLeft - target.offsetLeft;
-        absorptionMotion = target.firstElementChild.animate(
-          [
-            { transform: 'translateX(0) scale(1)', opacity: 1 },
-            { transform: `translateX(${distance}px) scale(0.2)`, opacity: 0 },
-          ],
-          { delay: 320, duration: 300, easing: 'ease-in' },
-        );
-        await absorptionMotion.finished;
-        absorptionMotion = undefined;
-      }
-      target.classList.replace('fixed', 'empty');
-      showTileFace(target.firstElementChild);
-      target.setAttribute('aria-label', 'Cleared space');
+      await absorbPracticeTile(target, blackTile);
       if (intro.hidden) return;
     }
     if (lesson === 5) {
       completed = true;
+      recordIntroProgress(true);
       skipButton.textContent = 'PLAY';
       skipButton.focus();
     } else {
@@ -161,9 +175,9 @@ if (!playground) {
     placePracticeTiles({ partnerAt: 9 });
     board.classList.remove('route-lesson');
     board.classList.add('absorption-lesson');
-    showTileFace(partners[1].firstElementChild, tiles.fixed);
+    practiceTile(partners[1], tiles.fixed);
     partners[1].classList.add('intro-gray');
-    showTileFace(source.firstElementChild, tiles.black);
+    practiceTile(source, tiles.black);
     source.setAttribute('aria-label', 'Select black tile');
     resetLesson('Absorb a gray tile');
   }
@@ -172,11 +186,11 @@ if (!playground) {
     lesson = 5;
     board.classList.remove('absorption-lesson');
     placePracticeTiles({ heartAt: 10, partnerAt: 9, blackAt: 14 });
-    partners[1].classList.remove('intro-gray');
-    showTileFace(partners[1].firstElementChild, tiles[heart.id]);
-    showTileFace(source.firstElementChild, tiles[heart.id]);
+    partners[1].classList.remove('intro-gray', 'empty');
+    practiceTile(partners[1], tiles[heart.id]);
+    practiceTile(source, tiles[heart.id]);
     source.setAttribute('aria-label', 'Select bottom-left tile');
-    showTileFace(blackTile.firstElementChild, tiles.black);
+    practiceTile(blackTile, tiles.black);
     resetLesson('Match and absorb');
   }
 
@@ -218,6 +232,7 @@ if (!playground) {
       ignoreClick = true;
       board.classList.add('practicing');
     }
+    if (!ignoreClick) return;
     const tolerance = source.offsetWidth / 2;
     if (lesson === 3 && Math.abs(dx) <= tolerance && dy <= -drag.rise + tolerance) {
       drag.cornerReached = true;
@@ -312,21 +327,22 @@ if (!playground) {
     if (!intro.hidden) title.focus({ preventScroll: true });
   }
 
-  skipButton.addEventListener('click', () => {
-    if (completed) {
-      openGame();
-      return;
-    }
+  function recordIntroProgress(finished = false) {
     if (window.parent !== window) {
-      window.parent.postMessage('triples:skip-intro', '*');
+      window.parent.postMessage(finished ? 'triples:complete-intro' : 'triples:skip-intro', '*');
     } else {
       try {
         const count = Number(localStorage.getItem(skipIntroKey)) || 0;
-        localStorage.setItem(skipIntroKey, String(Math.min(count + 1, skipIntroThreshold)));
+        const nextCount = finished ? skipIntroThreshold : Math.min(count + 1, skipIntroThreshold);
+        localStorage.setItem(skipIntroKey, String(nextCount));
       } catch {
         // The game still opens when browser storage is unavailable.
       }
     }
+  }
+
+  skipButton.addEventListener('click', () => {
+    if (!completed) recordIntroProgress();
     openGame();
   });
 
@@ -338,16 +354,16 @@ if (!playground) {
       // Show the intro when browser storage is unavailable.
     }
   }
-  if (skipIntro) openGame(false);
 
   const navigation = performance.getEntriesByType('navigation')[0];
   function initializeRun(snapshot, appRefreshed = false) {
     const freshBoard = appRefreshed || navigation?.type === 'reload';
-    if (restoreTriplesRun(snapshot, freshBoard)) {
+    const restored = restoreTriplesRun(snapshot, freshBoard);
+    if (restored || skipIntro) {
       openGame(false);
-      if (freshBoard) saveTriplesRun();
-    } else if (skipIntro) {
-      saveTriplesRun();
+      if (freshBoard || !restored) saveTriplesRun();
+    } else {
+      intro.hidden = false;
     }
   }
 
@@ -357,10 +373,12 @@ if (!playground) {
       initializeRun(event.data.snapshot, event.data.freshBoard === true);
     });
   } else {
+    let snapshot = null;
     try {
-      initializeRun(sessionStorage.getItem(triplesRunKey));
+      snapshot = sessionStorage.getItem(triplesRunKey);
     } catch {
       // Storage may be disabled for this page.
     }
+    initializeRun(snapshot);
   }
 }

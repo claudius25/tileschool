@@ -27,7 +27,6 @@
   --tile-font-size: clamp(0.7rem, 3vw, 1.4rem);
   --organ-font: "Sigmar One", "Arial Black", system-ui, sans-serif;
   --tile-font-weight: 650;
-  --clear-duration: 260ms;
 }
 
 @media (max-width: 600px) {

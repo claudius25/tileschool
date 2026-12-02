@@ -23,7 +23,7 @@ const TRIPLES_SETTINGS = {
   },
   copy: {
     title: 'Slide & Match: Triples',
-    moveLabel: 'Moves left',
+    moveLabel: 'Moves made',
     newBoard: 'New board',
     board: '{columns} by {rows} game board',
     roles: ['Organ', 'Organ fact', 'Organ fact', 'Organ name'],

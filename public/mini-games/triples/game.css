@@ -104,11 +104,9 @@ main::after {
   animation-name: intro-route;
   animation-duration: 2.8s;
 }
-.intro-board.matched:not(.absorption-lesson) :is(#intro-source, .intro-partner) {
+.intro-board.matched #intro-source,
+.intro-board.matched:not(.absorption-lesson) .intro-partner {
   visibility: hidden;
-}
-.intro-board.absorption-lesson.matched #intro-source {
-  animation: intro-merge var(--clear-duration) ease-out both;
 }
 #intro-skip {
   position: fixed;
@@ -125,31 +123,12 @@ main::after {
 }
 @keyframes intro-route {
   0%, 15% { translate: 0 0; }
-  48%, 55% { translate: 0 calc(-300% - 3 * var(--intro-row-gap)); }
-  88%, 100% { translate: calc(300% + 3 * var(--intro-gap)) calc(-300% - 3 * var(--intro-row-gap)); }
-}
-@keyframes intro-merge {
-  to { opacity: 0; scale: 0.25; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .intro-board.absorption-lesson.matched .intro-gray {
-    animation: intro-absorb var(--clear-duration) ease-in both;
-  }
-}
-@keyframes intro-absorb {
-  to {
-    translate: 0 calc(100% + var(--intro-row-gap));
-    scale: 0.2;
-    opacity: 0;
-  }
+  48%, 55% { translate: 0 calc(-3 * (var(--intro-tile-height) + var(--intro-row-gap))); }
+  88%, 100% { translate: calc(300% + 3 * var(--intro-gap)) calc(-3 * (var(--intro-tile-height) + var(--intro-row-gap))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-board .intro-gesture {
     animation: none;
-  }
-  .intro-board.matched :is(#intro-source, .intro-partner) {
-    animation: none;
-    opacity: 0;
   }
 }
 #organ-fact {
@@ -164,6 +143,13 @@ main::after {
   font-size: var(--fact-font-size, 18px);
   line-height: 1.35;
   text-align: center;
+}
+#organ-fact.game-result {
+  font: 800 clamp(1.5rem, 6vw, 2.25rem)/1.1 var(--ui-font);
+}
+#organ-fact.game-won {
+  font-family: 'Chango', var(--ui-font);
+  font-weight: 400;
 }
 .settings-slider {
   padding-inline: 26px;
@@ -354,20 +340,6 @@ button {
   margin: 0 42px 14px 0;
   font-size: 1.15rem;
 }
-.tile-gap-setting {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 26px;
-  cursor: pointer;
-}
-.tile-gap-setting input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--difficulty-accent);
-}
 #settings-close {
   position: absolute;
   border: 0;
@@ -399,9 +371,6 @@ button {
   width: 100%;
   width: min(100%, max(9rem, var(--board-width-limit)));
 }
-main.equal-gaps {
-  --board-row-gap: var(--board-gap);
-}
 #board {
   position: relative;
   touch-action: none;
@@ -414,40 +383,6 @@ main.equal-gaps {
   padding-block-start: var(--board-top-padding);
   border-radius: var(--board-radius);
   background: var(--board-background);
-}
-#board[data-result='win'] {
-  --result-color: #79f59b;
-}
-#board[data-result='loss'] {
-  --result-color: #ff737d;
-}
-#board[data-result] {
-  box-shadow: 0 0 0 1px var(--result-color), 0 0 12px var(--result-color);
-}
-@media (prefers-reduced-motion: no-preference) {
-  #board[data-result] {
-    animation: board-result-pulse 1.4s ease-in-out infinite alternate;
-  }
-}
-@keyframes board-result-pulse {
-  to {
-    box-shadow: 0 0 0 1px var(--result-color), 0 0 24px var(--result-color);
-  }
-}
-#board-result:not([hidden]) {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: var(--board-radius);
-  transform: translateY(-50%);
-  z-index: 5;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--board-background);
-  color: var(--result-color);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
 }
 .cell {
   position: relative;

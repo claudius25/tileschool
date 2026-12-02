@@ -1,11 +1,133 @@
-.board-editor-playground {
+.canvas-board {
   --editor-background: #d1c2ae;
   --editor-grid-color: #d1c2ae;
   --editor-grid-line-x: 2px;
   --editor-grid-line-y: -13px;
   --editor-tile-width: 56px;
   --editor-tile-height: 80px;
+  --editor-tile-radius: 9px;
+  --editor-dark-tile-highlight: #ffffff;
+  --editor-selected-scale: 1.5;
+  --editor-partner-lift: 8px;
+}
+
+.canvas-board main {
   --tile-lift: 0px;
+  --tile-depth: 0px;
+  --selected-tile-lift: 0px;
+}
+
+.main-canvas-board {
+  background: var(--editor-background);
+}
+.main-canvas-board .intro {
+  --tile-lift: 0px;
+  --tile-depth: 0px;
+  --tile-radius: var(--editor-tile-radius);
+  color: #2c2723;
+}
+.main-canvas-board .intro-board {
+  --intro-gap: var(--editor-grid-line-x);
+  --intro-row-gap: var(--editor-grid-line-y);
+  --intro-tile-width: var(--editor-tile-width);
+  --intro-tile-height: calc(var(--intro-tile-width) * 80 / 56);
+  width: max-content;
+  margin-inline: auto;
+  grid-template-columns: repeat(4, var(--intro-tile-width));
+  grid-auto-rows: calc(var(--intro-tile-height) + min(0px, var(--intro-row-gap)));
+  gap: max(0px, var(--intro-row-gap)) var(--intro-gap);
+  padding: 0 var(--intro-gap) calc(-1 * min(0px, var(--intro-row-gap)));
+  border-radius: 0;
+  background: var(--editor-grid-color);
+}
+.main-canvas-board .intro-board > .cell {
+  width: var(--intro-tile-width);
+  height: var(--intro-tile-height);
+  aspect-ratio: auto;
+  border: 0;
+  z-index: calc(var(--intro-row) + 1);
+}
+.main-canvas-board .intro-board > #intro-source {
+  z-index: calc(var(--intro-row) + 2);
+}
+.main-canvas-board .intro-board.practicing > #intro-source,
+.main-canvas-board .intro-board > .sliding-tile {
+  z-index: 6;
+}
+.main-canvas-board .intro-gesture {
+  z-index: 7;
+}
+.main-canvas-board .intro-board > .cell::before,
+.main-canvas-board .intro-board .tile-body,
+.main-canvas-board .intro-board .black-piece > .tile-top::after {
+  display: none;
+}
+.main-canvas-board .intro-board .tile-face {
+  inset: 0;
+}
+.main-canvas-board .intro-board:not(.practicing, .matched) #intro-source[aria-pressed='true'] > .tile-face {
+  scale: var(--editor-selected-scale);
+}
+.main-canvas-board .intro-board:is(.has-selection, .practicing):not(.matched) > .intro-partner:not(.intro-gray) {
+  z-index: calc(var(--intro-row) + 2);
+}
+.main-canvas-board .intro-board:is(.has-selection, .practicing):not(.matched) > .intro-partner:not(.intro-gray) > .tile-face {
+  translate: 0 calc(-1 * var(--editor-partner-lift));
+}
+.main-canvas-board .intro-board .tile-top {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px rgb(96 96 96 / 35%);
+}
+.main-canvas-board #intro-target:not(:disabled).empty {
+  outline: 1px dashed #2c2723;
+  outline-offset: -1px;
+}
+.main-canvas-board #intro-skip {
+  color: var(--page-background);
+}
+.main-canvas-board #organ-fact,
+.main-canvas-board .move-counter label {
+  color: #2c2723;
+}
+.main-canvas-board #settings-open {
+  border: 0;
+  background: transparent;
+  color: var(--page-background);
+}
+.main-canvas-board .board-editor-viewport {
+  container-type: inline-size;
+  border: 0;
+  border-radius: 0;
+}
+.main-canvas-board #board {
+  --editor-tile-width: clamp(24px, calc((100cqi - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns)), 56px);
+  --editor-tile-height: calc(var(--editor-tile-width) * 80 / 56);
+}
+
+@media (max-width: 600px) {
+  .main-canvas-board:has(> .intro:not([hidden])) {
+    padding-inline: 8px;
+  }
+  .main-canvas-board .intro {
+    width: 100%;
+    container-type: inline-size;
+  }
+  .main-canvas-board .intro-board {
+    --intro-tile-width: calc((100cqi - var(--intro-gap) * (var(--game-columns) + 1)) / var(--game-columns));
+  }
+  .main-canvas-board:has(> main:not([hidden])) {
+    padding-inline: 0;
+  }
+  .main-canvas-board .board-editor-viewport {
+    padding-inline: 8px;
+    overflow: clip;
+  }
+  .main-canvas-board #board {
+    --editor-tile-width: calc((100cqi - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns));
+  }
+}
+
+.board-editor-playground {
   background: var(--editor-background);
   padding: clamp(12px, 3vw, 28px);
 }
@@ -21,8 +143,6 @@
   align-items: start;
   gap: 12px 20px;
   width: min(100%, 1010px);
-  --tile-depth: 0px;
-  --selected-tile-lift: 0px;
 }
 .board-editor-playground main::after,
 .board-editor-playground #settings-open {
@@ -60,8 +180,6 @@
 }
 
 .board-editor-viewport {
-  --editor-selected-scale: 1.5;
-  --editor-partner-lift: 8px;
   --editor-canvas-gutter: calc(40px + 2.13 * var(--editor-highlight-width, 1px));
   grid-area: board;
   overflow: auto;
@@ -69,7 +187,7 @@
   border: 1px solid rgb(127 139 163 / 60%);
   border-radius: 10px;
 }
-.board-editor-playground #board {
+.canvas-board #board {
   --editor-overlap-x: min(0px, var(--editor-grid-line-x));
   --editor-overlap-y: min(0px, var(--editor-grid-line-y));
   --editor-gap-x: max(0px, var(--editor-grid-line-x));
@@ -86,7 +204,7 @@
   border-radius: 0;
   background: var(--editor-grid-color);
 }
-.board-editor-playground #board > .cell {
+.canvas-board #board > .cell {
   box-sizing: border-box;
   width: var(--editor-tile-width);
   height: var(--editor-tile-height);
@@ -96,49 +214,49 @@
   border-radius: 0;
   background: var(--editor-background);
 }
-.board-editor-playground #board > .cell:hover {
+.canvas-board #board > .cell:hover {
   filter: none;
 }
-.board-editor-playground #board .tile-face {
+.canvas-board #board .tile-face {
   inset: 0;
 }
-.board-editor-playground #board > .cell::before,
-.board-editor-playground #board .tile-face::before,
-.board-editor-playground #board .tile-face::after,
-.board-editor-playground .tile-body {
+.canvas-board #board > .cell::before,
+.canvas-board #board .tile-face::before,
+.canvas-board #board .tile-face::after,
+.canvas-board main .tile-body {
   display: none;
 }
 
-.board-editor-playground #board .cell:not(.fixed) > .tile-face {
+.canvas-board #board .cell:not(.fixed) > .tile-face {
   scale: none;
 }
-.board-editor-playground #board > .cell:is(.partner, [aria-pressed='true']) {
+.canvas-board #board > .cell:is(.partner, [aria-pressed='true']) {
   z-index: calc(2 * var(--editor-row, 0) + 2);
 }
-.board-editor-playground #board > .cell.partner > .tile-face {
+.canvas-board #board > .cell.partner > .tile-face {
   translate: 0 calc(-1 * var(--editor-partner-lift));
 }
-.board-editor-playground #board .cell[aria-pressed='true']:not(.fixed) > .tile-face {
+.canvas-board #board .cell[aria-pressed='true']:not(.fixed) > .tile-face {
   scale: var(--editor-selected-scale);
 }
-.board-editor-playground .tile-top {
+.canvas-board main .tile-top {
   border-radius: var(--editor-tile-radius, 0px);
   background: var(--tile);
   box-shadow: none;
 }
-.board-editor-playground .tile-pair > .tile-top:not(:has(> .editor-tile-picture)) {
+.canvas-board main .tile-pair > .tile-top:not(:has(> .editor-tile-picture)) {
   inset: 50% auto auto 50%;
   width: calc(min(var(--editor-tile-width), var(--editor-tile-height)) / 2);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
 }
-.board-editor-playground .tile-top > .organ-art {
+.canvas-board main .tile-top > .organ-art {
   inset: 14%;
   width: 72%;
   height: 72%;
 }
-.board-editor-playground:not(.board-editor-picture-tile-colors) .tile-top:not(.editor-merged-tile):has(> .editor-tile-picture) {
+.canvas-board:not(.board-editor-picture-tile-colors) main .tile-top:not(.editor-merged-tile):has(> .editor-tile-picture) {
   background: transparent;
 }
 .editor-merged-tile > img {
@@ -154,10 +272,10 @@
   object-fit: cover;
   border-radius: inherit;
 }
-.board-editor-playground #board > .cell:is(.partner, .drag-family, .drag-source, [aria-pressed='true']) .tile-top {
+.canvas-board #board > .cell:is(.partner, .drag-family, .drag-source, [aria-pressed='true']) .tile-top {
   box-shadow: 0 0 0 var(--editor-highlight-width, 1px) var(--editor-active-highlight, var(--tile-highlight-color, #202432));
 }
-.board-editor-playground .drag-route > span {
+.canvas-board .drag-route > span {
   height: 3px;
 }
 
@@ -253,12 +371,12 @@
   margin-inline: 7px;
   accent-color: #9fc0ff;
 }
-.board-editor-hide-organs .organ-art {
+.board-editor-hide-organs main .organ-art {
   display: none;
 }
 
-.board-editor-playground #board .diamond-link-right::before,
-.board-editor-playground #board .diamond-link-down::after {
+.canvas-board #board .diamond-link-right::before,
+.canvas-board #board .diamond-link-down::after {
   content: '';
   display: block;
   position: absolute;
@@ -266,10 +384,10 @@
   background: var(--tile);
   pointer-events: none;
 }
-.board-editor-playground #board .diamond-link-right::before {
+.canvas-board #board .diamond-link-right::before {
   inset: 43% calc(-50% - var(--editor-grid-line-x)) 43% 50%;
 }
-.board-editor-playground #board .diamond-link-down::after {
+.canvas-board #board .diamond-link-down::after {
   inset: 50% 43% calc(-50% - var(--editor-grid-line-y)) 43%;
 }
 
@@ -284,10 +402,10 @@
   }
 }
 
-.board-editor-playground .tile-bonding-diamond .organ-art {
+.canvas-board main .tile-bonding-diamond .organ-art {
   rotate: -45deg;
 }
-.board-editor-playground .tile-bonding-diamond > .tile-top:not(:has(> .editor-tile-picture)) {
+.canvas-board main .tile-bonding-diamond > .tile-top:not(:has(> .editor-tile-picture)) {
   inset: 50% auto auto 50%;
   width: calc(min(var(--editor-tile-width), var(--editor-tile-height)) * 0.8);
   aspect-ratio: 1;
@@ -295,19 +413,16 @@
   rotate: 45deg;
 }
 
-.board-editor-playground .drag-route {
+.canvas-board .drag-route {
   z-index: var(--editor-overlay-layer);
 }
-.board-editor-playground .sliding-tile {
+.canvas-board .sliding-tile {
   z-index: calc(var(--editor-overlay-layer) + 1);
 }
-.board-editor-playground .sliding-tile.merge-lead {
+.canvas-board .sliding-tile.merge-lead {
   z-index: calc(var(--editor-overlay-layer) + 2);
 }
-.board-editor-playground #board-result:not([hidden]) {
-  z-index: calc(var(--editor-overlay-layer) + 4);
-}
-.board-editor-playground .sliding-tile.editor-absorbed-tile {
+.canvas-board .sliding-tile.editor-absorbed-tile {
   z-index: calc(2 * var(--editor-row));
 }
 
@@ -315,7 +430,7 @@
   --editor-active-highlight: var(--tile-auto-highlight-color, var(--tile-highlight-color, #202432));
 }
 
-.board-editor-playground #board.board-editor-canvas-active {
+.canvas-board #board.board-editor-canvas-active {
   background: transparent;
 }
 .board-editor-canvas {
@@ -325,7 +440,7 @@
   height: calc(100% + 2 * var(--editor-canvas-gutter));
   pointer-events: none;
 }
-.board-editor-playground #board.board-editor-canvas-active > .cell {
+.canvas-board #board.board-editor-canvas-active > .cell {
   background: transparent;
   box-shadow: none;
   outline-color: transparent;

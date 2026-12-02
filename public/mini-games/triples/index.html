@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
-    <link rel="stylesheet" href="theme.css?v=viewport-fit" />
-    <link rel="stylesheet" href="game.css?v=rounded-marker" />
+    <link rel="stylesheet" href="theme.css?v=intro-motion" />
+    <link rel="stylesheet" href="game.css?v=intro-motion" />
     <link rel="stylesheet" href="notebook.css?v=style-playgrounds" />
     <link rel="stylesheet" href="color-blocks.css?v=1" />
-    <link rel="stylesheet" href="board-editor.css?v=editor-baked-appearance" />
+    <link rel="stylesheet" href="board-editor.css?v=intro-motion" />
   </head>
   <body>
-    <section class="intro" aria-labelledby="intro-title">
+    <section class="intro" aria-labelledby="intro-title" hidden>
       <div class="intro-lesson">
         <h1 id="intro-title" tabindex="-1">Make a match</h1>
         <div class="intro-board" role="group" aria-label="4 by 4 practice board">
@@ -60,10 +60,6 @@
           <option value="3">3 tiles</option>
           <option value="4">4 tiles</option>
         </select>
-        <label class="tile-gap-setting">
-          <input id="equal-tile-gaps" type="checkbox" />
-          Equal tile spacing
-        </label>
         <button id="shuffle" type="button"><span>Play</span></button>
       </dialog>
       <div class="toolbar">
@@ -91,17 +87,15 @@
           <output class="move-count" id="move-count"></output>
         </div>
       </div>
-      <div id="board" role="group">
-        <div id="board-result" aria-hidden="true" hidden></div>
-      </div>
+      <div id="board" role="group"></div>
       <p id="status" role="status"></p>
     </main>
     <script src="organ-statements.js?v=facts-only"></script>
-    <script src="settings.js?v=regular-level"></script>
+    <script src="settings.js?v=moves-made"></script>
     <script src="playground4-animals.js"></script>
-    <script src="game.js?v=editor-live-drag"></script>
-    <script src="intro.js?v=texture-cells"></script>
+    <script src="game.js?v=intro-motion"></script>
+    <script src="intro.js?v=intro-startup"></script>
     <script src="board-editor-canvas.js?v=25"></script>
-    <script src="board-editor.js?v=editor-baked-appearance"></script>
+    <script src="board-editor.js?v=main-canvas"></script>
   </body>
 </html>

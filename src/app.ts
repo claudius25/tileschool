@@ -108,8 +108,10 @@ export class TriplesPage {
         localStorage.removeItem(SKIP_INTRO_KEY);
         sessionStorage.removeItem(RUN_KEY);
         window.location.reload();
-      } else if (event.data === 'triples:skip-intro') {
-        const count = Math.min(this.introSkipCount() + 1, SKIP_INTRO_THRESHOLD);
+      } else if (event.data === 'triples:skip-intro' || event.data === 'triples:complete-intro') {
+        const count = event.data === 'triples:complete-intro'
+          ? SKIP_INTRO_THRESHOLD
+          : Math.min(this.introSkipCount() + 1, SKIP_INTRO_THRESHOLD);
         localStorage.setItem(SKIP_INTRO_KEY, String(count));
       } else if (event.data?.type === 'triples:save-run' &&
                  typeof event.data.snapshot === 'string' && event.data.snapshot.length < 16_384) {
