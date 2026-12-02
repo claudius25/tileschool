@@ -9,6 +9,7 @@
   --editor-dark-tile-highlight: #ffffff;
   --editor-selected-scale: 1.5;
   --editor-partner-lift: 8px;
+  --editor-canvas-gutter: calc(40px + 2.13 * var(--editor-highlight-width, 1px));
 }
 
 .canvas-board main {
@@ -18,7 +19,14 @@
 }
 
 .main-canvas-board {
+  --main-board-side-padding: var(--editor-canvas-gutter);
+  --main-board-tile-width: var(--editor-tile-width);
   background: var(--editor-background);
+}
+.main-canvas-board .toolbar {
+  width: min(calc(100% - 2 * var(--main-board-side-padding)),
+    calc(var(--columns) * var(--main-board-tile-width) + (var(--columns) + 1) * var(--editor-grid-line-x)));
+  padding-inline-end: var(--editor-grid-line-x);
 }
 .main-canvas-board .intro {
   --tile-lift: 0px;
@@ -96,15 +104,22 @@
 }
 .main-canvas-board .board-editor-viewport {
   container-type: inline-size;
+  padding-inline: var(--main-board-side-padding);
   border: 0;
   border-radius: 0;
 }
 .main-canvas-board #board {
-  --editor-tile-width: clamp(24px, calc((100cqi - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns)), 56px);
+  --editor-tile-width: clamp(24px, calc((100cqi - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns)), var(--main-board-tile-width));
   --editor-tile-height: calc(var(--editor-tile-width) * 80 / 56);
 }
 
 @media (max-width: 600px) {
+  .main-canvas-board {
+    --main-board-side-padding: 8px;
+  }
+  .main-canvas-board .toolbar {
+    width: calc(100% - 2 * var(--main-board-side-padding));
+  }
   .main-canvas-board:has(> .intro:not([hidden])) {
     padding-inline: 8px;
   }
@@ -119,7 +134,6 @@
     padding-inline: 0;
   }
   .main-canvas-board .board-editor-viewport {
-    padding-inline: 8px;
     overflow: clip;
   }
   .main-canvas-board #board {
@@ -180,7 +194,6 @@
 }
 
 .board-editor-viewport {
-  --editor-canvas-gutter: calc(40px + 2.13 * var(--editor-highlight-width, 1px));
   grid-area: board;
   overflow: auto;
   padding: var(--editor-canvas-gutter);
@@ -264,7 +277,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: inherit;
 }
 .board-minimalist .editor-tile-picture {
@@ -435,6 +448,9 @@
   background: transparent;
   box-shadow: none;
   outline-color: transparent;
+}
+.main-canvas-board #board.board-editor-canvas-active > .cell.diamond::after {
+  display: none;
 }
 .board-editor-canvas-active > .cell > .tile-face,
 .board-editor-canvas-active > .sliding-tile,

@@ -356,9 +356,11 @@ if (!playground) {
   }
 
   const navigation = performance.getEntriesByType('navigation')[0];
-  function initializeRun(snapshot, appRefreshed = false) {
+  function initializeRun(snapshot, appRefreshed = false, records = null) {
+    restoreBestMoves(records);
     const freshBoard = appRefreshed || navigation?.type === 'reload';
     const restored = restoreTriplesRun(snapshot, freshBoard);
+    if (!restored) renderMoveCount();
     if (restored || skipIntro) {
       openGame(false);
       saveTriplesRun();
@@ -370,15 +372,21 @@ if (!playground) {
   if (window.parent !== window) {
     window.addEventListener('message', (event) => {
       if (event.source !== window.parent || event.data?.type !== 'triples:restore-run') return;
-      initializeRun(event.data.snapshot, event.data.freshBoard === true);
+      initializeRun(event.data.snapshot, event.data.freshBoard === true, event.data.bestMoves);
     });
   } else {
     let snapshot = null;
+    let records = null;
     try {
       snapshot = sessionStorage.getItem(triplesRunKey);
     } catch {
       // Storage may be disabled for this page.
     }
-    initializeRun(snapshot);
+    try {
+      records = localStorage.getItem(bestMovesKey);
+    } catch {
+      // Play remains available without saved records.
+    }
+    initializeRun(snapshot, false, records);
   }
 }

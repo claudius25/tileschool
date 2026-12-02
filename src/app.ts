@@ -4,6 +4,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 const SKIP_INTRO_KEY = 'triples.skipIntro';
 const SKIP_INTRO_THRESHOLD = 5;
 const RUN_KEY = 'triples.activeRun.v1';
+const BEST_MOVES_KEY = 'triples.bestMoves.v1';
 const EDITOR_KEY = 'triples.boardEditor.v1';
 let initialFrameLoad = true;
 
@@ -79,13 +80,19 @@ export class TriplesPage {
       new URL(navigation.name).pathname === window.location.pathname;
     initialFrameLoad = false;
     let snapshot: string | null = null;
+    let bestMoves: string | null = null;
     try {
       snapshot = sessionStorage.getItem(RUN_KEY);
     } catch {
       // Storage may be disabled for this tab.
     }
+    try {
+      bestMoves = localStorage.getItem(BEST_MOVES_KEY);
+    } catch {
+      // Play remains available without saved records.
+    }
     this.gameFrame()?.nativeElement.contentWindow?.postMessage(
-      { type: 'triples:restore-run', snapshot, freshBoard }, '*',
+      { type: 'triples:restore-run', snapshot, freshBoard, bestMoves }, '*',
     );
   }
 
@@ -116,9 +123,28 @@ export class TriplesPage {
       } else if (event.data?.type === 'triples:save-run' &&
                  typeof event.data.snapshot === 'string' && event.data.snapshot.length < 16_384) {
         sessionStorage.setItem(RUN_KEY, event.data.snapshot);
+      } else if (event.data?.type === 'triples:record-best-moves') {
+        this.recordBestMoves(event.data.difficulty, event.data.moves);
       }
     } catch {
       // The game still opens when browser storage is unavailable.
+    }
+  }
+
+  private recordBestMoves(difficulty: unknown, moves: unknown): void {
+    if (typeof difficulty !== 'string' || !/^[a-z][a-z-]{0,31}$/.test(difficulty) ||
+        typeof moves !== 'number' || !Number.isSafeInteger(moves) || moves < 2) return;
+    let scores: Record<string, unknown> = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(BEST_MOVES_KEY) ?? '{}');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) scores = saved;
+    } catch {
+      // Start a new score table if the old one could not be read.
+    }
+    const previous = scores[difficulty];
+    if (typeof previous !== 'number' || !Number.isSafeInteger(previous) || previous < 2 || moves < previous) {
+      scores[difficulty] = moves;
+      localStorage.setItem(BEST_MOVES_KEY, JSON.stringify(scores));
     }
   }
 

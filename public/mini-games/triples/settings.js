@@ -24,6 +24,8 @@ const TRIPLES_SETTINGS = {
   copy: {
     title: 'Slide & Match: Triples',
     moveLabel: 'Moves made',
+    movesUsed: '{moves} of {limit} moves used',
+    bestMoves: 'Personal best of {moves} moves',
     newBoard: 'New board',
     board: '{columns} by {rows} game board',
     boardInstructions: 'Slide tiles into empty spaces. Join {count} matching tiles to merge.',

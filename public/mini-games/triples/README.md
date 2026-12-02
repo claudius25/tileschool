@@ -6,7 +6,7 @@ TileSchool opens Triples directly. The Angular shell loads this game in a sandbo
 | --- | --- |
 | `settings.js` → `rules` | Board size, move budget, minimum starting empty spaces, distance-based scoring, the black tile's gray-tile rule, shuffle sampling, color spacing, and drag threshold. |
 | `settings.js` → `copy` | Title, interface labels, accessibility labels, and status messages. Keep any named placeholders such as `{limit}` and `{groups}` where you want their values inserted. |
-| `tile-families.js` | Edit each family's `actor` filename, `canvasColor`, and `facts` together. Put animal images in `public/assets/triples/animals/`. Use unique IDs and six-digit hex colors when adding families. The file also defines the black and gray tiles. |
+| `tile-families.js` | Define six-digit hex swatches in `TILE_COLORS`. Set each family's `tileColor` and optional `canvasColor` to a swatch, and edit its `actor` filename and `facts` in the same entry. Put animal images in `public/assets/triples/animals/` and use a unique ID for each new family. |
 | `theme.css` | Font import and families, font sizes, weights, gaps, margins, board width, colors, corners, active scale, and animation timings. |
 | `game.js`, `game.css`, `index.html` | Game rules, presentation selectors, and page structure. |
 
@@ -34,8 +34,8 @@ Image-backed cells use a `texture` filename in the `notebookPieces` layout in `g
 
 ## Color blocks playground
 
-Open `/playground3` for a flat HTML board with a grainy color-block palette and black seams. It uses all 11 families, one black tile, and two empty cells. Reset board shuffles a fresh layout. Edit each family's `colorBlockColor` in `tile-families.js`. The paper styling is in `color-blocks.css`.
+Open `/playground3` for a flat HTML board with a grainy color-block palette and black seams. Each board uses 11 families from the full roster, one black tile, and two empty cells. Reset board shuffles a fresh layout. Edit each family's `colorBlockColor` in `tile-families.js`. The paper styling is in `color-blocks.css`.
 
 ## Board editor playground
 
-Open `/playground4` to play all 11 families while editing the background, grid line color and thickness, tile width and height, and individual family colors. The sliders apply immediately, and their minus and plus buttons change one pixel at a time. The board starts with nine triples, one circular Heart pair, three diamond-shaped Spleen tiles at 80% size, one black tile, one fixed gray tile, and two empty cells. The two Heart tiles merge into a fixed gray circle when adjacent. Two Spleen diamonds bond when adjacent and slide together without rotating, provided both have a clear route. When a third diamond connects, the group merges into one fixed gray diamond. Merges use a short slide and color transition. Reset board reshuffles the layout while keeping the current appearance.
+Open `/playground4` to edit the background, grid line color and thickness, tile width and height, and individual family colors. Each board has nine triples sampled from the roster, a flamingo pair, a jellyfish triple, one black tile, one fixed gray tile, and two empty cells. The flamingos merge when adjacent. Two jellyfish bond when adjacent and slide together if both have a clear route. A third connected jellyfish completes the merge. Reset board reshuffles the layout while keeping the current appearance.

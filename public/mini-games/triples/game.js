@@ -10,6 +10,9 @@ const canvasBoard = boardEditor || !playground;
 const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
 
 const { rules, copy, specialTiles, families, difficulty, factFonts } = TRIPLES_SETTINGS;
+const familyPaletteColor = ({ tileColor, canvasColor, colorBlockColor }) =>
+  (canvasBoard ? canvasColor ?? tileColor : colorBlocks ? colorBlockColor ?? tileColor : tileColor).toLowerCase();
+const paletteSize = new Set(families.map(familyPaletteColor)).size;
 const editorPairFamily = boardEditor
   ? families.find(({ tileColor }) => tileColor === TILE_COLORS.heart)?.id
   : null;
@@ -31,7 +34,7 @@ let diamondPosition = null;
 let diamondCollected = false;
 function countGroups(groupSize, board = activeProfile) {
   return Math.min(
-    families.length,
+    paletteSize,
     Math.floor((board.columns * board.rows - 1 - rules.minimumEmptyTiles) / groupSize),
   );
 }
@@ -100,14 +103,17 @@ function toOklab(channels) {
 }
 
 const tiles = Object.fromEntries(
-  families.map(({ id, tileColor: color, actor, colorBlockColor }, index) => {
-    const channels = rgb(color);
+  families.map((family, index) => {
+    const { id, tileColor: color, actor, colorBlockColor } = family;
+    const paletteColor = familyPaletteColor(family);
+    const channels = rgb(paletteColor);
     return [
       id,
       {
         color,
         actor,
         colorBlockColor,
+        paletteColor,
         channels,
         lab: toOklab(channels),
         symbol: String(index + 1),
@@ -121,6 +127,8 @@ tiles.fixed = { ...specialTiles.fixed };
 const board = document.querySelector('#board');
 const main = document.querySelector('main');
 const moveCount = document.querySelector('#move-count');
+const moveTotal = document.querySelector('#move-total');
+const moveRecord = document.querySelector('#move-record');
 const movesLabel = document.querySelector('#moves-label');
 movesLabel.textContent = copy.moveLabel;
 const status = document.querySelector('#status');
@@ -183,8 +191,16 @@ function colorDistance(first, second) {
 }
 
 function chooseBoardColors() {
-  const remaining = shuffleInPlace(colors.slice());
-  const chosen = [remaining.pop()];
+  const chosen = boardEditor ? [editorPairFamily, editorBondingFamily] : [];
+  const usedSwatches = new Set(chosen.map((id) => tiles[id].paletteColor));
+  // Shuffle before picking a representative so animals sharing a swatch can all appear.
+  const remaining = shuffleInPlace(colors.slice()).filter((id) => {
+    const swatch = tiles[id].paletteColor;
+    if (usedSwatches.has(swatch)) return false;
+    usedSwatches.add(swatch);
+    return true;
+  });
+  chosen.push(remaining.pop());
   while (chosen.length < groupCount) {
     let best = 0;
     let bestDistance = -1;
@@ -468,6 +484,8 @@ function play(index, route, animate = true) {
   let mergeFollowers;
   const captured = [];
   const capturedLabels = new Map();
+  let pickedUpDiamond = false;
+  let grayCost = 0;
   let suctionTarget = index;
   let formationDelay = 0;
   if (cells[index] === 'fixed' || cells[index] === 'hole') {
@@ -548,12 +566,12 @@ function play(index, route, animate = true) {
       status.textContent = bondingDiamond && group.length > unit.length ? 'Diamond tiles bonded.' : copy.moved;
     }
 
-    const pickedUpDiamond = index === diamondPosition && cells[index] === 'black';
+    pickedUpDiamond = index === diamondPosition && cells[index] === 'black';
     if (pickedUpDiamond) {
       diamondPosition = null;
       diamondCollected = true;
     }
-    const grayCost = diamondCollected ? 0 : rules.blackGrayMoveCost;
+    grayCost = diamondCollected ? 0 : rules.blackGrayMoveCost;
     if (rules.blackClearsGray) {
       if (cells[index] === 'black') {
         for (let target = 0; target < cells.length && moves + grayCost <= moveLimit; target++) {
@@ -603,6 +621,7 @@ function play(index, route, animate = true) {
     }
     if (!playground && merged === groupCount) {
       result = 'win';
+      recordBestMoves(activeProfile.id, moves);
     } else if (moves === moveLimit) {
       result = 'loss';
       status.textContent = format(copy.loss, { limit: moveLimit });
@@ -626,9 +645,15 @@ function play(index, route, animate = true) {
         board, slide.face, slide.path[0], slide.path.at(-1), slide.duration, mergeFollowers, columns, slide.path,
       );
     } else {
-      animateSlide(slide);
+      animateSlide(slide, board, pickedUpDiamond);
     }
-    if (captured.length) animateSuction(suctionTarget, captured, formationDelay, slide.duration, capturedLabels);
+  }
+  if (captured.length) {
+    if (slide) animateSuction(suctionTarget, captured, formationDelay, slide.duration, capturedLabels);
+    if (canvasBoard && grayCost > 0) {
+      const delay = slide ? editorAbsorptionDelay(formationDelay, slide.duration) + absorbedSlideMs : 0;
+      animateAbsorptionCost(buttons[suctionTarget], captured.length, grayCost, delay);
+    }
   }
 }
 
@@ -746,8 +771,9 @@ function slidePathFrames(path, end = 1) {
   }));
 }
 
-function animateSlide({ face, path, duration }, surface = board) {
-  const destination = path.at(-1).firstElementChild;
+function animateSlide({ face, path, duration }, surface = board, gemPickup = false) {
+  const destinationCell = path.at(-1);
+  const destination = destinationCell.firstElementChild;
   positionSlidingFace(surface, face, path[0]);
   const settleDelay = duration + slideHoldMs;
   const liftedStyle = getComputedStyle(face);
@@ -759,6 +785,10 @@ function animateSlide({ face, path, duration }, surface = board) {
     slidePathFrames(path),
     { duration, easing: 'ease-in-out', fill: 'forwards' },
   );
+  if (gemPickup && duration > 0 && surface.classList.contains('board-editor-canvas-active')) {
+    destinationCell.classList.add('gem-pickup');
+    motion.onfinish = () => destinationCell.classList.remove('gem-pickup');
+  }
   const settle = face.animate([lifted, settled], {
     delay: settleDelay,
     duration: slideSettleMs,
@@ -774,6 +804,7 @@ function animateSlide({ face, path, duration }, surface = board) {
       motion.cancel();
       settle.cancel();
       conceal.cancel();
+      if (gemPickup) destinationCell.classList.remove('gem-pickup');
       face.remove();
       activeEffects.delete(finish);
       resolve();
@@ -985,13 +1016,45 @@ function animateMergeConfetti(target, lift, color, delay) {
   return { layer, effects };
 }
 
+const absorbedSlideMs = 150;
+
+function editorAbsorptionDelay(formationDelay, travelDuration) {
+  return formationDelay ? formationDelay + editorMergeFadeMs : travelDuration;
+}
+
 function animateAbsorbedSlide(face, path, delay = 0) {
   return face.animate(slidePathFrames(path), {
     delay,
-    duration: 150,
+    duration: absorbedSlideMs,
     easing: 'ease-in',
     fill: 'forwards',
   });
+}
+
+function animateAbsorptionCost(destination, count, cost, delay) {
+  for (let index = 0; index < count; index++) {
+    const label = document.createElement('span');
+    label.className = 'absorption-cost';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = `+${cost}`;
+    label.style.left = `${destination.offsetLeft + destination.offsetWidth / 2}px`;
+    label.style.top = `${destination.offsetTop}px`;
+    board.append(label);
+    const motion = label.animate(
+      [
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: reducedMotion.matches ? 'translateY(0)' : 'translateY(-28px)' },
+      ],
+      { delay: delay + index * 190, duration: 650, easing: 'ease-out', fill: 'forwards' },
+    );
+    const finish = () => {
+      motion.cancel();
+      label.remove();
+      activeEffects.delete(finish);
+    };
+    activeEffects.add(finish);
+    motion.onfinish = finish;
+  }
 }
 
 function animateEditorAbsorption(destination, captured, formationDelay, travelDuration, capturedLabels) {
@@ -1007,7 +1070,7 @@ function animateEditorAbsorption(destination, captured, formationDelay, travelDu
       fill: 'backwards',
     }) : null;
     const motion = animateAbsorbedSlide(piece, [source, destination],
-      formationDelay ? formationDelay + editorMergeFadeMs : travelDuration);
+      editorAbsorptionDelay(formationDelay, travelDuration));
     return { piece, motion, reveal };
   });
   const finish = () => {
@@ -1103,17 +1166,26 @@ function animateSuction(target, captured, formationDelay, travelDuration, captur
   pulse.onfinish = finish;
 }
 
+function renderMoveCount() {
+  const record = bestMoves.get(activeProfile.id);
+  moveTotal.textContent = `${moves}/${moveLimit}`;
+  moveRecord.hidden = record === undefined;
+  moveRecord.textContent = record === undefined ? '' : `/${record}`;
+  moveRecord.title = record === undefined ? '' : format(copy.bestMoves, { moves: record });
+  const movesUsed = format(copy.movesUsed, { moves, limit: moveLimit });
+  moveCount.setAttribute('aria-label', moveRecord.title ? `${movesUsed}. ${moveRecord.title}` : movesUsed);
+}
+
 function render(animateNewHoles = true) {
   const wasShowingResult = organFact.classList.contains('game-result');
   organFact.classList.toggle('game-result', Boolean(result));
-  organFact.classList.toggle('game-won', result === 'win');
   if (result || wasShowingResult) {
     organFact.textContent = result ? copy[result === 'win' ? 'winTitle' : 'lossTitle'] : '';
   }
   if (!playground && !organFact.textContent) {
     showBoardInstructions();
   }
-  if (!playground) moveCount.textContent = `${moves}/${moveLimit}`;
+  if (!playground) renderMoveCount();
   movesLabel.classList.toggle('moves-label-hidden', moves > 0);
   if (playgroundRenderer?.active) {
     playgroundRenderer.invalidate();
@@ -1301,30 +1373,58 @@ function shortestDragRoute(source, target) {
   return [source];
 }
 
-function updateDragRoute(target, pointerType) {
+function routeToDragTarget(target, pointerType) {
   if (pointerType === 'touch') {
-    const route = shortestDragRoute(drag.source, target);
-    if (route.at(-1) === drag.route.at(-1)) return;
-    drag.route = route;
-    drawDragRoute();
-    return;
+    return shortestDragRoute(drag.source, target);
   }
   const current = drag.route.at(-1);
-  if (target === null || target === current) return;
+  if (target === null || target === current) return drag.route;
   const sameRow = Math.floor(current / columns) === Math.floor(target / columns);
-  if (!sameRow && current % columns !== target % columns) return;
+  if (!sameRow && current % columns !== target % columns) return drag.route;
   const step = Math.sign(target - current) * (sameRow ? 1 : columns);
   const route = drag.route.slice();
   const unit = movingUnit(drag.source);
   for (let index = current; index !== target; index += step) {
     const next = index + step;
-    if (!canMoveStep(unit, drag.source, index, next)) return;
+    if (!canMoveStep(unit, drag.source, index, next)) return drag.route;
     const earlier = route.indexOf(next);
     if (earlier === -1) route.push(next);
     else route.length = earlier + 1;
   }
+  return route;
+}
+
+function updateDragRoute(target, pointerType) {
+  const route = routeToDragTarget(target, pointerType);
+  if (route.at(-1) === drag.route.at(-1)) return;
   drag.route = route;
   drawDragRoute();
+}
+
+function forgivingDropTarget(event) {
+  const hit = cellAtPointer(event);
+  if (hit === drag.source) return hit;
+  if (hit !== null && routeToDragTarget(hit, event.pointerType).at(-1) === hit) return hit;
+
+  const x = event.clientX + (drag.grabOffset?.x ?? 0);
+  const y = event.clientY + (drag.grabOffset?.y ?? 0);
+  let target = null;
+  let nearest = rules.touchReleasePadding;
+  let nearestCenter = Infinity;
+  for (let index = 0; index < cells.length; index++) {
+    if (cells[index] !== null) continue;
+    const { left, right, top, bottom } = buttons[index].getBoundingClientRect();
+    const distance = Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
+    const centerDistance = Math.hypot(x - (left + right) / 2, y - (top + bottom) / 2);
+    if (distance > nearest || (distance === nearest && centerDistance >= nearestCenter)) continue;
+    const route = routeToDragTarget(index, event.pointerType);
+    if (route.at(-1) !== index) continue;
+    if (moves + (rules.countDistance ? route.length - 1 : 1) > moveLimit) continue;
+    nearest = distance;
+    nearestCenter = centerDistance;
+    target = index;
+  }
+  return target;
 }
 
 function drawDragRoute() {
@@ -1455,16 +1555,22 @@ function finishDrag() {
 
 board.addEventListener('pointerup', (event) => {
   if (!drag || drag.pointerId !== event.pointerId) return;
-  const target = drag.active ? dragTargetAtPointer(event) : null;
-  if (drag.active) updateDragRoute(target, event.pointerType);
-  const { source, active, moved, route } = drag;
+  if (!drag.active) {
+    finishDrag();
+    return;
+  }
+  const { source, moved } = drag;
+  const target = board.classList.contains('board-editor-canvas-active')
+    ? forgivingDropTarget(event)
+    : dragTargetAtPointer(event);
+  updateDragRoute(target, event.pointerType);
+  const dropRoute = drag.route;
   finishDrag();
-  if (!active) return;
   if (event.pointerType === 'touch' && !moved && target === source) {
     play(source);
-  } else if (target !== source && target === route.at(-1)) {
+  } else if (target !== source && target === dropRoute.at(-1)) {
     selected = source;
-    play(target, route);
+    play(target, dropRoute);
   } else {
     selected = null;
     status.textContent = copy.deselected;
@@ -1559,6 +1665,8 @@ const fontInput = document.querySelector('#fact-font');
 const fontPreview = document.querySelector('#fact-font-preview');
 const fontSizeInput = document.querySelector('#fact-font-size');
 const minimalistInput = document.querySelector('#minimalist-style');
+const bestMoves = new Map();
+const bestMovesKey = 'triples.bestMoves.v1';
 const fontSizeValue = document.querySelector('#fact-font-size-value');
 const lastDifficultyIndex = difficulty.levels.length - 1;
 difficultyInput.max = lastDifficultyIndex;
@@ -1578,6 +1686,36 @@ function showDifficulty() {
   const { label } = difficulty.levels[index];
   updateSlider(difficultyInput, label);
   difficultyCurrent.textContent = label;
+}
+
+function restoreBestMoves(snapshot) {
+  let saved;
+  try {
+    saved = JSON.parse(snapshot);
+  } catch {
+    return;
+  }
+  for (const profile of difficultyProfiles) {
+    const record = saved?.[profile.id];
+    if (Number.isInteger(record) && record >= 2 && record <= profile.moveLimit) {
+      bestMoves.set(profile.id, Math.min(record, bestMoves.get(profile.id) ?? Infinity));
+    }
+  }
+}
+
+function recordBestMoves(id, count) {
+  if (!Number.isInteger(count) || count < 2 || count >= (bestMoves.get(id) ?? Infinity)) return;
+  bestMoves.set(id, count);
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'triples:record-best-moves', difficulty: id, moves: count }, '*');
+  } else {
+    try {
+      restoreBestMoves(localStorage.getItem(bestMovesKey));
+      localStorage.setItem(bestMovesKey, JSON.stringify(Object.fromEntries(bestMoves)));
+    } catch {
+      // The record is still available for the current page.
+    }
+  }
 }
 
 function showFactFont() {
@@ -1639,6 +1777,9 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   const profile = difficultyProfiles[profileIndex];
   const legacyRegularBoard = profile?.id === 'regular' && saved.columns === 7 && saved.rows === 5;
   const savedProfile = legacyRegularBoard ? { ...profile, columns: 7 } : profile;
+  // Accept older challenge saves before restoring the difficulty's standard budget.
+  const savedBest = saved?.bestToBeat ?? null;
+  const savedLimit = savedBest === null ? profile?.moveLimit : savedBest - 1;
   if (profile?.diamondWindow && Array.isArray(saved.cells) && saved.diamondPosition === undefined) {
     const oldPosition = saved.cells.indexOf('diamond');
     if (oldPosition !== -1) {
@@ -1647,10 +1788,12 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
     }
   }
   if (
-    !profile || (saved.columns ?? saved.size) !== savedProfile.columns || (saved.rows ?? saved.size) !== savedProfile.rows || saved.moveLimit !== profile.moveLimit ||
+    !profile || (saved.columns ?? saved.size) !== savedProfile.columns || (saved.rows ?? saved.size) !== savedProfile.rows ||
+    (savedBest !== null && (!Number.isInteger(savedBest) || savedBest < 2 || savedBest > profile.moveLimit)) ||
+    saved.moveLimit !== savedLimit ||
     ![3, 4].includes(saved.groupSize) || countGroups(saved.groupSize, profile) < 1 ||
     (profile.groupSize !== undefined && saved.groupSize !== profile.groupSize) ||
-    !Number.isInteger(saved.moves) || saved.moves < 0 || saved.moves > profile.moveLimit ||
+    !Number.isInteger(saved.moves) || saved.moves < 0 || saved.moves > savedLimit ||
     !Number.isInteger(saved.merged) || saved.merged < 0 ||
     saved.merged > countGroups(saved.groupSize, savedProfile) ||
     ![null, 'win', 'loss'].includes(saved.result) ||
@@ -1669,6 +1812,9 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
     )
   ) return false;
 
+  if (!legacyRegularBoard && saved.result === 'win' && saved.merged === countGroups(saved.groupSize, profile)) {
+    recordBestMoves(profile.id, saved.moves);
+  }
   if (profile.groupSize === undefined) groupSizeControl.value = String(saved.groupSize);
   const queuedIndex = savedProfileIndex(saved.queuedDifficulty);
   difficultyInput.value = queuedIndex >= 0 ? queuedIndex : profileIndex;

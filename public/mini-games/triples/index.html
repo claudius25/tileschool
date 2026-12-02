@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
     <link rel="stylesheet" href="theme.css?v=intro-motion" />
-    <link rel="stylesheet" href="game.css?v=minimalist-style" />
+    <link rel="stylesheet" href="game.css?v=absorption-cost" />
     <link rel="stylesheet" href="notebook.css?v=style-playgrounds" />
     <link rel="stylesheet" href="color-blocks.css?v=1" />
-    <link rel="stylesheet" href="board-editor.css?v=minimalist-style" />
+    <link rel="stylesheet" href="board-editor.css?v=gem-artwork" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
@@ -60,7 +60,7 @@
           <option value="3">3 tiles</option>
           <option value="4">4 tiles</option>
         </select>
-        <label class="minimalist-setting" hidden>
+        <label class="settings-checkbox" hidden>
           <input id="minimalist-style" type="checkbox" />
           Minimalist style
         </label>
@@ -88,17 +88,17 @@
         <button id="playground-reset" type="button" hidden>Reset board</button>
         <div class="move-counter">
           <label for="move-count" id="moves-label"></label>
-          <output class="move-count" id="move-count"></output>
+          <output class="move-count" id="move-count"><span id="move-total"></span><span id="move-record" hidden></span></output>
         </div>
       </div>
       <div id="board" role="group"></div>
       <p id="status" role="status"></p>
     </main>
-    <script src="tile-families.js?v=animal-facts"></script>
-    <script src="settings.js?v=board-instructions"></script>
-    <script src="game.js?v=minimalist-style"></script>
-    <script src="intro.js?v=tile-families"></script>
-    <script src="board-editor-canvas.js?v=27"></script>
+    <script src="tile-families.js?v=portrait-actors"></script>
+    <script src="settings.js?v=move-record"></script>
+    <script src="game.js?v=gem-artwork"></script>
+    <script src="intro.js?v=move-record"></script>
+    <script src="board-editor-canvas.js?v=34"></script>
     <script src="board-editor.js?v=actor-artwork"></script>
   </body>
 </html>

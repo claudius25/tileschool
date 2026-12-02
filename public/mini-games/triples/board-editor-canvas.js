@@ -31,6 +31,24 @@ function mountBoardEditorCanvas(board) {
     frame ??= requestAnimationFrame(paint);
   }
 
+  function loadBoardImage(filename) {
+    const image = new Image();
+    image.addEventListener('load', invalidate);
+    image.src = '../../assets/' + filename;
+    return image;
+  }
+  const mainBoard = document.body.classList.contains('main-canvas-board');
+  const blockedSign = mainBoard ? loadBoardImage('xsign.png') : null;
+  const gemImage = mainBoard ? loadBoardImage('gem.png') : null;
+
+  function drawContainedImage(image, x, y, width, height) {
+    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    const imageWidth = image.naturalWidth * scale;
+    const imageHeight = image.naturalHeight * scale;
+    context.drawImage(image, x + (width - imageWidth) / 2, y + (height - imageHeight) / 2,
+      imageWidth, imageHeight);
+  }
+
   function fillTile(x, y, width, height, radius, color) {
     context.beginPath();
     context.roundRect(x, y, width, height, Math.max(0, radius));
@@ -38,7 +56,7 @@ function mountBoardEditorCanvas(board) {
     context.fill();
   }
 
-  function drawEyes(size, color, gazeX, gazeY, opening) {
+  function drawEyes(size, color, powered, gazeX, gazeY, opening) {
     const radius = size * .12;
     for (const x of [-radius * 1.3, radius * 1.3]) {
       context.save();
@@ -46,7 +64,7 @@ function mountBoardEditorCanvas(board) {
       context.scale(1, opening);
       context.beginPath();
       context.ellipse(0, 0, radius, radius * .85, 0, 0, 2 * Math.PI);
-      context.fillStyle = '#fff';
+      context.fillStyle = powered ? '#ffce62' : '#fff';
       context.fill();
       context.clip();
       context.beginPath();
@@ -97,6 +115,8 @@ function mountBoardEditorCanvas(board) {
       (bounds.left - surface.left) * scaleX, (bounds.top - surface.top) * scaleY);
     const style = getComputedStyle(board);
     const setting = (key) => style.getPropertyValue('--editor-' + key).trim();
+    const gemSquare = gemImage && board.querySelector(':scope > .cell:is(.diamond, .gem-pickup)');
+    const poweredEyes = diamondCollected && !gemSquare?.classList.contains('gem-pickup');
     const showPictures = !document.body.classList.contains('board-minimalist');
     const background = setting('background');
     const highlights = parseFloat(setting('highlight-width')) || 0;
@@ -130,7 +150,7 @@ function mountBoardEditorCanvas(board) {
     for (const { element, rect, style: layerStyle } of layers) {
       if (!element.classList.contains('cell') || !Number(layerStyle.opacity)) continue;
       fillTile(rect.left - bounds.left, rect.top - bounds.top, rect.width, rect.height, 0,
-        element.classList.contains('hole') ? '#080a10' : background);
+        element.classList.contains('hole') && !blockedSign?.naturalWidth ? '#080a10' : background);
     }
 
     for (const { element, rect, selected, style: layerStyle } of layers) {
@@ -151,6 +171,9 @@ function mountBoardEditorCanvas(board) {
       const x = rect.left - bounds.left;
       const y = rect.top - bounds.top;
       const isCell = element.classList.contains('cell');
+      if (element.classList.contains('hole') && blockedSign?.naturalWidth) {
+        drawContainedImage(blockedSign, x, y, rect.width, rect.height);
+      }
       if (!element.matches('.empty, .hole')) {
         const face = isCell ? element.firstElementChild : element;
         const faceStyle = isCell ? getComputedStyle(face) : layerStyle;
@@ -200,7 +223,7 @@ function mountBoardEditorCanvas(board) {
           fillTile(-tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight, radius, color);
           if (!picture && face.classList.contains('black-piece')) {
             hasEyes = true;
-            drawEyes(Math.min(tileWidth, tileHeight), color, ...gaze);
+            drawEyes(Math.min(tileWidth, tileHeight), color, poweredEyes, ...gaze);
           }
           if (top.classList.contains('editor-merged-tile')) {
             context.filter = layerStyle.filter === 'none' ? 'grayscale(1)' : layerStyle.filter + ' grayscale(1)';
@@ -211,10 +234,7 @@ function mountBoardEditorCanvas(board) {
             context.beginPath();
             context.roundRect(-tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight, radius);
             context.clip();
-            const scale = Math.max(tileWidth / picture.naturalWidth, tileHeight / picture.naturalHeight);
-            const pictureWidth = picture.naturalWidth * scale;
-            const pictureHeight = picture.naturalHeight * scale;
-            context.drawImage(picture, -pictureWidth / 2, -pictureHeight / 2, pictureWidth, pictureHeight);
+            drawContainedImage(picture, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight);
           }
           context.restore();
         }
@@ -224,6 +244,17 @@ function mountBoardEditorCanvas(board) {
         context.lineWidth = 2;
         context.strokeRect(x + 2, y + 2, rect.width - 4, rect.height - 4);
       }
+    }
+
+    if (gemSquare && gemImage.naturalWidth) {
+      const rect = gemSquare.getBoundingClientRect();
+      const diameter = Math.min(rect.width, rect.height) * .63;
+      const centerX = rect.left - bounds.left + rect.width / 2;
+      const centerY = rect.top - bounds.top + rect.height / 2;
+      fillTile(centerX - diameter / 2, centerY - diameter / 2,
+        diameter, diameter, diameter / 2, setting('black'));
+      const size = diameter * .74;
+      drawContainedImage(gemImage, centerX - size / 2, centerY - size / 2, size, size);
     }
 
     if (layers.some(({ element }) => element.getAnimations().some(
