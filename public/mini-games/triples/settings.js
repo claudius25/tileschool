@@ -1,5 +1,13 @@
 // See README.md for editing the game settings.
 const TRIPLES_SETTINGS = {
+  playground: {
+    // Zero-based cell indices, left to right and top to bottom.
+    holes: [17],
+    edges: [
+      { from: 21, to: 22, kind: 'fence' },
+      { from: 15, to: 21, kind: 'fence' },
+    ],
+  },
   rules: {
     size: 6,
     moveLimit: 100,
@@ -17,7 +25,7 @@ const TRIPLES_SETTINGS = {
     title: 'Slide & Match: Triples',
     moveLabel: 'Moves left',
     newBoard: 'New board',
-    board: '{size} by {size} game board',
+    board: '{columns} by {rows} game board',
     roles: ['Organ', 'Organ fact', 'Organ fact', 'Organ name'],
     ready: '',
     fixed: 'Gray tiles are fixed in place.',
@@ -49,18 +57,20 @@ const TRIPLES_SETTINGS = {
     matching: 'matching tile',
   },
   difficulty: {
-    initialIndex: 1,
+    initialIndex: 2,
     levels: [
-      { label: 'Easy', size: 5, moveLimit: 70 },
-      { label: 'Normal', moveMultiplier: 1 },
+      { id: 'easy', label: 'Easy', size: 5, moveLimit: 70 },
+      { id: 'regular', label: 'Regular', columns: 7, rows: 5, groupSize: 3, moveLimit: 90 },
+      { id: 'normal', label: 'Normal', moveMultiplier: 1 },
       {
+        id: 'hard',
         label: 'Hard',
         moveLimit: 110,
         holeMilestones: [40, 60, 75, 85, 90],
         diamondWindow: [40, 50],
       },
-      { label: 'Harder', size: 7, groupSize: 4, moveLimit: 150 },
-      { label: 'Impossible', moveMultiplier: 0.55 },
+      { id: 'harder', label: 'Harder', size: 7, groupSize: 4, moveLimit: 150 },
+      { id: 'impossible', label: 'Impossible', moveMultiplier: 0.55 },
     ],
   },
   factFonts: ['Charis SIL', 'Story Script', 'Birthstone', 'Playwrite AU SA Guides', 'Roboto'],

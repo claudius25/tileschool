@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
     <link rel="stylesheet" href="theme.css?v=viewport-fit" />
-    <link rel="stylesheet" href="game.css?v=playground" />
+    <link rel="stylesheet" href="game.css?v=rounded-marker" />
+    <link rel="stylesheet" href="notebook.css?v=style-playgrounds" />
+    <link rel="stylesheet" href="color-blocks.css?v=1" />
+    <link rel="stylesheet" href="board-editor.css?v=editor-baked-appearance" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title">
@@ -26,6 +29,7 @@
       <button id="intro-skip" type="button">SKIP INTRO TO PLAY</button>
     </section>
     <main hidden>
+      <h1 id="playground-style-title" hidden></h1>
       <div id="organ-fact" role="status"></div>
       <button id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">⚙</button>
       <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
@@ -62,23 +66,42 @@
         </label>
         <button id="shuffle" type="button"><span>Play</span></button>
       </dialog>
-      <div class="game-layout">
-        <div class="toolbar">
-          <button id="playground-reset" type="button" hidden>Reset board</button>
-          <div class="move-counter">
-            <label for="move-count" id="moves-label"></label>
-            <output class="move-count" id="move-count"></output>
+      <div class="toolbar">
+        <details id="playground-camera-settings" hidden>
+          <summary>Camera &amp; rays</summary>
+          <div class="playground-camera-sliders">
+            <label for="camera-x">X tilt <output for="camera-x">0&#176;</output></label>
+            <input id="camera-x" name="x" type="range" min="-55" max="55" value="0" />
+            <label for="camera-y">Y turn <output for="camera-y">0&#176;</output></label>
+            <input id="camera-y" name="y" type="range" min="-45" max="45" value="0" />
+            <label for="camera-z">Z roll <output for="camera-z">0&#176;</output></label>
+            <input id="camera-z" name="z" type="range" min="-30" max="30" value="0" />
+            <label for="camera-fov">Field of view <output for="camera-fov">Orthographic</output></label>
+            <input id="camera-fov" name="fov" type="range" min="0" max="61" value="0" aria-valuetext="Orthographic" />
+            <label for="ray-y">Ray Y tilt <output for="ray-y">0&#176;</output></label>
+            <input id="ray-y" name="y" type="range" min="-45" max="45" value="0" />
+            <label for="ray-z">Ray Z turn <output for="ray-z">-2&#176;</output></label>
+            <input id="ray-z" name="z" type="range" min="-45" max="45" value="-2" />
           </div>
+        </details>
+        <button id="playground-camera" type="button" aria-pressed="false" title="Drag to orbit. Scroll or pinch to zoom." hidden>Free camera</button>
+        <button id="playground-reset" type="button" hidden>Reset board</button>
+        <div class="move-counter">
+          <label for="move-count" id="moves-label"></label>
+          <output class="move-count" id="move-count"></output>
         </div>
-        <div id="board" role="group">
-          <div id="board-result" aria-hidden="true" hidden></div>
-        </div>
-        <p id="status" role="status"></p>
       </div>
+      <div id="board" role="group">
+        <div id="board-result" aria-hidden="true" hidden></div>
+      </div>
+      <p id="status" role="status"></p>
     </main>
     <script src="organ-statements.js?v=facts-only"></script>
-    <script src="settings.js?v=facts-only"></script>
-    <script src="game.js?v=shortest-touch-route"></script>
-    <script src="intro.js?v=playground"></script>
+    <script src="settings.js?v=regular-level"></script>
+    <script src="playground4-animals.js"></script>
+    <script src="game.js?v=editor-live-drag"></script>
+    <script src="intro.js?v=texture-cells"></script>
+    <script src="board-editor-canvas.js?v=25"></script>
+    <script src="board-editor.js?v=editor-baked-appearance"></script>
   </body>
 </html>

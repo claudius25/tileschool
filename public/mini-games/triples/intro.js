@@ -18,7 +18,7 @@ if (!playground) {
   const heart = TRIPLES_SETTINGS.families.find(({ id }) => id === 'group-1');
   const partners = board.querySelectorAll('.intro-partner');
   showTileFace(source.firstElementChild, tiles[heart.id]);
-  showTileFace(partners[0].firstElementChild, tiles[heart.id], heart.art);
+  showTileFace(partners[0].firstElementChild, tiles[heart.id], { organ: heart.art });
   showTileFace(partners[1].firstElementChild, tiles[heart.id]);
   showTileFace(board.querySelector('#intro-yellow .tile-face'), { color: TILE_COLORS.kidney });
   showTileFace(board.querySelector('#intro-blue .tile-face'), { color: TILE_COLORS.stomach });
@@ -109,7 +109,7 @@ if (!playground) {
     if (lesson !== 4 && !reducedMotion.matches) {
       const tile = tiles[heart.id];
       const followers = [...partners].map((partner, index) => ({
-        face: makeSlidingFace(tile, index === 0 ? heart.art : null),
+        face: makeSlidingFace(tile, index === 0 ? { organ: heart.art } : undefined),
         source: partner,
       }));
       await animateMerge(board, makeSlidingFace(tile), clickEvent ? source : target, target,

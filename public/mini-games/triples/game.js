@@ -1,34 +1,47 @@
 'use strict';
 
-const playground = new URLSearchParams(window.location.search).get('playground') === '1';
-const playgroundProfile = { size: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
+const playgroundMode = new URLSearchParams(window.location.search).get('playground');
+const notebook = playgroundMode === 'notebook';
+const colorBlocks = playgroundMode === 'color-blocks';
+const boardEditor = playgroundMode === 'board-editor';
+const htmlPlayground = notebook || colorBlocks || boardEditor;
+const playground = htmlPlayground || playgroundMode === '1';
+const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
 
 const { rules, copy, art, families, difficulty, factFonts } = TRIPLES_SETTINGS;
+const editorPairFamily = boardEditor
+  ? families.find(({ tileColor }) => tileColor === TILE_COLORS.heart)?.id
+  : null;
+const editorBondingFamily = boardEditor ? families.find(({ tileColor }) => tileColor === TILE_COLORS.spleen)?.id : null;
 const difficultyProfiles = difficulty.levels.map((level) => ({
-  size: level.size ?? rules.size,
+  id: level.id,
+  columns: level.columns ?? level.size ?? rules.size,
+  rows: level.rows ?? level.size ?? rules.size,
   groupSize: level.groupSize,
   moveLimit: level.moveLimit ?? Math.max(1, Math.round(rules.moveLimit * level.moveMultiplier)),
   holeMilestones: level.holeMilestones ?? [],
   diamondWindow: level.diamondWindow,
 }));
 let activeProfile = difficultyProfiles[difficulty.initialIndex];
-let { size, moveLimit } = activeProfile;
+let { columns, rows, moveLimit } = activeProfile;
 let nextHole = 0;
 let diamondAt = null;
 let diamondPosition = null;
 let diamondCollected = false;
-function countGroups(groupSize, boardSize = size) {
+function countGroups(groupSize, board = activeProfile) {
   return Math.min(
     families.length,
-    Math.floor((boardSize * boardSize - 1 - rules.minimumEmptyTiles) / groupSize),
+    Math.floor((board.columns * board.rows - 1 - rules.minimumEmptyTiles) / groupSize),
   );
 }
 
 if (
-  difficultyProfiles.some(({ size, moveLimit, groupSize = 3 }) =>
-    !Number.isInteger(size) || size < 2 || ![3, 4].includes(groupSize) ||
-    countGroups(groupSize, size) < 1 ||
-    !Number.isInteger(moveLimit) || moveLimit < 1,
+  difficultyProfiles.some((profile) => {
+    const { columns, rows, moveLimit, groupSize = 3 } = profile;
+    return !Number.isInteger(columns) || columns < 2 || !Number.isInteger(rows) || rows < 2 ||
+      ![3, 4].includes(groupSize) || countGroups(groupSize, profile) < 1 ||
+      !Number.isInteger(moveLimit) || moveLimit < 1;
+  },
   ) ||
   !Number.isInteger(rules.moveLimit) ||
   rules.moveLimit < 1 ||
@@ -51,7 +64,8 @@ function plainLabel(text) {
   return text.replaceAll('-\n', '').replaceAll('\n', ' ');
 }
 
-document.title = playground ? 'Triples Playground' : copy.title;
+document.title = notebook ? 'Math Notebook Playground' : colorBlocks ? 'Color Blocks Playground'
+  : boardEditor ? 'Board Editor Playground' : playground ? 'Triples Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const tileLabels = new Map();
 const colors = families.map((family) => family.id);
@@ -103,7 +117,7 @@ tiles.black = { color: art.black.color, kind: 'black' };
 tiles.fixed = { color: art.fixed.color };
 
 const board = document.querySelector('#board');
-const gameLayout = document.querySelector('.game-layout');
+const main = document.querySelector('main');
 const boardResult = document.querySelector('#board-result');
 const moveCount = document.querySelector('#move-count');
 const movesLabel = document.querySelector('#moves-label');
@@ -125,11 +139,24 @@ let merged;
 let result;
 let groupSize;
 let groupCount;
+let playgroundRenderer;
+let playgroundCursor = 0;
 
-function adjacent(first, second, boardSize = size) {
+function edgeKey(first, second) {
+  return Math.min(first, second) + ':' + Math.max(first, second);
+}
+
+const playgroundEdges = playground && !htmlPlayground ? TRIPLES_SETTINGS.playground.edges : [];
+const blockedEdges = new Set(playgroundEdges.map(({ from, to }) => edgeKey(from, to)));
+
+function canCrossEdge(first, second) {
+  return adjacent(first, second) && !blockedEdges.has(edgeKey(first, second));
+}
+
+function adjacent(first, second, boardColumns = columns) {
   return (
-    Math.abs(Math.floor(first / boardSize) - Math.floor(second / boardSize)) +
-      Math.abs((first % boardSize) - (second % boardSize)) ===
+    Math.abs(Math.floor(first / boardColumns) - Math.floor(second / boardColumns)) +
+      Math.abs((first % boardColumns) - (second % boardColumns)) ===
     1
   );
 }
@@ -140,7 +167,7 @@ function connectedTiles(layout, start) {
   const group = [start];
   for (let member = 0; member < group.length; member++) {
     layout.forEach((tile, index) => {
-      if (tile === color && !group.includes(index) && adjacent(group[member], index)) {
+      if (tile === color && !group.includes(index) && canCrossEdge(group[member], index)) {
         group.push(index);
       }
     });
@@ -176,12 +203,12 @@ function colorClustering(layout) {
   let penalty = 0;
   layout.forEach((tile, index) => {
     if (!tiles[tile]?.lab) return;
-    const column = index % size;
+    const column = index % columns;
     const neighbors = [
-      [index + size, 1],
-      [column < size - 1 ? index + 1 : -1, 1],
-      [column < size - 1 ? index + size + 1 : -1, rules.diagonalColorWeight],
-      [column > 0 ? index + size - 1 : -1, rules.diagonalColorWeight],
+      [index + columns, 1],
+      [column < columns - 1 ? index + 1 : -1, 1],
+      [column < columns - 1 ? index + columns + 1 : -1, rules.diagonalColorWeight],
+      [column > 0 ? index + columns - 1 : -1, rules.diagonalColorWeight],
     ];
     for (const [neighbor, weight] of neighbors) {
       const nearby = layout[neighbor];
@@ -202,21 +229,22 @@ function shuffleInPlace(items) {
 }
 
 function prepareBoard(profile) {
+  playgroundRenderer?.cancelRoute();
   finishDrag();
   movesLabel.classList.remove('moves-label-leaving', 'moves-label-hidden');
   for (const finish of activeEffects) finish();
   activeProfile = profile;
-  ({ size, moveLimit } = activeProfile);
+  ({ columns, rows, moveLimit } = activeProfile);
   nextHole = 0;
-  gameLayout.style.setProperty('--size', size);
-  board.setAttribute('aria-label', format(copy.board, { size }));
-  while (buttons.length > size * size) buttons.pop().remove();
-  while (buttons.length < size * size) buttons.push(createCellButton(buttons.length));
+  main.style.setProperty('--columns', columns);
+  main.style.setProperty('--rows', rows);
+  board.setAttribute('aria-label', format(copy.board, { columns, rows }));
+  if (!playgroundRenderer?.active) prepareCellButtons();
   const fourTilesOption = groupSizeControl.querySelector('option[value="4"]');
   fourTilesOption.disabled = countGroups(4) < 1;
   if (fourTilesOption.disabled) groupSizeControl.value = '3';
   groupSize = profile.groupSize ?? Number(groupSizeControl.value);
-  groupCount = playground ? 1 : countGroups(groupSize);
+  groupCount = playground && !colorBlocks && !boardEditor ? 0 : countGroups(groupSize);
   board.querySelectorAll('.hole-dust').forEach((effect) => effect.remove());
 }
 
@@ -237,31 +265,90 @@ function rollDiamondMove(window) {
   return first + Math.floor(Math.random() * (last - first + 1));
 }
 
+function matchingGroupSize(tile) {
+  return tile && tile === editorPairFamily ? 2 : groupSize;
+}
+
 function shuffledBoard() {
-  const emptyCount = size * size - groupCount * groupSize - 1;
   const activeColors = chooseBoardColors();
-  const deck = activeColors.flatMap((color) => Array(groupSize).fill(color));
-  deck.push('black', ...Array(emptyCount).fill(null));
+  const deck = activeColors.flatMap((color) => Array(matchingGroupSize(color)).fill(color));
+  deck.push('black');
+  if (boardEditor) deck.push('fixed');
+  deck.push(...Array(columns * rows - deck.length).fill(null));
+  const startingTiles = [];
+  if (boardEditor) {
+    const family = activeColors.find((color) => color !== editorPairFamily && color !== editorBondingFamily);
+    // Leave one gap so moving the rightmost tile left completes the top-row match.
+    startingTiles.push(family, family, null, family);
+    for (const tile of startingTiles) deck.splice(deck.indexOf(tile), 1);
+  }
   let bestBoard;
   let bestPenalty = Infinity;
   for (let attempt = 0; attempt < rules.shuffleSamples; attempt++) {
+    let layout;
     do {
       shuffleInPlace(deck);
-    } while (deck.some((_, index) => connectedTiles(deck, index).length === groupSize));
-    const penalty = colorClustering(deck);
+      layout = boardEditor ? [...startingTiles, ...deck] : deck;
+    } while (layout.some((tile, index) => {
+      if (boardEditor && tile === 'black' && canCrossEdge(index, 2)) return true;
+      const targetSize = tile && tile === editorBondingFamily ? 2 : matchingGroupSize(tile);
+      return connectedTiles(layout, index).length >= targetSize;
+    }));
+    const penalty = colorClustering(layout);
     if (penalty < bestPenalty) {
-      bestBoard = deck.slice();
+      bestBoard = layout.slice();
       bestPenalty = penalty;
     }
   }
   return bestBoard;
 }
 
+const playgroundPieces = new Map([
+  [7, { color: TILE_COLORS.kidney, kind: 'Fattie' }],
+  [9, { color: TILE_COLORS.kidney, kind: 'Shorty' }],
+  [19, { color: TILE_COLORS.kidney, kind: 'Tallie' }],
+  [21, { color: TILE_COLORS.bladder }],
+  [1, { color: TILE_COLORS.stomach }],
+  [13, { color: TILE_COLORS.stomach }],
+  [26, { color: TILE_COLORS.stomach }],
+  [4, { color: TILE_COLORS.spleen }],
+  [16, { color: TILE_COLORS.spleen }],
+  [32, { color: TILE_COLORS.spleen }],
+]);
+
+const colorBlockPalette = {
+  [TILE_COLORS.heart]: '#a3ab58',
+  [TILE_COLORS.brain]: '#9ac6c9',
+  [TILE_COLORS.lung]: '#a17bb5',
+  [TILE_COLORS.liver]: '#518454',
+  [TILE_COLORS.pancreas]: '#ae6542',
+  [TILE_COLORS.skin]: '#4b649b',
+  [TILE_COLORS.largeIntestine]: '#f0dcbd',
+  [TILE_COLORS.kidney]: '#daa455',
+  [TILE_COLORS.stomach]: '#26938e',
+  [TILE_COLORS.spleen]: '#873b46',
+  [TILE_COLORS.bladder]: '#c62638',
+  [art.black.color]: '#111217',
+  [art.fixed.color]: '#b5a898',
+};
+const notebookFamilyTextures = {
+  [TILE_COLORS.stomach]: 'blue-paper.jpg',
+  [TILE_COLORS.kidney]: 'yellow-paper.jpg',
+};
+const notebookPieces = new Map([
+  ...playgroundPieces,
+  [24, { color: TILE_COLORS.heart, texture: 'lime-paper.jpg' }],
+]);
+
 function playgroundBoard() {
-  const layout = Array(size * size).fill(null);
-  const yellow = colors[familyTileColors.indexOf(TILE_COLORS.kidney)];
-  for (const position of [7, 9, 19]) layout[position] = yellow;
+  const layout = Array(columns * rows).fill(null);
+  for (const [position, { color }] of notebook ? notebookPieces : playgroundPieces) {
+    layout[position] = colors[familyTileColors.indexOf(color)];
+  }
   layout[28] = 'black';
+  for (const index of htmlPlayground ? [] : TRIPLES_SETTINGS.playground.holes) {
+    if (layout[index] === null) layout[index] = 'hole';
+  }
   return layout;
 }
 
@@ -270,13 +357,28 @@ function newBoard(profile = activeProfile) {
   diamondAt = rollDiamondMove(activeProfile.diamondWindow);
   diamondPosition = null;
   diamondCollected = false;
-  cells = playground ? playgroundBoard() : shuffledBoard();
+  const fixedPlayground = playground && !colorBlocks && !boardEditor;
+  cells = fixedPlayground ? playgroundBoard() : shuffledBoard();
   tileLabels.clear();
   colors.forEach((color, index) => {
     const positions = cells.flatMap((tile, position) => (tile === color ? [position] : []));
-    // Shuffle the labels within each color so their roles are independent of position.
     shuffleInPlace(positions);
-    positions.forEach((position, role) => setTileLabel(position, index, role));
+    if (fixedPlayground) {
+      groupCount += Math.floor(positions.length / groupSize);
+      const fattie = positions.findIndex((position) => playgroundPieces.get(position)?.kind === 'Fattie');
+      // Role zero carries the organ artwork.
+      if (fattie > 0) [positions[0], positions[fattie]] = [positions[fattie], positions[0]];
+    }
+    positions.forEach((position, role) => {
+      setTileLabel(position, index, role);
+      if (fixedPlayground) {
+        const piece = (notebook ? notebookPieces : playgroundPieces).get(position);
+        const label = tileLabels.get(position);
+        if (piece?.kind) label.kind = piece.kind;
+        const texture = piece?.texture ?? (notebook ? notebookFamilyTextures[piece?.color] : undefined);
+        if (texture) label.texture = texture;
+      }
+    });
   });
   selected = null;
   moves = 0;
@@ -292,19 +394,38 @@ function isMovable(tile) {
   return tile != null && tile !== 'fixed' && tile !== 'hole';
 }
 
+function movingUnit(source) {
+  return editorBondingFamily && cells[source] === editorBondingFamily ? connectedTiles(cells, source) : [source];
+}
+
+function translatedCell(part, source, target) {
+  const column = target % columns + part % columns - source % columns;
+  const row = Math.floor(target / columns) + Math.floor(part / columns) - Math.floor(source / columns);
+  return column >= 0 && column < columns && row >= 0 && row < rows ? row * columns + column : null;
+}
+
+function canMoveStep(unit, source, from, to) {
+  if (to < 0 || to >= cells.length || !canCrossEdge(from, to)) return false;
+  return unit.every((part) => {
+    const start = translatedCell(part, source, from);
+    const end = translatedCell(part, source, to);
+    return start !== null && end !== null && canCrossEdge(start, end) &&
+      (cells[end] === null || unit.includes(end));
+  });
+}
+
 function canSlideTo(source, target) {
   if (
     source === target ||
-    !isMovable(cells[source]) ||
-    cells[target] !== null
+    !isMovable(cells[source])
   )
     return false;
-  const sameRow = Math.floor(source / size) === Math.floor(target / size);
-  if (!sameRow && source % size !== target % size) return false;
-  const step = Math.sign(target - source) * (sameRow ? 1 : size);
+  const sameRow = Math.floor(source / columns) === Math.floor(target / columns);
+  if (!sameRow && source % columns !== target % columns) return false;
+  const step = Math.sign(target - source) * (sameRow ? 1 : columns);
+  const unit = movingUnit(source);
   for (let index = source; index !== target; index += step) {
-    const next = index + step;
-    if (cells[next] !== null) return false;
+    if (!canMoveStep(unit, source, index, index + step)) return false;
   }
   return true;
 }
@@ -332,28 +453,31 @@ function addDueHoles() {
 }
 function slideDistance(source, target) {
   return (
-    Math.abs(Math.floor(source / size) - Math.floor(target / size)) +
-    Math.abs((source % size) - (target % size))
+    Math.abs(Math.floor(source / columns) - Math.floor(target / columns)) +
+    Math.abs((source % columns) - (target % columns))
   );
 }
 
 function showOrganFact(index) {
-  const fact = tileLabels.get(index)?.fact;
-  if (!fact || organFact.textContent === fact) return;
-  organFact.textContent = fact;
+  const label = tileLabels.get(index);
+  if (!label?.fact) return;
+  const text = label.kind ? label.kind + '. ' + label.fact : label.fact;
+  if (organFact.textContent !== text) organFact.textContent = text;
 }
 
-function play(index, route) {
-  if (result) return;
+function play(index, route, animate = true) {
+  if (result || playgroundRenderer?.freeCamera || playgroundRenderer?.moving) return;
   let slide;
+  const companionSlides = [];
   let mergeFollowers;
   const captured = [];
+  const capturedLabels = new Map();
   let suctionTarget = index;
   let formationDelay = 0;
   if (cells[index] === 'fixed' || cells[index] === 'hole') {
     selected = null;
     status.textContent = cells[index] === 'hole' ? copy.hole : copy.fixed;
-  } else if (isMovable(cells[index])) {
+  } else if (isMovable(cells[index]) && !(route && selected !== null && movingUnit(selected).includes(index))) {
     const movable = canSlide(index);
     selected = selected === index ? null : index;
     status.textContent =
@@ -364,40 +488,68 @@ function play(index, route) {
       status.textContent = copy.overBudget;
       return;
     }
+    if (animate && playgroundRenderer?.active) {
+      const travelRoute = route ?? shortestDragRoute(selected, index);
+      playgroundRenderer.animateRoute(travelRoute, () => play(index, route, false));
+      return;
+    }
     for (const finish of activeEffects) finish();
-    slide = prepareSlide(selected, index, Boolean(route));
+    slide = prepareSlide(selected, index, route);
+    const unit = movingUnit(selected);
+    for (const partner of unit.slice(1)) {
+      const destination = translatedCell(partner, selected, index);
+      const partnerRoute = route?.map((position) => translatedCell(partner, selected, position));
+      const companionSlide = prepareSlide(partner, destination, partnerRoute);
+      if (companionSlide) companionSlides.push(companionSlide);
+    }
     const previousMoves = moves;
     moves += distance;
     if (previousMoves === 0) movesLabel.classList.add('moves-label-leaving');
-    if (tileLabels.has(selected)) {
-      tileLabels.set(index, tileLabels.get(selected));
-      tileLabels.delete(selected);
+    const carried = unit.map((part) => ({
+      target: translatedCell(part, selected, index),
+      color: cells[part],
+      label: tileLabels.get(part),
+    }));
+    for (const part of unit) {
+      cells[part] = null;
+      tileLabels.delete(part);
     }
-    cells[index] = cells[selected];
-    cells[selected] = null;
+    for (const { target, color, label } of carried) {
+      cells[target] = color;
+      if (label) tileLabels.set(target, label);
+    }
     selected = null;
 
     const group = connectedTiles(cells, index);
-    const matched = group.length === groupSize;
+    const bondingDiamond = cells[index] === editorBondingFamily;
+    const matched = group.length === matchingGroupSize(cells[index]);
     if (matched) {
       if (slide) {
-        mergeFollowers = group.filter((target) => target !== index).map((target) => ({
-          face: makeSlidingFace(tiles[cells[target]], tileLabels.get(target)?.organ),
-          source: buttons[target],
-        }));
+        mergeFollowers = group.filter((target) => target !== index).map((target) => {
+          const source = buttons[target];
+          const companion = companionSlides.find(({ path }) => path.at(-1) === source);
+          return {
+            face: companion?.face ?? makeSlidingFace(tiles[cells[target]], tileLabels.get(target)),
+            source,
+            approach: companion?.path,
+          };
+        });
       }
       for (const target of group) {
         if (target === index) continue;
         cells[target] = null;
         tileLabels.delete(target);
       }
+      const shape = bondingDiamond ? 'diamond' : cells[index] === editorPairFamily ? 'circle' : null;
+      const mergedFamily = cells[index];
       cells[index] = 'fixed';
       tileLabels.delete(index);
+      if (boardEditor) tileLabels.set(index, { shape, mergedFamily, type: copy.fixedTile });
       merged++;
       status.textContent =
         !playground && merged === groupCount ? format(copy.win, { groups: groupCount }) : copy.merged;
     } else {
-      status.textContent = copy.moved;
+      status.textContent = bondingDiamond && group.length > unit.length ? 'Diamond tiles bonded.' : copy.moved;
     }
 
     const pickedUpDiamond = index === diamondPosition && cells[index] === 'black';
@@ -409,21 +561,26 @@ function play(index, route) {
     if (rules.blackClearsGray) {
       if (cells[index] === 'black') {
         for (let target = 0; target < cells.length && moves + grayCost <= moveLimit; target++) {
-          if (cells[target] !== 'fixed' || !adjacent(index, target)) continue;
+          if (cells[target] !== 'fixed' || !canCrossEdge(index, target)) continue;
           captured.push(target);
           moves += grayCost;
         }
       } else if (matched && moves + grayCost <= moveLimit) {
         const blackIndex = cells.indexOf('black');
-        if (adjacent(index, blackIndex)) {
+        if (canCrossEdge(index, blackIndex)) {
           suctionTarget = blackIndex;
-          formationDelay = slide ? mergeTiming(slide.duration, group.length - 1).reveal : 0;
+          if (slide) {
+            formationDelay = boardEditor ? slide.duration + editorMergeGatherMs
+              : mergeTiming(slide.duration, group.length - 1).reveal;
+          }
           captured.push(index);
           moves += grayCost;
         }
       }
       for (const target of captured) {
         cells[target] = null;
+        if (tileLabels.has(target)) capturedLabels.set(target, tileLabels.get(target));
+        tileLabels.delete(target);
       }
       if (captured.length) {
         const message = format(captured.length === 1 ? copy.grayMoved : copy.grayChain, {
@@ -462,23 +619,45 @@ function play(index, route) {
     status.textContent = copy.invalid;
   }
   render();
+  if (!mergeFollowers) {
+    for (const companionSlide of companionSlides) animateSlide(companionSlide);
+  }
   if (slide) {
-    if (mergeFollowers) {
-      animateMerge(board, slide.face, buttons[slide.source], buttons[slide.target], slide.duration, mergeFollowers);
+    if (mergeFollowers && boardEditor) {
+      animateEditorMerge(slide, mergeFollowers);
+    } else if (mergeFollowers) {
+      animateMerge(
+        board, slide.face, slide.path[0], slide.path.at(-1), slide.duration, mergeFollowers, columns, slide.path,
+      );
     } else {
       animateSlide(slide);
     }
-    if (captured.length) animateSuction(suctionTarget, captured, formationDelay, slide.duration);
+    if (captured.length) animateSuction(suctionTarget, captured, formationDelay, slide.duration, capturedLabels);
   }
 }
 
 const buttons = [];
+
+function prepareCellButtons() {
+  while (buttons.length > columns * rows) buttons.pop().remove();
+  while (buttons.length < columns * rows) buttons.push(createCellButton(buttons.length));
+  if (boardEditor) {
+    buttons.forEach((button, index) => {
+      button.style.setProperty('--editor-row', Math.floor(index / columns));
+    });
+  }
+}
 function createCellButton(index) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.index = index;
   const face = document.createElement('span');
   face.className = 'tile-face';
+  face.style.setProperty('--ray-shimmer-speed', `${Math.round(760 + Math.random() * 700)}ms`);
+  face.style.setProperty('--ray-shimmer-phase', `-${Math.round(Math.random() * 1250)}ms`);
+  face.style.setProperty('--ray-rim-speed', `${Math.round(1800 + Math.random() * 1250)}ms`);
+  face.style.setProperty('--ray-rim-phase', `-${Math.round(Math.random() * 2100)}ms`);
+  face.style.setProperty('--ray-fade-delay', `${Math.round(Math.random() * 100)}ms`);
   button.append(face);
   button.addEventListener('click', () => {
     play(index);
@@ -488,34 +667,76 @@ function createCellButton(index) {
   return button;
 }
 
-function showTileFace(element, tile, organ) {
+function showTileFace(element, tile, { organ, texture, shape, mergedFamily } = {}) {
   element.classList.toggle('black-piece', tile?.kind === 'black');
-  element.style.setProperty('--tile', tile?.color ?? '');
-  element.replaceChildren();
-  if (organ) {
+  element.classList.toggle('tile-bonding-diamond', shape === 'diamond' || Boolean(editorBondingFamily && tile === tiles[editorBondingFamily]));
+  element.classList.toggle('tile-pair', shape === 'circle' || Boolean(editorPairFamily && tile === tiles[editorPairFamily]));
+  const color = colorBlocks ? colorBlockPalette[tile?.color] ?? tile?.color : tile?.color;
+  let editorColor = color;
+  if (boardEditor && tile) {
+    const key = tile === tiles.black ? 'black' : tile === tiles.fixed ? 'gray' : 'family-' + tile.symbol;
+    editorColor = `var(--editor-${key}, ${color})`;
+    element.style.setProperty('--tile-highlight-color', `var(--editor-${key}-highlight, var(--editor-highlight-color, #202432))`);
+    element.style.setProperty('--tile-auto-highlight-color', `var(--editor-${key}-auto-highlight)`);
+  }
+  element.style.setProperty('--tile', editorColor ?? '');
+  if (!tile) {
+    element.replaceChildren();
+    return;
+  }
+
+  const body = document.createElement('span');
+  body.className = 'tile-body';
+  const top = document.createElement('span');
+  top.className = 'tile-top';
+  element.replaceChildren(body, top);
+
+  const mergedTile = boardEditor && tile === tiles.fixed ? tiles[mergedFamily] : undefined;
+  top.classList.toggle('editor-merged-tile', Boolean(mergedTile));
+  const picture = boardEditor && editorTilePictures[(mergedTile ?? tile).color];
+  if (picture) {
+    const image = document.createElement('img');
+    image.className = 'editor-tile-picture';
+    image.alt = '';
+    image.src = '../../assets/triples/animals/' + picture;
+    top.append(image);
+    return;
+  }
+
+  if (texture) {
+    const image = document.createElement('img');
+    image.className = 'tile-texture';
+    image.alt = '';
+    image.src = '../../assets/triples/textures/' + texture;
+    top.append(image);
+  }
+
+  const organArt = mergedTile ? families[Number(mergedTile.symbol) - 1]?.art : organ;
+  if (organArt) {
     const image = document.createElement('img');
     image.className = 'organ-art';
     image.alt = '';
-    image.src = '../../assets/triples/organs/' + organ.image;
-    element.append(image);
+    image.src = '../../assets/triples/organs/' + organArt.image;
+    top.append(image);
   }
 }
 
-function makeSlidingFace(tile, organ) {
+function makeSlidingFace(tile, label) {
   const face = document.createElement('span');
   face.className = 'sliding-tile';
   face.setAttribute('aria-hidden', 'true');
-  showTileFace(face, tile, organ);
+  showTileFace(face, tile, label);
   return face;
 }
 
-function prepareSlide(source, target, alreadyAtTarget) {
-  if (reducedMotion.matches) return null;
+function prepareSlide(source, target, route) {
+  if (reducedMotion.matches || playgroundRenderer?.active) return null;
+  const alreadyDragged = route && board.classList.contains('board-editor-canvas-active');
   return {
-    face: makeSlidingFace(tiles[cells[source]], tileLabels.get(source)?.organ),
-    source: alreadyAtTarget ? target : source,
-    target,
-    duration: alreadyAtTarget ? 0 : slideDurationMs,
+    face: makeSlidingFace(tiles[cells[source]], tileLabels.get(source)),
+    path: (alreadyDragged ? [target, target] : route ?? [source, target]).map((index) => buttons[index]),
+    duration: alreadyDragged ? 0
+      : route ? Math.min(700, Math.max(slideDurationMs, (route.length - 1) * 85)) : slideDurationMs,
   };
 }
 
@@ -527,20 +748,25 @@ function positionSlidingFace(surface, face, source) {
   surface.append(face);
 }
 
-function animateSlide({ face, source: sourceIndex, target, duration }) {
-  const source = buttons[sourceIndex];
-  const destination = buttons[target].firstElementChild;
-  positionSlidingFace(board, face, source);
-  const dx = buttons[target].offsetLeft - source.offsetLeft;
-  const dy = buttons[target].offsetTop - source.offsetTop;
+function slidePathFrames(path, end = 1) {
+  const source = path[0];
+  return path.map((cell, index) => ({
+    transform: `translate(${cell.offsetLeft - source.offsetLeft}px, ${cell.offsetTop - source.offsetTop}px)`,
+    offset: index * end / (path.length - 1),
+  }));
+}
+
+function animateSlide({ face, path, duration }) {
+  const destination = path.at(-1).firstElementChild;
+  positionSlidingFace(board, face, path[0]);
   const settleDelay = duration + slideHoldMs;
   const liftedStyle = getComputedStyle(face);
-  const lifted = { translate: liftedStyle.translate, boxShadow: liftedStyle.boxShadow };
+  const lifted = { translate: liftedStyle.translate };
   face.classList.add('settled-tile');
   const settledStyle = getComputedStyle(face);
-  const settled = { translate: settledStyle.translate, boxShadow: settledStyle.boxShadow };
+  const settled = { translate: settledStyle.translate };
   const motion = face.animate(
-    [{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }],
+    slidePathFrames(path),
     { duration, easing: 'ease-in-out', fill: 'forwards' },
   );
   const settle = face.animate([lifted, settled], {
@@ -549,7 +775,10 @@ function animateSlide({ face, source: sourceIndex, target, duration }) {
     easing: 'ease-out',
     fill: 'both',
   });
-  const conceal = destination.animate([{ opacity: 0 }, { opacity: 0 }], settleDelay + slideSettleMs);
+  const conceal = destination.animate([{ opacity: 0 }, { opacity: 0 }], {
+    duration: settleDelay + slideSettleMs,
+    fill: 'both',
+  });
   const finish = () => {
     motion.cancel();
     settle.cancel();
@@ -568,23 +797,70 @@ function mergeTiming(travel, followerCount) {
   return { gather, charge, pop, burst: pop + 72, reveal: pop + 133, end: pop + 205 };
 }
 
-function getMergeRoutes(surface, target, followers, boardSize) {
+function getMergeRoutes(surface, target, followers, boardColumns) {
   const squares = Array.from(surface.querySelectorAll(':scope > .cell'));
   const ordered = [{ square: target, path: [] }];
   const visited = new Set([target]);
   for (const { square, path } of ordered) {
     for (const follower of followers) {
       if (visited.has(follower.source) ||
-          !adjacent(squares.indexOf(square), squares.indexOf(follower.source), boardSize)) continue;
+          !adjacent(squares.indexOf(square), squares.indexOf(follower.source), boardColumns)) continue;
       visited.add(follower.source);
-      ordered.push({ square: follower.source, path: [square, ...path], face: follower.face });
+      ordered.push({ square: follower.source, path: [square, ...path], face: follower.face, approach: follower.approach });
     }
   }
   return ordered.slice(1);
 }
 
-function animateMerge(surface, lead, source, target, travelDuration, followers, boardSize = size) {
-  const routes = getMergeRoutes(surface, target, followers, boardSize);
+const editorMergeGatherMs = 145;
+const editorMergeFadeMs = 100;
+
+function animateEditorMerge(slide, followers) {
+  const target = slide.path.at(-1);
+  const gatherEnd = slide.duration + editorMergeGatherMs;
+  const duration = gatherEnd + editorMergeFadeMs;
+  const gatherOffset = gatherEnd / duration;
+  const travelOffset = slide.duration / duration;
+  const routes = getMergeRoutes(board, target, followers, columns);
+  const pieces = [
+    { face: slide.face, approach: slide.path, path: [], square: target },
+    ...routes,
+  ];
+  const animations = pieces.map(({ face, approach, path, square }) => {
+    const origin = approach?.[0] ?? square;
+    positionSlidingFace(board, face, origin);
+    face.classList.add('settled-tile');
+    const frames = approach ? slidePathFrames(approach, travelOffset) : [
+      { transform: 'translate(0, 0)', offset: 0 },
+      { transform: 'translate(0, 0)', offset: travelOffset },
+    ];
+    path.forEach((waypoint, index) => {
+      frames.push({
+        transform: `translate(${waypoint.offsetLeft - origin.offsetLeft}px, ${waypoint.offsetTop - origin.offsetTop}px)`,
+        offset: travelOffset + (gatherOffset - travelOffset) * (index + 1) / path.length,
+      });
+    });
+    const transform = frames.at(-1).transform;
+    if (path.length === 0) frames.push({ transform, offset: gatherOffset });
+    frames.push({ transform, opacity: 0, offset: 1 });
+    return face.animate(frames, { duration, fill: 'forwards' });
+  });
+  const gray = target.firstElementChild.animate(
+    [{ opacity: 0 }, { opacity: 1 }],
+    { delay: gatherEnd, duration: editorMergeFadeMs, fill: 'both' },
+  );
+  const finish = () => {
+    for (const animation of animations) animation.cancel();
+    gray.cancel();
+    for (const { face } of pieces) face.remove();
+    activeEffects.delete(finish);
+  };
+  activeEffects.add(finish);
+  gray.onfinish = finish;
+}
+
+function animateMerge(surface, lead, source, target, travelDuration, followers, boardColumns = columns, path = [source, target]) {
+  const routes = getMergeRoutes(surface, target, followers, boardColumns);
   const timing = mergeTiming(travelDuration, followers.length);
   const offset = (time) => time / timing.end;
   const lift = Math.max(22, target.offsetWidth * .4);
@@ -604,11 +880,12 @@ function animateMerge(surface, lead, source, target, travelDuration, followers, 
 
   positionSlidingFace(surface, lead, source);
   lead.classList.add('merge-lead', 'settled-tile');
+  const travelFrames = slidePathFrames(path, offset(travelDuration));
+  travelFrames.at(-1).easing = 'ease-out';
   const raised = (y, scale) => `translate(${dx}px, ${dy - y}px) scale(${scale})`;
   animations.push(lead.animate(
     [
-      { transform: 'translate(0, 0)', easing: 'ease-in-out' },
-      { transform: raised(0, '1'), offset: offset(travelDuration), easing: 'ease-out' },
+      ...travelFrames,
       { transform: raised(lift, '1.14'), offset: offset(travelDuration + 192) },
       { transform: raised(lift, '1.14'), filter: 'brightness(1)', offset: offset(timing.charge) },
       { transform: raised(lift - 2, '1.22, 1.06'), filter: 'brightness(1.3)', offset: offset(timing.charge + 54) },
@@ -620,21 +897,22 @@ function animateMerge(surface, lead, source, target, travelDuration, followers, 
     { duration: timing.end, fill: 'forwards' },
   ));
 
-  for (const [index, { face, square: partner, path }] of routes.entries()) {
-    positionSlidingFace(surface, face, partner);
+  for (const [index, { face, square: partner, path, approach }] of routes.entries()) {
+    const origin = approach?.[0] ?? partner;
+    positionSlidingFace(surface, face, origin);
     face.classList.add('settled-tile');
-    face.style.zIndex = String(3 - index);
+    face.style.zIndex = `calc(var(--editor-overlay-layer) + ${1 - index})`;
     const delay = timing.gather + index * 235;
-    const x = target.offsetLeft - partner.offsetLeft;
-    const y = target.offsetTop - partner.offsetTop - lift + (index + 1) * peek;
+    const x = target.offsetLeft - origin.offsetLeft;
+    const y = target.offsetTop - origin.offsetTop - lift + (index + 1) * peek;
     const stacked = `translate(${x}px, ${y}px) scale(${1 - (index + 1) * .07})`;
-    const frames = [
-      { transform: 'translate(0, 0)', offset: 0 },
-      { transform: 'translate(0, 0)', offset: offset(delay), easing: 'ease-in-out' },
-    ];
+    const frames = approach
+      ? slidePathFrames(approach, offset(travelDuration))
+      : [{ transform: 'translate(0, 0)', offset: 0 }];
+    frames.push({ transform: frames.at(-1).transform, offset: offset(delay), easing: 'ease-in-out' });
     path.forEach((waypoint, step) => {
-      const stepX = waypoint.offsetLeft - partner.offsetLeft;
-      const stepY = waypoint.offsetTop - partner.offsetTop;
+      const stepX = waypoint.offsetLeft - origin.offsetLeft;
+      const stepY = waypoint.offsetTop - origin.offsetTop;
       frames.push({
         transform: `translate(${stepX}px, ${stepY}px)`,
         offset: offset(delay + (step + 1) * 205 / path.length),
@@ -711,8 +989,44 @@ function animateMergeConfetti(target, lift, color, delay) {
   return { layer, effects };
 }
 
-function animateSuction(target, captured, formationDelay, travelDuration) {
+function animateEditorAbsorption(destination, captured, formationDelay, travelDuration, capturedLabels) {
+  const pieces = captured.map((index) => {
+    const source = buttons[index];
+    const piece = makeSlidingFace(tiles.fixed, capturedLabels?.get(index));
+    piece.classList.add('settled-tile', 'editor-absorbed-tile');
+    piece.style.setProperty('--editor-row', destination.style.getPropertyValue('--editor-row'));
+    positionSlidingFace(board, piece, source);
+    const reveal = formationDelay ? piece.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: formationDelay,
+      duration: editorMergeFadeMs,
+      fill: 'backwards',
+    }) : null;
+    const motion = piece.animate(slidePathFrames([source, destination]), {
+      delay: formationDelay ? formationDelay + editorMergeFadeMs : travelDuration,
+      duration: 150,
+      easing: 'ease-in',
+      fill: 'forwards',
+    });
+    return { piece, motion, reveal };
+  });
+  const finish = () => {
+    for (const { piece, motion, reveal } of pieces) {
+      motion.cancel();
+      reveal?.cancel();
+      piece.remove();
+    }
+    activeEffects.delete(finish);
+  };
+  activeEffects.add(finish);
+  pieces.at(-1).motion.onfinish = finish;
+}
+
+function animateSuction(target, captured, formationDelay, travelDuration, capturedLabels) {
   const destination = buttons[target];
+  if (boardEditor) {
+    animateEditorAbsorption(destination, captured, formationDelay, travelDuration, capturedLabels);
+    return;
+  }
   const vortex = document.createElement('span');
   vortex.className = 'suction-vortex';
   vortex.setAttribute('aria-hidden', 'true');
@@ -737,7 +1051,7 @@ function animateSuction(target, captured, formationDelay, travelDuration) {
     const piece = document.createElement('span');
     piece.className = 'tile-face suction-piece';
     piece.setAttribute('aria-hidden', 'true');
-    showTileFace(piece, tiles.fixed);
+    showTileFace(piece, tiles.fixed, capturedLabels?.get(index));
     source.append(piece);
 
     const dx = destination.offsetLeft - source.offsetLeft;
@@ -795,6 +1109,10 @@ function render(animateNewHoles = true) {
   else delete board.dataset.result;
   if (!playground) moveCount.textContent = String(moveLimit - moves);
   movesLabel.classList.toggle('moves-label-hidden', moves > 0);
+  if (playgroundRenderer?.active) {
+    playgroundRenderer.invalidate();
+    return;
+  }
   const selectedTile = selected === null ? null : cells[selected];
   cells.forEach((tile, index) => {
     const button = buttons[index];
@@ -816,7 +1134,11 @@ function render(animateNewHoles = true) {
     button.classList.toggle('diamond', index === diamondPosition);
     button.classList.toggle('powered-black', tile === 'black' && diamondCollected);
     button.classList.toggle('partner', partner);
-    showTileFace(button.firstElementChild, style, tileLabels.get(index)?.organ);
+    const face = button.firstElementChild;
+    showTileFace(face, style, tileLabels.get(index));
+    const bondingDiamond = Boolean(editorBondingFamily && tile === editorBondingFamily);
+    face.classList.toggle('diamond-link-right', bondingDiamond && cells[index + 1] === tile && canCrossEdge(index, index + 1));
+    face.classList.toggle('diamond-link-down', bondingDiamond && cells[index + columns] === tile && canCrossEdge(index, index + columns));
     if (newHole && animateNewHoles && !reducedMotion.matches) {
       const dust = document.createElement('span');
       dust.className = 'hole-dust';
@@ -839,7 +1161,7 @@ function render(animateNewHoles = true) {
               ? copy.emptyTile
               : description || format(copy.tile, { number: style.symbol })) +
         ', ' +
-        format(copy.position, { row: Math.floor(index / size) + 1, column: (index % size) + 1 }) +
+        format(copy.position, { row: Math.floor(index / columns) + 1, column: (index % columns) + 1 }) +
         (index === diamondPosition ? ', ' + copy.diamondTile : '') +
         (destination ? ', ' + copy.destination : '') +
         (partner ? ', ' + copy.matching : ''),
@@ -847,19 +1169,59 @@ function render(animateNewHoles = true) {
     if (!isMovable(tile)) button.removeAttribute('aria-pressed');
     else button.setAttribute('aria-pressed', String(selected === index));
   });
+  playgroundRenderer?.invalidate();
 }
 
 let drag = null;
 let suppressClick = false;
 
 function canFollowRoute(route) {
-  const source = cells[route[0]];
-  return isMovable(source) && route.slice(1).every(
-    (next, index) => cells[next] === null && adjacent(route[index], next),
+  const source = route[0];
+  const unit = movingUnit(source);
+  return route.length > 1 && isMovable(cells[source]) && route.at(-1) !== source && route.slice(1).every(
+    (next, index) => canMoveStep(unit, source, route[index], next),
   );
 }
 
+function playgroundGrid() {
+  const style = getComputedStyle(board);
+  const left = parseFloat(style.paddingLeft);
+  const top = parseFloat(style.paddingTop);
+  const columnGap = parseFloat(style.columnGap);
+  const rowGap = parseFloat(style.rowGap);
+  const width = board.getBoundingClientRect().width;
+  const side = (width - left - parseFloat(style.paddingRight) - (columns - 1) * columnGap) / columns;
+  return { left, top, side, columnGap, rowGap, height: top + rows * side +
+    (rows - 1) * rowGap + parseFloat(style.paddingBottom) };
+}
+
+function playgroundCellCenter(index, grid) {
+  return {
+    x: grid.left + index % columns * (grid.side + grid.columnGap) + grid.side / 2,
+    y: grid.top + Math.floor(index / columns) * (grid.side + grid.rowGap) + grid.side / 2,
+  };
+}
+
+function pointerInBoard(event, rect, grid) {
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  return playgroundRenderer?.active ? playgroundRenderer.toBoardPoint(x, y, rect.width, rect.height, (grid ?? playgroundGrid()).side) : { x, y };
+}
+
 function cellAtPointer(event) {
+  if (playgroundRenderer?.active) {
+    const rect = board.getBoundingClientRect();
+    const grid = playgroundGrid();
+    const { left, top, side, columnGap, rowGap } = grid;
+    const point = pointerInBoard(event, rect, grid);
+    const x = point.x - left;
+    const y = point.y - top;
+    const col = Math.floor(x / (side + columnGap));
+    const row = Math.floor(y / (side + rowGap));
+    if (col < 0 || col >= columns || row < 0 || row >= rows ||
+        x - col * (side + columnGap) > side || y - row * (side + rowGap) > side) return null;
+    return row * columns + col;
+  }
   const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell');
   return button && board.contains(button) ? Number(button.dataset.index) : null;
 }
@@ -871,10 +1233,15 @@ function dragTargetAtPointer(event) {
   const current = drag.route.at(-1);
   let target = null;
   let nearestDistance = rules.touchReleasePadding;
-  for (const [index, button] of buttons.entries()) {
-    const rect = button.getBoundingClientRect();
-    const dx = Math.max(rect.left - event.clientX, event.clientX - rect.right, 0);
-    const dy = Math.max(rect.top - event.clientY, event.clientY - rect.bottom, 0);
+  const grid = playgroundRenderer?.active ? playgroundGrid() : null;
+  const boardRect = grid ? board.getBoundingClientRect() : null;
+  const point = grid ? pointerInBoard(event, boardRect, grid) : null;
+  const clientX = point ? boardRect.left + point.x : event.clientX;
+  const clientY = point ? boardRect.top + point.y : event.clientY;
+  for (let index = 0; index < cells.length; index++) {
+    const rect = grid ? playgroundCellRect(index, grid, boardRect) : buttons[index].getBoundingClientRect();
+    const dx = Math.max(rect.left - clientX, clientX - rect.right, 0);
+    const dy = Math.max(rect.top - clientY, clientY - rect.bottom, 0);
     const distance = Math.hypot(dx, dy);
     if (distance > nearestDistance) continue;
     if (distance === nearestDistance && target !== null && index !== current) continue;
@@ -884,7 +1251,21 @@ function dragTargetAtPointer(event) {
   return target;
 }
 
+function playgroundCellRect(index, grid, boardRect) {
+  const { x, y } = playgroundCellCenter(index, grid);
+  const half = grid.side / 2;
+  return {
+    left: boardRect.left + x - half,
+    right: boardRect.left + x + half,
+    top: boardRect.top + y - half,
+    bottom: boardRect.top + y + half,
+    width: grid.side,
+    height: grid.side,
+  };
+}
+
 function cellCenter(index) {
+  if (playgroundRenderer?.active) return playgroundCellCenter(index, playgroundGrid());
   const button = buttons[index];
   return {
     x: button.offsetLeft + button.offsetWidth / 2,
@@ -893,7 +1274,8 @@ function cellCenter(index) {
 }
 
 function shortestDragRoute(source, target) {
-  if (target === null || (target !== source && cells[target] !== null)) return [source];
+  const unit = movingUnit(source);
+  if (target === null || (!unit.includes(target) && cells[target] !== null)) return [source];
 
   const previous = new Map([[source, null]]);
   const queue = [source];
@@ -904,8 +1286,8 @@ function shortestDragRoute(source, target) {
       for (let index = target; index !== null; index = previous.get(index)) route.push(index);
       return route.reverse();
     }
-    for (const next of [current - size, current - 1, current + 1, current + size]) {
-      if (cells[next] !== null || previous.has(next) || !adjacent(current, next)) continue;
+    for (const next of [current - columns, current - 1, current + 1, current + columns]) {
+      if (previous.has(next) || !canMoveStep(unit, source, current, next)) continue;
       previous.set(next, current);
       queue.push(next);
     }
@@ -923,13 +1305,14 @@ function updateDragRoute(target, pointerType) {
   }
   const current = drag.route.at(-1);
   if (target === null || target === current) return;
-  const sameRow = Math.floor(current / size) === Math.floor(target / size);
-  if (!sameRow && current % size !== target % size) return;
-  const step = Math.sign(target - current) * (sameRow ? 1 : size);
+  const sameRow = Math.floor(current / columns) === Math.floor(target / columns);
+  if (!sameRow && current % columns !== target % columns) return;
+  const step = Math.sign(target - current) * (sameRow ? 1 : columns);
   const route = drag.route.slice();
+  const unit = movingUnit(drag.source);
   for (let index = current; index !== target; index += step) {
     const next = index + step;
-    if (next !== drag.source && cells[next] !== null) return;
+    if (!canMoveStep(unit, drag.source, index, next)) return;
     const earlier = route.indexOf(next);
     if (earlier === -1) route.push(next);
     else route.length = earlier + 1;
@@ -939,6 +1322,7 @@ function updateDragRoute(target, pointerType) {
 }
 
 function drawDragRoute() {
+  if (!drag.trail) return;
   const points = drag.route.map(cellCenter);
   const segments = points.slice(1).map(({ x, y }, index) => {
     const previous = points[index];
@@ -953,15 +1337,25 @@ function drawDragRoute() {
 }
 
 function positionDragPreview(event) {
-  if (event.pointerType === 'touch') {
-    drag.preview.style.left = `${event.clientX}px`;
-    drag.preview.style.top = `${event.clientY}px`;
-    return;
-  }
-  const { x, y } = cellCenter(drag.route.at(-1));
   const rect = board.getBoundingClientRect();
-  drag.preview.style.left = `${rect.left + x}px`;
-  drag.preview.style.top = `${rect.top + y}px`;
+  let position = cellCenter(drag.route.at(-1));
+  if (drag.grabOffset) {
+    const point = pointerInBoard(event, rect);
+    position = { x: point.x + drag.grabOffset.x, y: point.y + drag.grabOffset.y };
+  }
+  drag.ghostPosition = position;
+  if (drag.preview) {
+    const inBoard = drag.preview.parentElement === board;
+    const left = position.x + (inBoard ? 0 : rect.left);
+    const top = position.y + (inBoard ? 0 : rect.top);
+    drag.preview.style.left = `${left}px`;
+    drag.preview.style.top = `${top}px`;
+    for (const { companion, offset } of drag.companionPreviews) {
+      companion.style.left = `${left + offset.x}px`;
+      companion.style.top = `${top + offset.y}px`;
+    }
+  }
+  playgroundRenderer?.invalidate();
 }
 
 function startDrag(event) {
@@ -970,33 +1364,61 @@ function startDrag(event) {
   suppressClick = true;
   board.setPointerCapture(event.pointerId);
   const source = buttons[drag.source];
+  if (event.pointerType === 'touch' || board.classList.contains('board-editor-canvas-active')) {
+    const boardRect = board.getBoundingClientRect();
+    const point = pointerInBoard({ clientX: drag.x, clientY: drag.y }, boardRect);
+    const center = cellCenter(drag.source);
+    drag.grabOffset = { x: center.x - point.x, y: center.y - point.y };
+  }
+  if (!playgroundRenderer?.active) createDomDragPreview(source);
+  positionDragPreview(event);
+}
+
+function createDomDragPreview(source) {
   const tile = tiles[cells[drag.source]];
   const preview = document.createElement('div');
   preview.className = 'drag-tile';
   preview.setAttribute('aria-hidden', 'true');
-  showTileFace(preview, tile, tileLabels.get(drag.source)?.organ);
+  showTileFace(preview, tile, tileLabels.get(drag.source));
   preview.style.width = source.offsetWidth + 'px';
   preview.style.height = source.offsetHeight + 'px';
   source.classList.add('drag-source');
+  if (cells[drag.source] !== 'black') {
+    cells.forEach((family, index) => {
+      if (family === cells[drag.source]) buttons[index].classList.add('drag-family');
+    });
+  }
   drag.preview = preview;
-  document.body.append(preview);
+  const previewSurface = board.classList.contains('board-editor-canvas-active') ? board : document.body;
+  if (previewSurface === board) source.classList.add('drag-in-transit');
+  previewSurface.append(preview);
+  drag.companionPreviews = [];
+  const start = cellCenter(drag.source);
+  for (const partner of movingUnit(drag.source).slice(1)) {
+    const companion = preview.cloneNode(false);
+    showTileFace(companion, tiles[cells[partner]], tileLabels.get(partner));
+    const end = cellCenter(partner);
+    if (previewSurface === board) buttons[partner].classList.add('drag-in-transit');
+    drag.companionPreviews.push({ companion, offset: { x: end.x - start.x, y: end.y - start.y } });
+    previewSurface.append(companion);
+  }
   drag.trail = document.createElement('div');
   drag.trail.className = 'drag-route';
   drag.trail.setAttribute('aria-hidden', 'true');
-  drag.trail.style.setProperty('--route-color', tile.color);
+  drag.trail.style.setProperty('--route-color', preview.style.getPropertyValue('--tile'));
   board.append(drag.trail);
-  positionDragPreview(event);
 }
 
 board.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button !== 0) return;
   suppressClick = false;
-  const button = event.target.closest('.cell');
-  if (!button || result) return;
-  const source = Number(button.dataset.index);
+  if (result || playgroundRenderer?.freeCamera || playgroundRenderer?.moving) return;
+  const source = playgroundRenderer?.active
+    ? cellAtPointer(event)
+    : Number(event.target.closest('.cell')?.dataset.index);
   if (!isMovable(cells[source])) return;
   drag = { pointerId: event.pointerId, source, x: event.clientX, y: event.clientY, active: false, route: [source] };
-  if (event.pointerType === 'touch') startDrag(event);
+  if (event.pointerType === 'touch' && playgroundRenderer?.active) startDrag(event);
 });
 
 board.addEventListener('pointermove', (event) => {
@@ -1016,10 +1438,13 @@ board.addEventListener('pointermove', (event) => {
 function finishDrag() {
   if (drag?.preview) {
     drag.preview.remove();
+    for (const { companion } of drag.companionPreviews) companion.remove();
     drag.trail.remove();
     buttons[drag.source].classList.remove('drag-source');
+    for (const button of buttons) button.classList.remove('drag-family', 'drag-in-transit');
   }
   drag = null;
+  playgroundRenderer?.invalidate();
 }
 
 board.addEventListener('pointerup', (event) => {
@@ -1052,6 +1477,39 @@ function cancelDrag(event) {
   }
 }
 
+board.addEventListener('keydown', (event) => {
+  if (!playgroundRenderer?.active || playgroundRenderer.freeCamera || playgroundRenderer.moving) return;
+  const row = Math.floor(playgroundCursor / columns);
+  const column = playgroundCursor % columns;
+  const directions = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+  const direction = directions[event.key];
+  if (direction) {
+    event.preventDefault();
+    const [rowStep, columnStep] = direction;
+    const nextRow = row + rowStep;
+    const nextColumn = column + columnStep;
+    if (nextRow >= 0 && nextRow < rows && nextColumn >= 0 && nextColumn < columns) {
+      playgroundCursor = nextRow * columns + nextColumn;
+    }
+    const tile = cells[playgroundCursor];
+    const label = tileLabels.get(playgroundCursor);
+    const description = label ? (label.kind ?? families[colors.indexOf(tile)].organ.replaceAll('\n', ' ')) + ' tile' : {
+      black: copy.blackTile, fixed: copy.fixedTile, hole: copy.holeTile,
+    }[tile] ?? copy.emptyTile;
+    status.textContent = description + ', ' + format(copy.position, {
+      row: Math.floor(playgroundCursor / columns) + 1,
+      column: playgroundCursor % columns + 1,
+    });
+    playgroundRenderer.invalidate();
+  } else if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    play(playgroundCursor);
+    if (selected === playgroundCursor) showOrganFact(playgroundCursor);
+  }
+});
+board.addEventListener('focus', () => playgroundRenderer?.invalidate());
+board.addEventListener('blur', () => playgroundRenderer?.invalidate());
+
 board.addEventListener('pointercancel', cancelDrag);
 board.addEventListener('lostpointercapture', (event) => {
   if (event.target === board) cancelDrag(event);
@@ -1070,6 +1528,18 @@ window.addEventListener('resize', () => {
 board.addEventListener(
   'click',
   (event) => {
+    if (playgroundRenderer?.active) {
+      if (event.detail !== 0 && !suppressClick && !playgroundRenderer.freeCamera) {
+        const index = cellAtPointer(event);
+        if (index !== null) {
+          playgroundCursor = index;
+          play(index);
+          if (selected === index) showOrganFact(index);
+        }
+      }
+      suppressClick = false;
+      return;
+    }
     if (!suppressClick || event.detail === 0) return;
     suppressClick = false;
     event.stopPropagation();
@@ -1084,7 +1554,6 @@ const fontPreview = document.querySelector('#fact-font-preview');
 const fontSizeInput = document.querySelector('#fact-font-size');
 const fontSizeValue = document.querySelector('#fact-font-size-value');
 const equalTileGaps = document.querySelector('#equal-tile-gaps');
-const main = document.querySelector('main');
 const lastDifficultyIndex = difficulty.levels.length - 1;
 difficultyInput.max = lastDifficultyIndex;
 difficultyInput.value = difficulty.initialIndex;
@@ -1120,7 +1589,7 @@ function showFactFontSize() {
 }
 
 function updateTileGap() {
-  gameLayout.classList.toggle('equal-gaps', equalTileGaps.checked);
+  main.classList.toggle('equal-gaps', equalTileGaps.checked);
 }
 
 const triplesRunKey = 'triples.activeRun.v1';
@@ -1128,12 +1597,12 @@ const triplesRunKey = 'triples.activeRun.v1';
 function saveTriplesRun() {
   if (playground || main.hidden) return;
   const snapshot = JSON.stringify({
-    difficulty: difficultyProfiles.indexOf(activeProfile),
-    queuedDifficulty: difficultyInput.valueAsNumber,
+    difficulty: activeProfile.id,
+    queuedDifficulty: difficultyProfiles[difficultyInput.valueAsNumber].id,
     factFont: factFonts[fontInput.valueAsNumber],
     factFontSize: fontSizeInput.valueAsNumber,
     equalTileGaps: equalTileGaps.checked,
-    size, moveLimit, groupSize, moves, merged, result, nextHole, cells,
+    columns, rows, moveLimit, groupSize, moves, merged, result, nextHole, cells,
     diamondAt, diamondPosition, diamondCollected,
     roles: cells.map((_, index) => tileLabels.get(index)?.role ?? null),
     status: status.textContent,
@@ -1149,6 +1618,13 @@ function saveTriplesRun() {
   }
 }
 
+const legacyDifficultyIds = ['easy', 'normal', 'hard', 'harder', 'impossible'];
+
+function savedProfileIndex(value) {
+  const id = Number.isInteger(value) ? legacyDifficultyIds[value] : value;
+  return difficultyProfiles.findIndex((profile) => profile.id === id);
+}
+
 function restoreTriplesRun(snapshot, freshBoard = false) {
   let saved;
   try {
@@ -1156,7 +1632,8 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   } catch {
     return false;
   }
-  const profile = difficultyProfiles[saved?.difficulty];
+  const profileIndex = savedProfileIndex(saved?.difficulty);
+  const profile = difficultyProfiles[profileIndex];
   if (profile?.diamondWindow && Array.isArray(saved.cells) && saved.diamondPosition === undefined) {
     const oldPosition = saved.cells.indexOf('diamond');
     if (oldPosition !== -1) {
@@ -1165,16 +1642,16 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
     }
   }
   if (
-    !profile || saved.size !== profile.size || saved.moveLimit !== profile.moveLimit ||
-    ![3, 4].includes(saved.groupSize) || countGroups(saved.groupSize, profile.size) < 1 ||
+    !profile || (saved.columns ?? saved.size) !== profile.columns || (saved.rows ?? saved.size) !== profile.rows || saved.moveLimit !== profile.moveLimit ||
+    ![3, 4].includes(saved.groupSize) || countGroups(saved.groupSize, profile) < 1 ||
     (profile.groupSize !== undefined && saved.groupSize !== profile.groupSize) ||
     !Number.isInteger(saved.moves) || saved.moves < 0 || saved.moves > profile.moveLimit ||
     !Number.isInteger(saved.merged) || saved.merged < 0 ||
-    saved.merged > countGroups(saved.groupSize, profile.size) ||
+    saved.merged > countGroups(saved.groupSize, profile) ||
     ![null, 'win', 'loss'].includes(saved.result) ||
     !Number.isInteger(saved.nextHole) || saved.nextHole < 0 ||
     saved.nextHole > profile.holeMilestones.length ||
-    !Array.isArray(saved.cells) || saved.cells.length !== profile.size ** 2 ||
+    !Array.isArray(saved.cells) || saved.cells.length !== profile.columns * profile.rows ||
     (saved.diamondPosition != null && (!profile.diamondWindow ||
       !Number.isInteger(saved.diamondPosition) || saved.diamondPosition < 0 ||
       saved.diamondPosition >= saved.cells.length || saved.cells[saved.diamondPosition] === 'hole')) ||
@@ -1188,7 +1665,8 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   ) return false;
 
   if (profile.groupSize === undefined) groupSizeControl.value = String(saved.groupSize);
-  difficultyInput.value = difficultyProfiles[saved.queuedDifficulty] ? saved.queuedDifficulty : saved.difficulty;
+  const queuedIndex = savedProfileIndex(saved.queuedDifficulty);
+  difficultyInput.value = queuedIndex >= 0 ? queuedIndex : profileIndex;
   showDifficulty();
   fontInput.value = Math.max(0, factFonts.indexOf(saved.factFont));
   showFactFont();
@@ -1296,6 +1774,12 @@ shuffle.addEventListener('click', () => {
   closeSettings();
 });
 groupSizeControl.addEventListener('change', () => newBoard());
+if (htmlPlayground) {
+  document.body.classList.add(notebook ? 'notebook-playground' : colorBlocks ? 'color-blocks-playground' : 'board-editor-playground');
+  const title = document.getElementById('playground-style-title');
+  title.textContent = notebook ? 'Math notebook' : colorBlocks ? 'Color blocks' : 'Board editor';
+  title.hidden = false;
+}
 if (playground) {
   document.querySelector('.intro').hidden = true;
   main.hidden = false;
@@ -1308,3 +1792,81 @@ if (playground) {
   reset.addEventListener('click', () => newBoard());
 }
 newBoard();
+
+if (playground && !htmlPlayground) {
+  const script = document.createElement('script');
+  script.src = 'playground.bundle.js?v=taller-fence';
+  script.onload = () => {
+    cancelDrag();
+    playgroundRenderer = window.createTriplesPlaygroundRenderer(board, () => {
+      const grid = playgroundGrid();
+      const height = grid.height + 'px';
+      if (board.style.height !== height) board.style.height = height;
+      const activeDrag = drag?.active ? drag : null;
+      const focus = activeDrag?.source ?? selected;
+      const family = cells[focus];
+      return {
+        cells: cells.map((tile, index) => ({
+          ...playgroundCellCenter(index, grid),
+          size: grid.side,
+          color: tiles[tile]?.color,
+          hole: tile === 'hole',
+          black: tile === 'black',
+          raised: index === focus,
+          lit: tile != null && tile !== 'black' && tile === family,
+          art: tileLabels.get(index)?.organ,
+          kind: tileLabels.get(index)?.kind,
+        })),
+        edges: playgroundEdges,
+        cursor: board.matches(':focus-visible') ? playgroundCursor : null,
+        drag: activeDrag?.moved ? {
+          route: activeDrag.route,
+          position: activeDrag.ghostPosition,
+          color: tiles[cells[activeDrag.source]].color,
+          kind: tileLabels.get(activeDrag.source)?.kind,
+          black: cells[activeDrag.source] === 'black',
+        } : null,
+      };
+    }, reducedMotion);
+    if (!playgroundRenderer) return;
+    for (const button of buttons.splice(0)) button.remove();
+    board.tabIndex = 0;
+    board.setAttribute('aria-description', 'Use arrow keys to highlight a cell and Enter to select or move.');
+
+    const cameraSettings = document.querySelector('#playground-camera-settings');
+    cameraSettings.hidden = false;
+    cameraSettings.addEventListener('input', (event) => {
+      const slider = event.target;
+      const fov = slider.name === 'fov';
+      const value = slider.valueAsNumber + (fov && slider.valueAsNumber > 0 ? 14 : 0);
+      const label = fov && value === 0 ? 'Orthographic' : value + '\u00b0';
+      cameraSettings.querySelector(`output[for="${slider.id}"]`).value = label;
+      slider.setAttribute('aria-valuetext', label);
+      const setting = { [slider.name]: value };
+      if (slider.id.startsWith('ray-')) playgroundRenderer.setRaySettings(setting);
+      else playgroundRenderer.setCameraSettings(setting);
+    });
+
+    const cameraToggle = document.querySelector('#playground-camera');
+    cameraToggle.hidden = false;
+    cameraToggle.addEventListener('click', () => {
+      if (playgroundRenderer.moving) return;
+      const enabled = !playgroundRenderer.freeCamera;
+      cancelDrag();
+      playgroundRenderer.setFreeCamera(enabled);
+      cameraToggle.setAttribute('aria-pressed', String(enabled));
+    });
+    board.querySelector('.playground-canvas').addEventListener('webglcontextlost', () => {
+      board.style.height = '';
+      board.removeAttribute('tabindex');
+      board.removeAttribute('aria-description');
+      prepareCellButtons();
+      cancelDrag();
+      render();
+      cameraSettings.hidden = true;
+      cameraToggle.hidden = true;
+      cameraToggle.setAttribute('aria-pressed', 'false');
+    });
+  };
+  document.head.append(script);
+}

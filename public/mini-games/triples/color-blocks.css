@@ -1,0 +1,176 @@
+﻿.color-blocks-playground {
+  --block-ink: #080a0c;
+  --block-paper: #e9dcc0;
+  --block-grain: url('../../assets/triples/textures/print-grain.jpg');
+  --tile-lift: 0px;
+  background: #142428;
+  background-image: var(--block-grain);
+  background-blend-mode: soft-light;
+  color: var(--block-paper);
+  padding: clamp(12px, 4vmin, 38px);
+}
+
+.color-blocks-playground main {
+  --block-seam: clamp(3px, .85vw, 6px);
+  --block-rail: clamp(16px, 6vw, 52px);
+  --board-gap: var(--block-seam);
+  --board-row-gap: var(--block-seam);
+  --board-padding: 0px;
+  --board-top-padding: 0px;
+  --selected-tile-lift: 0px;
+  --tile-depth: 0px;
+  position: relative;
+  align-self: start;
+  width: min(100%, 36rem);
+  padding: 0 calc(var(--block-rail) + var(--block-seam)) 0 0;
+  border: var(--block-seam) solid var(--block-ink);
+  background: var(--block-ink);
+  box-shadow: 10px 13px 32px rgb(0 0 0 / 28%);
+}
+
+.color-blocks-playground main::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--block-rail);
+  background:
+    var(--block-grain),
+    linear-gradient(to bottom, #268d85 0 33%, var(--block-ink) 33% 34%,
+      #17464b 34% 69%, var(--block-ink) 69% 70%, #caaa68 70% 100%);
+  background-blend-mode: soft-light;
+}
+
+.color-blocks-playground main::after {
+  order: 2;
+  flex: none;
+  height: clamp(26px, 6vmin, 48px);
+  border-top: var(--block-seam) solid var(--block-ink);
+  background:
+    var(--block-grain),
+    linear-gradient(90deg, #aa7b45 0 21%, var(--block-ink) 21% 22%,
+      #743333 22% 43%, var(--block-ink) 43% 44%, #233e47 44% 100%);
+  background-blend-mode: soft-light;
+}
+
+.color-blocks-playground #playground-style-title {
+  display: block;
+  margin: 0;
+  padding: .95rem 7rem .95rem .85rem;
+  border-bottom: var(--block-seam) solid var(--block-ink);
+  background: var(--block-grain), #20292d;
+  background-blend-mode: soft-light;
+  color: var(--block-paper);
+  font: 700 clamp(1rem, 4.8vw, 1.5rem)/1.2 var(--ui-font);
+}
+
+.color-blocks-playground .toolbar {
+  position: absolute;
+  top: .55rem;
+  right: calc(var(--block-rail) + var(--block-seam) + .55rem);
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.color-blocks-playground #playground-reset {
+  padding: .4rem .5rem;
+  border: 1px solid #9e8f78;
+  border-radius: 0;
+  background: #242b2c;
+  color: var(--block-paper);
+  font-size: .85rem;
+}
+
+.color-blocks-playground #playground-reset:hover {
+  background-color: #344344;
+}
+
+.color-blocks-playground #settings-open {
+  display: none;
+}
+
+.color-blocks-playground #organ-fact {
+  order: 1;
+  flex: none;
+  min-height: 4.25rem;
+  border-top: var(--block-seam) solid var(--block-ink);
+  padding: .55rem .75rem;
+  background: var(--block-grain), #352a2b;
+  background-blend-mode: soft-light;
+  color: var(--block-paper);
+  font-size: clamp(.875rem, 3vw, 1.05rem);
+}
+
+.color-blocks-playground #board {
+  width: 100%;
+  border-radius: 0;
+  background: var(--block-ink);
+}
+
+.color-blocks-playground #board > .cell {
+  border: 0;
+  border-radius: 0;
+  background: var(--block-grain), #23353b;
+  background-blend-mode: soft-light;
+}
+
+.color-blocks-playground #board > .cell:nth-of-type(3n) {
+  background-color: #28353a;
+}
+
+.color-blocks-playground #board .tile-face {
+  inset: 0;
+}
+
+.color-blocks-playground #board > .cell::before,
+.color-blocks-playground #board .tile-face::before,
+.color-blocks-playground #board .tile-face::after,
+.color-blocks-playground .tile-body,
+.color-blocks-playground .tile-top .organ-art {
+  display: none;
+}
+
+.color-blocks-playground #board .cell:not(.fixed) > .tile-face {
+  scale: none;
+}
+
+.color-blocks-playground .tile-top {
+  border-radius: 0;
+  background:
+    var(--block-grain),
+    linear-gradient(135deg, rgb(255 255 255 / 9%), transparent 65%),
+    var(--tile);
+  background-blend-mode: soft-light, normal;
+  box-shadow: none;
+}
+
+.color-blocks-playground .black-piece > .tile-top::after {
+  border-radius: 12%;
+  background: #afa895;
+  box-shadow: none;
+}
+
+.color-blocks-playground #board > .cell:is(.partner, .drag-family) > .tile-face > .tile-top {
+  box-shadow: inset 0 0 0 2px rgb(255 235 194 / 62%);
+}
+
+.color-blocks-playground #board > .cell:is([aria-pressed='true'], .drag-source) > .tile-face > .tile-top {
+  box-shadow: inset 0 0 0 3px var(--block-paper);
+}
+
+.color-blocks-playground .drag-route > span {
+  height: 3px;
+  background: #e9dcc0;
+  box-shadow: none;
+}
+
+.color-blocks-playground button:focus-visible {
+  outline-color: var(--block-paper);
+  z-index: 3;
+}
+
+@media (max-width: 350px) {
+  .color-blocks-playground #playground-style-title {
+    padding-inline-start: .55rem;
+  }
+}

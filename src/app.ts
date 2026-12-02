@@ -4,6 +4,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 const SKIP_INTRO_KEY = 'triples.skipIntro';
 const SKIP_INTRO_THRESHOLD = 5;
 const RUN_KEY = 'triples.activeRun.v1';
+const EDITOR_KEY = 'triples.boardEditor.v1';
 let initialFrameLoad = true;
 
 @Component({
@@ -14,7 +15,7 @@ let initialFrameLoad = true;
       #gameFrame
       [src]="gameUrl"
       (load)="restoreGame()"
-      [title]="playground ? 'Triples Playground' : 'Slide & Match: Triples'"
+      [title]="gameTitle"
       sandbox="allow-scripts"
     ></iframe>
   `,
@@ -33,10 +34,21 @@ let initialFrameLoad = true;
 })
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
-  protected readonly playground = /^\/playground\/?$/.test(window.location.pathname);
+  private readonly playgroundMode = new Map([
+    ['/playground', '1'],
+    ['/playground2', 'notebook'],
+    ['/playground3', 'color-blocks'],
+    ['/playground4', 'board-editor'],
+  ]).get(window.location.pathname.replace(/\/$/, ''));
+  protected readonly gameTitle = this.playgroundMode === 'notebook'
+    ? 'Math Notebook Playground'
+    : this.playgroundMode === 'color-blocks'
+      ? 'Color Blocks Playground'
+      : this.playgroundMode === 'board-editor' ? 'Board Editor Playground'
+        : this.playgroundMode ? 'Triples Playground' : 'Slide & Match: Triples';
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    this.playground
-      ? '/mini-games/triples/index.html?playground=1'
+    this.playgroundMode
+      ? '/mini-games/triples/index.html?playground=' + this.playgroundMode
       : this.mainGameUrl(),
   );
 
@@ -47,7 +59,19 @@ export class TriplesPage {
   }
 
   protected restoreGame(): void {
-    if (this.playground) return;
+    if (this.playgroundMode === 'board-editor') {
+      let snapshot: string | null = null;
+      try {
+        snapshot = localStorage.getItem(EDITOR_KEY);
+      } catch {
+        // Storage may be disabled.
+      }
+      this.gameFrame()?.nativeElement.contentWindow?.postMessage(
+        { type: 'triples:restore-editor', snapshot }, '*',
+      );
+      return;
+    }
+    if (this.playgroundMode) return;
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined;
@@ -66,7 +90,19 @@ export class TriplesPage {
   }
 
   protected handleGameMessage(event: MessageEvent): void {
-    if (this.playground || event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
+    if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
+    if (this.playgroundMode === 'board-editor') {
+      if (event.data?.type === 'triples:save-editor' &&
+          typeof event.data.snapshot === 'string' && event.data.snapshot.length < 4096) {
+        try {
+          localStorage.setItem(EDITOR_KEY, event.data.snapshot);
+        } catch {
+          // The editor still works when storage is unavailable.
+        }
+      }
+      return;
+    }
+    if (this.playgroundMode) return;
     try {
       if (event.data === 'triples:reset-storage') {
         localStorage.removeItem(SKIP_INTRO_KEY);

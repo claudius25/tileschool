@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Birthstone&family=Chango&family=Charis+SIL&family=Playwrite+AU+SA+Guides&family=Roboto:ital,wght@0,100..900;1,100..900&family=Sigmar+One&family=Story+Script&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Birthstone&family=Chango&family=Charis+SIL&family=Playwrite+AU+SA+Guides&family=Roboto:ital,wght@0,100..900;1,100..900&family=Sigmar+One&family=Story+Script&display=swap");
 
 :root {
   --page-background: #12141d;
@@ -23,9 +23,9 @@
   --ui-font-size: 1rem;
   --ui-line-height: 1.45;
   --organ-font-weight: 400;
-  --ui-font: 'Roboto', system-ui, sans-serif;
+  --ui-font: "Roboto", system-ui, sans-serif;
   --tile-font-size: clamp(0.7rem, 3vw, 1.4rem);
-  --organ-font: 'Sigmar One', 'Arial Black', system-ui, sans-serif;
+  --organ-font: "Sigmar One", "Arial Black", system-ui, sans-serif;
   --tile-font-weight: 650;
   --clear-duration: 260ms;
 }
@@ -43,7 +43,7 @@
   :root {
     --board-gap: clamp(8px, 2vmin, 18px);
     --tile-lift: clamp(7px, 1.6vmin, 12px);
-    --tile-depth: clamp(3px, .9vmin, 6px);
+    --tile-depth: clamp(3px, 0.9vmin, 6px);
   }
 }
 
