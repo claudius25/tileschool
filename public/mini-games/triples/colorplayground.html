@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Color Playground</title>
+    <style>
+      body {
+        margin: 0;
+        background: #d1c2ae;
+        color: #2c2723;
+        font-family: system-ui, sans-serif;
+      }
+
+      main {
+        max-width: 40rem;
+        margin-inline: auto;
+        padding: clamp(12px, 4vw, 32px);
+      }
+
+      h1 { margin: 0 0 8px; }
+      p { margin: 0 0 24px; }
+
+      #palette {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: clamp(4px, 1vw, 8px);
+      }
+
+      .tile {
+        position: relative;
+        display: grid;
+        place-items: end center;
+        box-sizing: border-box;
+        min-width: 0;
+        aspect-ratio: 56 / 80;
+        border: 1px solid rgb(44 39 35 / 25%);
+        border-radius: clamp(6px, 1.5vw, 12px);
+        background: var(--swatch, transparent);
+      }
+
+      .tile:has(input):not([style]) { border-style: dashed; }
+      .tile:has(input:focus-visible) { outline: 2px solid #2c2723; }
+
+      .value {
+        margin-bottom: 4px;
+        padding: 2px 3px;
+        border-radius: 4px;
+        background: rgb(0 0 0 / 72%);
+        color: white;
+        font: clamp(8px, 2.2vw, 12px) ui-monospace, monospace;
+      }
+
+      .add {
+        align-self: center;
+        font-size: 1.25rem;
+      }
+
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+    </style>
+    <script defer src="tile-families.js"></script>
+    <script defer src="colorplayground.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Color Playground</h1>
+      <p>Tap an empty tile to try a color alongside the game palette.</p>
+      <div id="palette" aria-label="Tile colors" role="group"></div>
+    </main>
+  </body>
+</html>

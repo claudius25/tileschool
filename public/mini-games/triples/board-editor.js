@@ -25,8 +25,8 @@ if (!boardEditor) {
   document.body.classList.add('main-canvas-board', 'board-editor-picture-tile-colors');
   applyBoardColor('--editor-black', specialTiles.black.canvasColor, true);
   applyBoardColor('--editor-gray', specialTiles.fixed.canvasColor, true);
-  families.forEach(({ tileColor, canvasColor, canvasHighlight }, index) => {
-    applyBoardColor('--editor-family-' + (index + 1), canvasColor ?? tileColor, true, canvasHighlight);
+  families.forEach(({ tileColor, canvasHighlight }, index) => {
+    applyBoardColor('--editor-family-' + (index + 1), tileColor, true, canvasHighlight);
   });
   mountBoardEditorCanvas(board);
 }
@@ -223,9 +223,9 @@ if (boardEditor) {
   const palette = addSection('Tile colors', 'board-editor-palette');
   addColor(palette, 'Black tile', '--editor-black', specialTiles.black.canvasColor, true);
   addColor(palette, 'Fixed gray tiles', '--editor-gray', specialTiles.fixed.canvasColor, true);
-  families.forEach(({ tileColor, canvasColor, canvasHighlight }, index) => {
+  families.forEach(({ tileColor, canvasHighlight }, index) => {
     addColor(palette, familyDisplayName(index), '--editor-family-' + (index + 1),
-      canvasColor ?? tileColor, true, canvasHighlight);
+      tileColor, true, canvasHighlight);
   });
 
   if (window.parent !== window) {

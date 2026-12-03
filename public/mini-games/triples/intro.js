@@ -21,10 +21,10 @@ if (!playground) {
   const practiceTile = (square, tile) => showTileFace(square.firstElementChild, tile, solid);
   practiceTile(source, tiles[heart.id]);
   for (const partner of partners) practiceTile(partner, tiles[heart.id]);
-  for (const [square, color] of [
-    [yellow, TILE_COLORS.kidney], [blue, TILE_COLORS.stomach], [red, TILE_COLORS.bladder],
+  for (const [square, familyId] of [
+    [yellow, 'group-5'], [blue, 'group-6'], [red, 'group-10'],
   ]) {
-    practiceTile(square, tiles[colors[familyTileColors.indexOf(color)]]);
+    practiceTile(square, tiles[familyId]);
   }
   target.disabled = true;
 
@@ -108,7 +108,11 @@ if (!playground) {
     gray.setAttribute('aria-label', 'Cleared space');
   }
 
-  async function completeMatch(clickEvent) {
+  async function completeMatch(clickEvent, dragPath) {
+    const duration = clickEvent || dragPath ? slideDurationMs : 0;
+    const path = dragPath ?? (clickEvent
+      ? lesson === 3 ? findCornerRoute(3).map((index) => board.children[index]) : [source, target]
+      : [target, target]);
     board.classList.add('matched');
     for (const tile of partners) {
       tile.setAttribute('aria-hidden', 'true');
@@ -117,10 +121,6 @@ if (!playground) {
     source.setAttribute('aria-hidden', 'true');
     target.disabled = true;
     target.classList.remove('empty');
-    const duration = clickEvent ? slideDurationMs : 0;
-    const path = clickEvent
-      ? lesson === 3 ? [source, board.children[0], target] : [source, target]
-      : [target, target];
     if (lesson === 4) {
       practiceTile(target, tiles.black);
       target.setAttribute('aria-label', 'Black tile');
@@ -210,6 +210,31 @@ if (!playground) {
     title.textContent = heading;
   }
 
+  function canPracticeStep(from, to) {
+    if (to < 0 || to >= 16) return false;
+    const distance = Math.abs(Math.floor(from / 4) - Math.floor(to / 4)) + Math.abs(from % 4 - to % 4);
+    const square = board.children[to];
+    return distance === 1 && (square === source || square.classList.contains('empty'));
+  }
+
+  function findCornerRoute(destination) {
+    return findGridRoute(12, destination, 4, canPracticeStep);
+  }
+
+  function trackCornerRoute(event) {
+    const { left, top } = board.getBoundingClientRect();
+    const x = event.clientX - left - board.clientLeft;
+    const y = event.clientY - top - board.clientTop;
+    // Check lower rows first because the tiles overlap in that order.
+    for (let index = 15; index >= 0; index--) {
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = board.children[index];
+      if (x >= offsetLeft && x < offsetLeft + offsetWidth && y >= offsetTop && y < offsetTop + offsetHeight) {
+        drag.route = extendGridRoute(drag.route, index, 4, canPracticeStep);
+        break;
+      }
+    }
+  }
+
   source.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     ignoreClick = false;
@@ -219,7 +244,7 @@ if (!playground) {
       y: event.clientY,
       distance: target.offsetLeft - source.offsetLeft,
       rise: source.offsetTop - target.offsetTop,
-      cornerReached: false,
+      route: [12],
     };
     source.setPointerCapture(event.pointerId);
   });
@@ -233,33 +258,32 @@ if (!playground) {
       board.classList.add('practicing');
     }
     if (!ignoreClick) return;
-    const tolerance = source.offsetWidth / 2;
-    if (lesson === 3 && Math.abs(dx) <= tolerance && dy <= -drag.rise + tolerance) {
-      drag.cornerReached = true;
-    }
-    const slide = lesson !== 3 || drag.cornerReached ? Math.min(drag.distance, Math.max(0, dx)) : 0;
-    const rise = drag.cornerReached ? -drag.rise : Math.max(-drag.rise, Math.min(0, dy));
+    if (lesson === 3 && event.pointerType !== 'touch') trackCornerRoute(event);
+    const slide = lesson === 3 ? dx : Math.min(drag.distance, Math.max(0, dx));
+    const rise = lesson === 3 ? dy : Math.max(-drag.rise, Math.min(0, dy));
     source.style.setProperty('--intro-slide', `${slide}px`);
     source.style.setProperty('--intro-rise', `${rise}px`);
   });
 
   function finishDrag(event) {
     if (drag?.id !== event.pointerId) return;
-    const { x, distance, rise, cornerReached } = drag;
+    const { x, distance, rise, route } = drag;
     drag = null;
     board.classList.remove('practicing');
     const rect = target.getBoundingClientRect();
     const padding = Math.min(TRIPLES_SETTINGS.rules.touchReleasePadding, rect.width / 4);
+    const cornerRoute = lesson === 3
+      ? event.pointerType === 'touch' ? findCornerRoute(3) : extendGridRoute(route, 3, 4, canPracticeStep)
+      : null;
     if (
       event.type === 'pointerup' &&
-      (lesson !== 3 || cornerReached) &&
-      event.clientX - x >= distance / 2 &&
+      (cornerRoute ? ignoreClick && cornerRoute.at(-1) === 3 : event.clientX - x >= distance / 2) &&
       event.clientX >= rect.left - padding && event.clientX <= rect.right + padding &&
       event.clientY >= rect.top - padding && event.clientY <= rect.bottom + padding
     ) {
       source.style.setProperty('--intro-slide', `${distance}px`);
       source.style.setProperty('--intro-rise', `${-rise}px`);
-      completeMatch();
+      completeMatch(undefined, cornerRoute?.map((index) => board.children[index]));
     } else {
       source.style.removeProperty('--intro-slide');
       source.style.removeProperty('--intro-rise');

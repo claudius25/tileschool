@@ -2,19 +2,6 @@
 // Put animal images in public/assets/triples/animals/. Use '' for a solid tile.
 // New families need a unique id and a tileColor from this palette. Keep existing ids for saved games.
 const TILE_COLORS = {
-  // Base colors used by the original playgrounds.
-  heart: "#B5D957",
-  brain: "#88DFF2",
-  lung: "#5E1742",
-  liver: "#28A779",
-  kidney: "#FFCE00",
-  stomach: "#367DCE",
-  pancreas: "#063D20",
-  spleen: "#843AC7",
-  skin: "#192C50",
-  largeIntestine: "#FFF5E5",
-  bladder: "#C92600",
-
   // Shared swatches for the main game and Board Editor.
   pink: "#ff8eb2",
   cyan: "#39bcd9",
@@ -28,6 +15,12 @@ const TILE_COLORS = {
   coral: "#f6635c",
   white: "#ffffff",
   brown: "#9b5b3e",
+  orange: "#e78129",
+  olive: "#777d32",
+  mint: "#a5e0bf",
+  darkBrown: "#5c3a21",
+  red: "#E92B20",
+
   black: "#2c2723",
   gray: "#a2a5b2",
   classicBlack: "#090a10",
@@ -44,8 +37,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Flamingos build mud mounds with a dip at the top for a single egg.",
     ],
     actor: "flamingo.png",
-    canvasColor: TILE_COLORS.pink,
-    tileColor: TILE_COLORS.heart,
+    tileColor: TILE_COLORS.pink,
   },
   {
     id: "group-2",
@@ -56,8 +48,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "In the right ocean conditions, a blue whale's call may travel up to 1,000 miles.",
     ],
     actor: "bluewhale.png",
-    canvasColor: TILE_COLORS.cyan,
-    tileColor: TILE_COLORS.brain,
+    tileColor: TILE_COLORS.cyan,
   },
   {
     id: "group-3",
@@ -68,8 +59,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A reddish skin secretion helps protect hippos from sunburn.",
     ],
     actor: "hippo.png",
-    canvasColor: TILE_COLORS.plum,
-    tileColor: TILE_COLORS.lung,
+    tileColor: TILE_COLORS.plum,
   },
   {
     id: "group-4",
@@ -81,8 +71,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A praying mantis lays its eggs in a protective case called an ootheca.",
     ],
     actor: "praingmantis.png",
-    canvasColor: TILE_COLORS.lime,
-    tileColor: TILE_COLORS.liver,
+    tileColor: TILE_COLORS.lime,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -94,8 +83,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Researchers can identify individual cheetahs by their unique spots and tail rings.",
     ],
     actor: "cheetah.png",
-    canvasColor: TILE_COLORS.gold,
-    tileColor: TILE_COLORS.kidney,
+    tileColor: TILE_COLORS.gold,
   },
   {
     id: "group-6",
@@ -106,8 +94,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Tiny pores on a shark?s head detect faint electric signals from nearby animals.",
     ],
     actor: "shark.png",
-    canvasColor: TILE_COLORS.blue,
-    tileColor: TILE_COLORS.stomach,
+    tileColor: TILE_COLORS.blue,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -119,8 +106,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A mother crocodile can carry her hatchlings to water in her mouth.",
     ],
     actor: "croco.png",
-    canvasColor: TILE_COLORS.deepTeal,
-    tileColor: TILE_COLORS.pancreas,
+    tileColor: TILE_COLORS.deepTeal,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -132,8 +118,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A jellyfish?s stinging cells can fire tiny barbs to catch prey.",
     ],
     actor: "jellyfish.png",
-    canvasColor: TILE_COLORS.violet,
-    tileColor: TILE_COLORS.spleen,
+    tileColor: TILE_COLORS.violet,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -146,8 +131,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Scientists recorded a female emperor penguin diving deeper than 500 meters.",
     ],
     actor: "imperialpenguin.png",
-    canvasColor: TILE_COLORS.navy,
-    tileColor: TILE_COLORS.skin,
+    tileColor: TILE_COLORS.navy,
   },
   {
     id: "group-10",
@@ -158,8 +142,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Red foxes raise their pups in underground dens that can have several entrances.",
     ],
     actor: "fox.png",
-    canvasColor: TILE_COLORS.coral,
-    tileColor: TILE_COLORS.bladder,
+    tileColor: TILE_COLORS.coral,
   },
   {
     id: "group-11",
@@ -171,8 +154,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Polar bears hunt seals from Arctic sea ice.",
     ],
     actor: "polarbear.png",
-    canvasColor: TILE_COLORS.white,
-    tileColor: TILE_COLORS.largeIntestine,
+    tileColor: TILE_COLORS.white,
   },
   {
     id: "bald-eagle",
@@ -194,7 +176,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A green anaconda gives birth to live young and can have 20 to 40 at once.",
     ],
     actor: "anaconda.png",
-    tileColor: TILE_COLORS.lime,
+    tileColor: TILE_COLORS.olive,
   },
   {
     id: "ant",
@@ -206,7 +188,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "When a young leafcutter queen starts a colony, she takes a bit of fungus with her.",
     ],
     actor: "ant.png",
-    tileColor: TILE_COLORS.coral,
+    tileColor: TILE_COLORS.red,
   },
   {
     id: "bee",
@@ -264,7 +246,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Grizzly bears can turn over rocks while looking for insects to eat.",
     ],
     actor: "grizzly.png",
-    tileColor: TILE_COLORS.brown,
+    tileColor: TILE_COLORS.darkBrown,
   },
   {
     id: "iguana",
@@ -297,7 +279,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A pride can split into smaller groups that stay in touch by roaring.",
     ],
     actor: "lion.png",
-    tileColor: TILE_COLORS.gold,
+    tileColor: TILE_COLORS.orange,
   },
   {
     id: "ostrich",
@@ -319,7 +301,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A giant panda?s diet is made up almost entirely of bamboo.",
     ],
     actor: "panda.png",
-    tileColor: TILE_COLORS.white,
+    tileColor: TILE_COLORS.mint,
   },
   {
     id: "scorpion",

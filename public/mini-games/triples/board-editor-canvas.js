@@ -11,22 +11,7 @@ function mountBoardEditorCanvas(board) {
 
   let frame = null;
   let eyeTimer;
-  const eyeStart = performance.now();
-  // Time, horizontal gaze, vertical gaze, and eyelid opening.
-  const eyePoses = [
-    [0, .85, 0, .5],
-    [180, .85, 0, 1],
-    [450, 0, .7, 1],
-    [3750, 0, .7, 1],
-    [3900, 0, .7, .07],
-    [4070, 0, 0, 1],
-    [7350, 0, 0, 1],
-    [7550, -.85, 0, 1],
-    [8100, -.85, 0, 1],
-    [8280, -.85, 0, .5],
-    [9000, -.85, 0, .5],
-    [9250, .85, 0, .5],
-  ];
+  const sampleEyes = createBlackTileEyeAnimation();
   function invalidate() {
     frame ??= requestAnimationFrame(paint);
   }
@@ -123,18 +108,7 @@ function mountBoardEditorCanvas(board) {
     const selectedScale = Number(setting('selected-scale')) || 1;
     const partnerLift = parseFloat(setting('partner-lift')) || 0;
     let hasEyes = false;
-    let eyeDelay = 0;
-    let gaze = [0, 0, 1];
-    if (!reducedMotion.matches) {
-      const time = Math.max(0, now - eyeStart) % eyePoses.at(-1)[0];
-      const index = eyePoses.findIndex(([end]) => end > time);
-      const [start, ...from] = eyePoses[index - 1];
-      const [end, ...to] = eyePoses[index];
-      const progress = (time - start) / (end - start);
-      const eased = progress * progress * (3 - 2 * progress);
-      gaze = from.map((value, axis) => value + (to[axis] - value) * eased);
-      if (from.every((value, axis) => value === to[axis])) eyeDelay = end - time;
-    }
+    const { gaze, delay: eyeDelay } = sampleEyes(now, reducedMotion.matches);
     context.fillStyle = setting('grid-color');
     context.fillRect(0, 0, bounds.width, bounds.height);
 

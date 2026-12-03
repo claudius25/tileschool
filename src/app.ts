@@ -35,11 +35,14 @@ let initialFrameLoad = true;
 })
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
-  private readonly boardEditor = window.location.pathname.replace(/\/$/, '') === '/playground4';
-  protected readonly gameTitle = this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
+  private readonly pagePath = window.location.pathname.replace(/\/$/, '');
+  private readonly boardEditor = this.pagePath === '/playground4';
+  private readonly colorPlayground = this.pagePath === '/colorplayground';
+  protected readonly gameTitle = this.colorPlayground ? 'Color Playground'
+    : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    this.boardEditor
-      ? '/mini-games/triples/index.html?playground=board-editor'
+    this.colorPlayground ? '/mini-games/triples/colorplayground.html'
+      : this.boardEditor ? '/mini-games/triples/index.html?playground=board-editor'
       : this.mainGameUrl(),
   );
 
@@ -50,6 +53,7 @@ export class TriplesPage {
   }
 
   protected restoreGame(): void {
+    if (this.colorPlayground) return;
     if (this.boardEditor) {
       let snapshot: string | null = null;
       try {
@@ -86,6 +90,7 @@ export class TriplesPage {
   }
 
   protected handleGameMessage(event: MessageEvent): void {
+    if (this.colorPlayground) return;
     if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
     if (this.boardEditor) {
       if (event.data?.type === 'triples:save-editor' &&
