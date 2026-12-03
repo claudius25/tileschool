@@ -65,6 +65,9 @@ function format(text, values) {
 
 document.title = boardEditor ? 'Board Editor Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
+const mergeFactTooltip = document.querySelector('#merge-fact-tooltip');
+let mergeFactAnchor = null;
+let mergeFactTimer;
 const tileLabels = new Map();
 const colors = families.map((family) => family.id);
 
@@ -138,7 +141,6 @@ let result;
 let groupSize;
 let groupCount;
 let familyGroupSizes = new Map();
-let lastMergedFact = '';
 function adjacent(first, second, boardColumns = columns) {
   return (
     Math.abs(Math.floor(first / boardColumns) - Math.floor(second / boardColumns)) +
@@ -225,6 +227,7 @@ function shuffleInPlace(items) {
 }
 
 function prepareBoard(profile) {
+  hideMergeFactTooltip();
   finishDrag();
   movesLabel.classList.remove('moves-label-leaving', 'moves-label-hidden');
   for (const finish of activeEffects) finish();
@@ -324,7 +327,6 @@ function newBoard(profile = activeProfile) {
   moves = 0;
   merged = 0;
   result = null;
-  lastMergedFact = '';
   render();
   status.textContent = copy.ready;
   saveTriplesRun();
@@ -399,19 +401,55 @@ function slideDistance(source, target) {
 }
 
 function renderBoardHeading() {
+  organFact.hidden = !result;
   organFact.classList.toggle('game-result', Boolean(result));
-  const instructions = playground ? '' : activeProfile.groupSizes
-    ? copy.mixedBoardInstructions
-    : format(copy.boardInstructions, { count: groupSize });
-  const text = result
-    ? copy[result === 'win' ? 'winTitle' : 'lossTitle']
-    : (!minimalistInput.checked && lastMergedFact) || instructions;
+  const text = result ? copy[result === 'win' ? 'winTitle' : 'lossTitle'] : '';
   if (organFact.textContent !== text) organFact.textContent = text;
 }
 
+function hideMergeFactTooltip() {
+  clearTimeout(mergeFactTimer);
+  mergeFactAnchor = null;
+  mergeFactTooltip.hidden = true;
+  mergeFactTooltip.textContent = '';
+}
+
+function positionMergeFactTooltip() {
+  if (!mergeFactAnchor || mergeFactTooltip.hidden) return;
+  const tile = mergeFactAnchor.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = mergeFactTooltip;
+  const margin = 8;
+  const right = document.documentElement.clientWidth - margin;
+  const bottom = document.documentElement.clientHeight - margin;
+  if (tile.bottom < 0 || tile.top > bottom || tile.right < 0 || tile.left > right) {
+    hideMergeFactTooltip();
+    return;
+  }
+  const spaceRight = right - tile.right;
+  const spaceLeft = tile.left - margin;
+  let x = tile.left + (tile.width - width) / 2;
+  let y = tile.top + (tile.height - height) / 2;
+  if (Math.max(spaceRight, spaceLeft) >= width + margin) {
+    x = spaceRight >= width + margin ? tile.right + margin : tile.left - width - margin;
+  } else {
+    const spaceAbove = tile.top - margin;
+    const spaceBelow = bottom - tile.bottom;
+    y = spaceAbove >= height + margin || spaceAbove >= spaceBelow
+      ? tile.top - height - margin
+      : tile.bottom + margin;
+  }
+  mergeFactTooltip.style.left = `${Math.max(margin, Math.min(x, right - width))}px`;
+  mergeFactTooltip.style.top = `${Math.max(margin, Math.min(y, bottom - height))}px`;
+}
+
+window.addEventListener('resize', positionMergeFactTooltip);
+window.addEventListener('scroll', positionMergeFactTooltip, true);
+
 function play(index, route) {
   if (result) return;
+  hideMergeFactTooltip();
   let slide;
+  let mergedFact;
   const companionSlides = [];
   let mergeFollowers;
   const captured = [];
@@ -483,7 +521,7 @@ function play(index, route) {
       }
       const shape = bondingDiamond ? 'diamond' : cells[index] === editorPairFamily ? 'circle' : null;
       const mergedFamily = cells[index];
-      lastMergedFact = tileLabels.get(index)?.fact ?? '';
+      mergedFact = tileLabels.get(index)?.fact;
       cells[index] = 'fixed';
       tileLabels.delete(index);
       tileLabels.set(index, { shape, mergedFamily, type: copy.fixedTile });
@@ -561,12 +599,13 @@ function play(index, route) {
     status.textContent = copy.invalid;
   }
   render();
+  let mergeMotion;
   if (!mergeFollowers) {
     for (const companionSlide of companionSlides) animateSlide(companionSlide);
   }
   if (slide) {
     if (mergeFollowers) {
-      animateEditorMerge(slide, mergeFollowers);
+      mergeMotion = animateEditorMerge(slide, mergeFollowers);
     } else {
       animateSlide(slide, board, pickedUpDiamond);
     }
@@ -577,6 +616,19 @@ function play(index, route) {
       const delay = slide ? editorAbsorptionDelay(formationDelay, slide.duration) + absorbedSlideMs : 0;
       animateAbsorptionCost(buttons[suctionTarget], captured.length, grayCost, delay);
     }
+  }
+  if (mergedFact) {
+    const anchor = buttons[index];
+    mergeFactAnchor = anchor;
+    const show = () => {
+      if (mergeFactAnchor !== anchor) return;
+      mergeFactTooltip.hidden = false;
+      mergeFactTooltip.textContent = mergedFact;
+      positionMergeFactTooltip();
+      mergeFactTimer = setTimeout(hideMergeFactTooltip, 7000);
+    };
+    if (mergeMotion) mergeMotion.then(show);
+    else show();
   }
 }
 
@@ -1088,6 +1140,7 @@ function positionDragPreview(event) {
 
 function startDrag(event) {
   drag.active = true;
+  hideMergeFactTooltip();
   suppressClick = true;
   board.setPointerCapture(event.pointerId);
   const source = buttons[drag.source];
@@ -1230,7 +1283,6 @@ const difficultyCurrent = document.querySelector('#difficulty-current');
 const fontInput = document.querySelector('#fact-font');
 const fontPreview = document.querySelector('#fact-font-preview');
 const fontSizeInput = document.querySelector('#fact-font-size');
-const minimalistInput = document.querySelector('#minimalist-style');
 const bestMoves = new Map();
 const bestMovesKey = 'triples.bestMoves.v1';
 const fontSizeValue = document.querySelector('#fact-font-size-value');
@@ -1307,7 +1359,6 @@ function saveTriplesRun() {
     queuedDifficulty: difficultyProfiles[difficultyInput.valueAsNumber].id,
     factFont: factFonts[fontInput.valueAsNumber],
     factFontSize: fontSizeInput.valueAsNumber,
-    minimalistStyle: minimalistInput.checked,
     columns, rows, moveLimit, groupSize, moves, merged, result, nextHole, cells,
     familyGroupSizes: activeProfile.groupSizes ? Object.fromEntries(familyGroupSizes) : undefined,
     diamondAt, diamondPosition, diamondCollected,
@@ -1410,8 +1461,6 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   showFactFont();
   fontSizeInput.value = Number.isInteger(saved.factFontSize) ? saved.factFontSize : fontSizeInput.defaultValue;
   showFactFontSize();
-  minimalistInput.checked = saved.minimalistStyle === true;
-  document.body.classList.toggle('board-minimalist', minimalistInput.checked);
   if (freshBoard || legacyRegularBoard) {
     newBoard(profile);
     return true;
@@ -1432,7 +1481,6 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
     }
   }
   selected = null;
-  lastMergedFact = '';
   tileLabels.clear();
   cells.forEach((tile, index) => {
     if (isMovable(tile) && tile !== 'black') setTileLabel(index, colors.indexOf(tile), saved.roles[index]);
@@ -1460,12 +1508,6 @@ fontSizeInput.addEventListener('input', () => {
   saveTriplesRun();
 });
 showFactFontSize();
-minimalistInput.closest('label').hidden = playground;
-minimalistInput.addEventListener('change', () => {
-  document.body.classList.toggle('board-minimalist', minimalistInput.checked);
-  renderBoardHeading();
-  saveTriplesRun();
-});
 
 const settingsDialog = document.querySelector('#settings-dialog');
 const settingsOpen = document.querySelector('#settings-open');

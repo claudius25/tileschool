@@ -67,7 +67,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://gardens.si.edu/exhibitions/traveling/habitat/where-do-insects-live/
     facts: [
       "A praying mantis can turn its head as far as 180 degrees to spot prey.",
-      "Spines on a mantis?s front legs help it catch and hold prey.",
+      "Spines on a mantis's front legs help it catch and hold prey.",
       "A praying mantis lays its eggs in a protective case called an ootheca.",
     ],
     actor: "praingmantis.png",
@@ -89,9 +89,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-6",
     // https://ocean.si.edu/ocean-life/sharks-rays/sharks
     facts: [
-      "A shark?s skeleton is made of cartilage, the flexible material in your ears.",
+      "A shark's skeleton is made of cartilage, the flexible material in your ears.",
       "A shark can replace thousands of teeth over its lifetime.",
-      "Tiny pores on a shark?s head detect faint electric signals from nearby animals.",
+      "Tiny pores on a shark's head detect faint electric signals from nearby animals.",
     ],
     actor: "shark.png",
     tileColor: TILE_COLORS.blue,
@@ -101,7 +101,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-7",
     // https://animals.sandiegozoo.org/animals/crocodilian
     facts: [
-      "A crocodile?s eyes sit high on its head so it can see while nearly submerged.",
+      "A crocodile's eyes sit high on its head so it can see while nearly submerged.",
       "Crocodiles grow replacement teeth as old ones wear out or break.",
       "A mother crocodile can carry her hatchlings to water in her mouth.",
     ],
@@ -114,8 +114,8 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/jellies
     facts: [
       "A jellyfish has no brain or bones.",
-      "A jellyfish?s body is more than 95 percent water.",
-      "A jellyfish?s stinging cells can fire tiny barbs to catch prey.",
+      "A jellyfish's body is more than 95 percent water.",
+      "A jellyfish's stinging cells can fire tiny barbs to catch prey.",
     ],
     actor: "jellyfish.png",
     tileColor: TILE_COLORS.violet,
@@ -241,8 +241,8 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.nps.gov/noca/learn/nature/grizzly-bears.htm
     // https://www.nps.gov/teachers/classrooms/it-s-not-easy-being-grizz.htm
     facts: [
-      "A grizzly bear?s shoulder hump is made of muscles that help it dig.",
-      "The pale tips on some grizzlies? fur give them their grizzled look.",
+      "A grizzly bear's shoulder hump is made of muscles that help it dig.",
+      "The pale tips on some grizzlies' fur give them their grizzled look.",
       "Grizzly bears can turn over rocks while looking for insects to eat.",
     ],
     actor: "grizzly.png",
@@ -253,7 +253,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://animals.sandiegozoo.org/animals/iguana
     facts: [
       "Green iguanas spend much of their time high in rainforest trees.",
-      "Gal?pagos marine iguanas are strong swimmers.",
+      "Galápagos marine iguanas are strong swimmers.",
       "A green iguana can grow to about two meters long, including its tail.",
     ],
     actor: "iguana.png",
@@ -263,8 +263,8 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "kangaroo",
     // https://animals.sandiegozoo.org/animals/kangaroo-and-wallaby
     facts: [
-      "A baby kangaroo is called a joey and grows in its mother?s pouch.",
-      "A kangaroo?s muscular tail helps it balance and turn as it hops.",
+      "A baby kangaroo is called a joey and grows in its mother's pouch.",
+      "A kangaroo's muscular tail helps it balance and turn as it hops.",
       "A kangaroo can use its tail for support when it rests.",
     ],
     actor: "kangaroo.png",
@@ -274,7 +274,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "lion",
     // https://nationalzoo.si.edu/animals/news/do-lions-actually-purr-and-other-questions-answered
     facts: [
-      "On the open savanna, a lion?s roar can carry more than eight kilometers.",
+      "On the open savanna, a lion's roar can carry more than eight kilometers.",
       "Lions in a pride can take on different roles while hunting together.",
       "A pride can split into smaller groups that stay in touch by roaring.",
     ],
@@ -298,7 +298,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
     facts: [
       "A giant panda grips bamboo using an enlarged wrist bone that works like a thumb.",
       "Newborn giant pandas are pink, nearly hairless, and unable to see.",
-      "A giant panda?s diet is made up almost entirely of bamboo.",
+      "A giant panda's diet is made up almost entirely of bamboo.",
     ],
     actor: "panda.png",
     tileColor: TILE_COLORS.mint,
@@ -308,9 +308,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://animals.sandiegozoo.org/animals/scorpion
     // https://entomology.mgcafe.uky.edu/content/emperor-scorpion
     facts: [
-      "A scorpion?s outer shell glows blue-green under ultraviolet light.",
-      "Newborn scorpions ride on their mother?s back.",
-      "Some scorpions hold each other?s pincers during a courtship dance.",
+      "A scorpion's outer shell glows blue-green under ultraviolet light.",
+      "Newborn scorpions ride on their mother's back.",
+      "Some scorpions hold each other's pincers during a courtship dance.",
     ],
     actor: "scorpion.png",
     tileColor: TILE_COLORS.plum,
@@ -320,9 +320,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise?campaign=affiliatesection
     // https://impact.galapagos.org/
     facts: [
-      "A saddle-shaped shell lets some Gal?pagos tortoises reach higher plants.",
-      "Gal?pagos giant tortoises spread seeds as they graze and travel.",
-      "A Gal?pagos giant tortoise takes about 20 to 25 years to reach maturity.",
+      "A saddle-shaped shell lets some Galápagos tortoises reach higher plants.",
+      "Galápagos giant tortoises spread seeds as they graze and travel.",
+      "A Galápagos giant tortoise takes about 20 to 25 years to reach maturity.",
     ],
     actor: "turtlegalapagos.png",
     tileColor: TILE_COLORS.deepTeal,

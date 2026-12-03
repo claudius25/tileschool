@@ -23,10 +23,48 @@
   --main-board-tile-width: var(--editor-tile-width);
   background: var(--editor-background);
 }
+.main-canvas-board main {
+  container-type: inline-size;
+  --main-board-fit-width: calc((100cqi - 2 * var(--main-board-side-padding)
+    - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns));
+  --main-board-fit-height: calc((100dvh - var(--page-padding-block)
+    - var(--main-page-bottom-padding, var(--page-padding-block))
+    - var(--fact-space) - var(--toolbar-space) - 16px - var(--editor-canvas-gutter)
+    - var(--main-board-bottom-clearance, var(--editor-canvas-gutter))
+    - var(--editor-grid-line-y) * (var(--rows) - 1)
+    - 2 * max(0px, var(--editor-grid-line-y))) / (var(--rows) + var(--main-board-bottom-overhang, 0)));
+  --main-board-height-limited-width: calc(var(--main-board-fit-height) * 56 / 80);
+  --main-board-cell-width: min(var(--main-board-fit-width),
+    var(--main-board-height-limited-width), var(--main-board-tile-width));
+}
 .main-canvas-board .toolbar {
-  width: min(calc(100% - 2 * var(--main-board-side-padding)),
-    calc(var(--columns) * var(--main-board-tile-width) + (var(--columns) + 1) * var(--editor-grid-line-x)));
+  width: calc(var(--columns) * var(--main-board-cell-width)
+    + (var(--columns) + 1) * var(--editor-grid-line-x));
   padding-inline-end: var(--editor-grid-line-x);
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+  translate: 0 var(--editor-canvas-gutter);
+}
+.main-canvas-board .move-counter {
+  inline-size: calc(2 * var(--main-board-cell-width) + var(--editor-grid-line-x));
+  container: move-counter / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+.main-canvas-board .move-count {
+  min-inline-size: 0;
+  inline-size: 100%;
+  justify-self: end;
+  padding-inline: clamp(3px, 5cqi, 10px);
+}
+@container move-counter (width < 104px) {
+  .main-canvas-board .move-count {
+    inline-size: calc(150% + var(--editor-grid-line-x) / 2);
+  }
+  .main-canvas-board .move-counter label {
+    max-inline-size: calc(150% + var(--editor-grid-line-x) / 2);
+    inline-size: max-content;
+  }
 }
 .main-canvas-board .intro {
   --tile-lift: 0px;
@@ -37,11 +75,13 @@
 .main-canvas-board .intro-board {
   --intro-gap: var(--editor-grid-line-x);
   --intro-row-gap: var(--editor-grid-line-y);
-  --intro-tile-width: var(--editor-tile-width);
+  --intro-fit-height: calc((100dvh - 2 * var(--page-padding-block) - 128px
+    - 4 * var(--intro-row-gap)) / 5 * 56 / 80);
+  --intro-tile-width: min(var(--editor-tile-width), var(--intro-fit-height));
   --intro-tile-height: calc(var(--intro-tile-width) * 80 / 56);
   width: max-content;
   margin-inline: auto;
-  grid-template-columns: repeat(4, var(--intro-tile-width));
+  grid-template-columns: repeat(5, var(--intro-tile-width));
   grid-auto-rows: calc(var(--intro-tile-height) + min(0px, var(--intro-row-gap)));
   gap: max(0px, var(--intro-row-gap)) var(--intro-gap);
   padding: 0 var(--intro-gap) calc(-1 * min(0px, var(--intro-row-gap)));
@@ -103,13 +143,12 @@
   color: var(--page-background);
 }
 .main-canvas-board .board-editor-viewport {
-  container-type: inline-size;
   padding-inline: var(--main-board-side-padding);
   border: 0;
   border-radius: 0;
 }
 .main-canvas-board #board {
-  --editor-tile-width: clamp(24px, calc((100cqi - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns)), var(--main-board-tile-width));
+  --editor-tile-width: var(--main-board-cell-width);
   --editor-tile-height: calc(var(--editor-tile-width) * 80 / 56);
 }
 
@@ -117,8 +156,8 @@
   .main-canvas-board {
     --main-board-side-padding: 8px;
   }
-  .main-canvas-board .toolbar {
-    width: calc(100% - 2 * var(--main-board-side-padding));
+  .main-canvas-board main {
+    --main-board-cell-width: min(var(--main-board-fit-width), var(--main-board-height-limited-width));
   }
   .main-canvas-board:has(> .intro:not([hidden])) {
     padding-inline: 8px;
@@ -128,7 +167,7 @@
     container-type: inline-size;
   }
   .main-canvas-board .intro-board {
-    --intro-tile-width: calc((100cqi - var(--intro-gap) * (var(--game-columns) + 1)) / var(--game-columns));
+    --intro-tile-width: min(calc((100cqi - 6 * var(--intro-gap)) / 5), var(--intro-fit-height));
   }
   .main-canvas-board:has(> main:not([hidden])) {
     padding-inline: 0;
@@ -136,8 +175,30 @@
   .main-canvas-board .board-editor-viewport {
     overflow: clip;
   }
-  .main-canvas-board #board {
-    --editor-tile-width: calc((100cqi - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns));
+}
+
+@media (max-width: 960px) and (min-aspect-ratio: 4/5),
+       (max-width: 960px) and (max-height: 560px) {
+  .main-canvas-board:has(> main:not([hidden])) {
+    --main-page-bottom-padding: 2px;
+    padding-block-end: var(--main-page-bottom-padding);
+  }
+  .main-canvas-board main {
+    --main-board-bottom-clearance: calc(2px + var(--editor-highlight-width, 1px) * var(--editor-selected-scale));
+    --main-board-bottom-overhang: calc((var(--editor-selected-scale) - 1) / 2);
+    --main-board-cell-width: min(var(--main-board-fit-width), var(--main-board-height-limited-width));
+  }
+  .main-canvas-board main:has(> #organ-fact.game-result) {
+    --fact-space: 2rem;
+  }
+  .main-canvas-board .board-editor-viewport {
+    overflow: clip;
+    padding-block-end: calc(var(--main-board-bottom-clearance)
+      + var(--main-board-cell-width) * 80 / 56 * var(--main-board-bottom-overhang));
+  }
+  .main-canvas-board #organ-fact {
+    flex-grow: 0;
+    padding-block: 0;
   }
 }
 
@@ -279,9 +340,6 @@
   height: 100%;
   object-fit: contain;
   border-radius: inherit;
-}
-.board-minimalist .editor-tile-picture {
-  display: none;
 }
 .canvas-board #board > .cell:is(.partner, .drag-family, .drag-source, [aria-pressed='true']) .tile-top {
   box-shadow: 0 0 0 var(--editor-highlight-width, 1px) var(--editor-active-highlight, var(--tile-highlight-color, #202432));

@@ -102,7 +102,6 @@ function mountBoardEditorCanvas(board) {
     const setting = (key) => style.getPropertyValue('--editor-' + key).trim();
     const gemSquare = gemImage && board.querySelector(':scope > .cell:is(.diamond, .gem-pickup)');
     const poweredEyes = diamondCollected && !gemSquare?.classList.contains('gem-pickup');
-    const showPictures = !document.body.classList.contains('board-minimalist');
     const background = setting('background');
     const highlights = parseFloat(setting('highlight-width')) || 0;
     const selectedScale = Number(setting('selected-scale')) || 1;
@@ -119,7 +118,11 @@ function mountBoardEditorCanvas(board) {
         const depth = element.classList.contains('drag-route') ? -Infinity : rect.top + rect.height / 2;
         return { element, rect, depth, selected, style: getComputedStyle(element) };
       });
-    layers.sort((a, b) => a.depth - b.depth || (Number(a.style.zIndex) || 0) - (Number(b.style.zIndex) || 0));
+    layers.sort((a, b) =>
+      Number(a.selected) - Number(b.selected) ||
+      a.depth - b.depth ||
+      (Number(a.style.zIndex) || 0) - (Number(b.style.zIndex) || 0),
+    );
     // Keep cell backgrounds below every tile so rounded corners reveal overlapping tiles.
     for (const { element, rect, style: layerStyle } of layers) {
       if (!element.classList.contains('cell') || !Number(layerStyle.opacity)) continue;
@@ -164,7 +167,7 @@ function mountBoardEditorCanvas(board) {
           const topStyle = getComputedStyle(top);
           const color = topStyle.backgroundColor;
           const radius = round ? tileWidth / 2 : parseFloat(topStyle.borderTopLeftRadius) || 0;
-          const hasPicture = showPictures && picture?.complete && picture.naturalWidth;
+          const hasPicture = picture?.complete && picture.naturalWidth;
           const highlight = isCell && element.matches('.partner, .drag-family, .drag-source, [aria-pressed="true"]');
 
           context.save();

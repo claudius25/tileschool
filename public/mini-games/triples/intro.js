@@ -5,33 +5,29 @@ if (!playground) {
   const board = intro.querySelector('.intro-board');
   const source = intro.querySelector('#intro-source');
   const target = intro.querySelector('#intro-target');
-  const blackTile = intro.querySelector('#intro-black');
-  const yellow = intro.querySelector('#intro-yellow');
-  const blue = intro.querySelector('#intro-blue');
-  const red = intro.querySelector('#intro-red');
   const gesture = intro.querySelector('.intro-gesture');
-  const lessonPanel = intro.querySelector('.intro-lesson');
   const skipButton = intro.querySelector('#intro-skip');
   const skipIntroKey = 'triples.skipIntro';
   const skipIntroThreshold = 5;
   const title = intro.querySelector('#intro-title');
-  const heart = TRIPLES_SETTINGS.families.find(({ id }) => id === 'group-1');
-  const partners = board.querySelectorAll('.intro-partner');
+  const practiceColumns = 5;
+  const practiceCells = practiceColumns ** 2;
+  const partners = [...board.querySelectorAll('.intro-partner')];
   const solid = { solid: true };
   const practiceTile = (square, tile) => showTileFace(square.firstElementChild, tile, solid);
-  practiceTile(source, tiles[heart.id]);
-  for (const partner of partners) practiceTile(partner, tiles[heart.id]);
-  for (const [square, familyId] of [
-    [yellow, 'group-5'], [blue, 'group-6'], [red, 'group-10'],
-  ]) {
-    practiceTile(square, tiles[familyId]);
-  }
-  target.disabled = true;
+  const settledTiles = new Map();
+  const blackDestination = 14;
+  const lessons = [
+    { family: 'group-5', name: 'yellow', source: 16, target: 17, partners: [7, 12], heading: 'Line up three yellow tiles vertically' },
+    { family: 'group-6', name: 'blue', source: 20, target: 21, partners: [22, 23], heading: 'Line up three blue tiles horizontally' },
+    { family: 'group-4', name: 'green', source: 5, target: 9, partners: [3, 4], heading: 'Make an L shape with the green tiles' },
+    { family: 'black', name: 'black', source: 13, target: blackDestination, absorb: 9, heading: 'Move the black tile next to a gray tile' },
+    { family: 'lion', name: 'orange', source: 0, target: 19, partners: [23, 24], winding: true, autoAbsorb: true, heading: 'Join the orange tiles next to the black tile' },
+  ];
 
   let drag = null;
-  let absorptionMotion;
   let ignoreClick = false;
-  let lesson = 1;
+  let lessonIndex = 0;
   let completed = false;
   let cornerTaps = 0;
   let firstCornerTap = 0;
@@ -63,31 +59,58 @@ if (!playground) {
       // Storage may be disabled for this page.
     }
   });
-  function placePracticeTiles({ yellowAt = 4, blueAt = 7, redAt = 2, heartAt, partnerAt, targetAt = 13, blackAt }) {
-    const positions = { [yellowAt]: yellow, [blueAt]: blue, [redAt]: red, [targetAt]: target, 12: source };
-    const place = (index, tile, label) => {
-      positions[index] = tile;
-      tile.setAttribute('aria-label', `${label}, row ${Math.floor(index / 4) + 1}, column ${index % 4 + 1}`);
-    };
-    place(yellowAt, yellow, 'Yellow tile');
-    place(blueAt, blue, 'Blue tile');
-    place(redAt, red, 'Red tile');
-    if (heartAt !== undefined) place(heartAt, partners[0], 'Heart');
-    place(partnerAt, partners[1], lesson === 4 ? 'Gray tile' : 'Matching tile');
-    if (blackAt !== undefined) place(blackAt, blackTile, 'Black tile');
-    const squares = Array.from({ length: 16 }, (_, index) => {
-      const square = positions[index] ?? document.createElement('span');
-      if (!positions[index]) {
+  function positionLabel(label, index) {
+    return `${label}, row ${Math.floor(index / practiceColumns) + 1}, column ${index % practiceColumns + 1}`;
+  }
+
+  function showLesson() {
+    const lesson = lessons[lessonIndex];
+    const positions = new Map(settledTiles);
+    positions.set(lesson.source, source);
+    positions.set(lesson.target, target);
+    source.setAttribute('aria-label', positionLabel(`Select ${lesson.name} tile`, lesson.source));
+    const tile = tiles[lesson.family];
+    practiceTile(source, tile);
+    const appearing = [source];
+    lesson.partners?.forEach((index, partnerIndex) => {
+      const partner = partners[partnerIndex];
+      positions.set(index, partner);
+      partner.setAttribute('aria-label', positionLabel(`${lesson.name} tile`, index));
+      partner.removeAttribute('aria-hidden');
+      practiceTile(partner, tile);
+      appearing.push(partner);
+    });
+
+    const squares = Array.from({ length: practiceCells }, (_, index) => {
+      const square = positions.get(index) ?? document.createElement('span');
+      if (!positions.has(index)) {
         square.className = 'cell empty';
         square.setAttribute('aria-hidden', 'true');
       }
-      square.style.setProperty('--intro-row', Math.floor(index / 4));
+      square.style.setProperty('--intro-row', Math.floor(index / practiceColumns));
       return square;
     });
+    gesture.style.gridArea = `${Math.floor(lesson.source / practiceColumns) + 1} / ${lesson.source % practiceColumns + 1} / span 1 / span 1`;
+    gesture.style.setProperty('--intro-slide-steps', lesson.target % practiceColumns - lesson.source % practiceColumns);
     board.replaceChildren(...squares, gesture);
+    board.classList.remove('matched');
+    board.classList.toggle('route-lesson', Boolean(lesson.winding));
+    source.disabled = false;
+    source.removeAttribute('aria-hidden');
+    clearDragOffset();
+    selectTile(false);
+    ignoreClick = false;
+    target.classList.remove('fixed');
+    target.classList.add('empty');
+    practiceTile(target);
+    target.setAttribute('aria-label', 'Move selected tile here');
+    title.textContent = lesson.heading;
+    if (!reducedMotion.matches) {
+      for (const square of appearing) {
+        square.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-out' });
+      }
+    }
   }
-
-  placePracticeTiles({ heartAt: 5, partnerAt: 9 });
 
   function selectTile(selected) {
     source.setAttribute('aria-pressed', String(selected));
@@ -95,143 +118,104 @@ if (!playground) {
     board.classList.toggle('has-selection', selected);
   }
 
+  function clearDragOffset() {
+    source.style.removeProperty('--intro-slide');
+    source.style.removeProperty('--intro-rise');
+  }
+
+  function canPracticeStep(from, to) {
+    return to >= 0 && to < practiceCells && adjacent(from, to, practiceColumns) &&
+      (board.children[to] === source || board.children[to].classList.contains('empty'));
+  }
+
+  function trackPracticeRoute(event) {
+    const rect = board.getBoundingClientRect();
+    const x = event.clientX - rect.left - board.clientLeft;
+    const y = event.clientY - rect.top - board.clientTop;
+    for (let index = practiceCells - 1; index >= 0; index--) {
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = board.children[index];
+      if (x >= offsetLeft && x < offsetLeft + offsetWidth && y >= offsetTop && y < offsetTop + offsetHeight) {
+        drag.route = extendGridRoute(drag.route, index, practiceColumns, canPracticeStep);
+        return;
+      }
+    }
+  }
+
   async function absorbPracticeTile(gray, destination) {
     if (!reducedMotion.matches) {
-      absorptionMotion = animateAbsorbedSlide(gray.firstElementChild, [gray, destination]);
-      await absorptionMotion.finished;
-      absorptionMotion.cancel();
-      absorptionMotion = undefined;
+      const motion = animateAbsorbedSlide(gray.firstElementChild, [gray, destination]);
+      await motion.finished;
+      motion.cancel();
     }
     gray.classList.remove('fixed');
     gray.classList.add('empty');
     practiceTile(gray);
-    gray.setAttribute('aria-label', 'Cleared space');
+    gray.setAttribute('aria-hidden', 'true');
   }
 
-  async function completeMatch(clickEvent, dragPath) {
-    const duration = clickEvent || dragPath ? slideDurationMs : 0;
-    const path = dragPath ?? (clickEvent
-      ? lesson === 3 ? findCornerRoute(3).map((index) => board.children[index]) : [source, target]
-      : [target, target]);
+  async function advanceLesson(index, tile, label) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    if (intro.hidden) return;
+    const settled = document.createElement('span');
+    settled.className = 'cell fixed';
+    settled.setAttribute('role', 'img');
+    settled.setAttribute('aria-label', positionLabel(label, index));
+    const face = document.createElement('span');
+    face.className = 'tile-face';
+    settled.append(face);
+    practiceTile(settled, tile);
+    settledTiles.set(index, settled);
+    lessonIndex++;
+    showLesson();
+    title.focus({ preventScroll: true });
+  }
+
+  async function completeMatch(clickEvent) {
+    const lesson = lessons[lessonIndex];
+    const tile = tiles[lesson.family];
+    const route = clickEvent && lesson.winding
+      ? findGridRoute(lesson.source, lesson.target, practiceColumns, canPracticeStep)
+      : null;
+    const path = route ? route.map((index) => board.children[index]) : clickEvent ? [source, target] : [target, target];
+    const duration = route ? (route.length - 1) * 90 : clickEvent ? slideDurationMs : 0;
     board.classList.add('matched');
-    for (const tile of partners) {
-      tile.setAttribute('aria-hidden', 'true');
-    }
     source.disabled = true;
     source.setAttribute('aria-hidden', 'true');
     target.disabled = true;
     target.classList.remove('empty');
-    if (lesson === 4) {
-      practiceTile(target, tiles.black);
+
+    if (lesson.absorb !== undefined) {
+      const gray = settledTiles.get(lesson.absorb);
+      practiceTile(target, tile);
       target.setAttribute('aria-label', 'Black tile');
-      if (clickEvent && !reducedMotion.matches) {
-        await animateSlide({ face: makeSlidingFace(tiles.black, solid), path, duration }, board);
-      }
-      if (intro.hidden) return;
-      await absorbPracticeTile(partners[1], target);
-    } else {
-      target.classList.add('fixed');
-      practiceTile(target, tiles.fixed);
-      target.setAttribute('aria-label', 'Matched gray tile');
       if (!reducedMotion.matches) {
-        const tile = tiles[heart.id];
-        const followers = [...partners].map((partner) => ({
-          face: makeSlidingFace(tile, solid),
-          source: partner,
-        }));
-        await animateEditorMerge({ face: makeSlidingFace(tile, solid), path, duration }, followers, board, 4);
-        if (intro.hidden) return;
+        if (clickEvent) await animateSlide({ face: makeSlidingFace(tile, solid), path, duration }, board);
       }
-    }
-    if (lesson === 5) {
-      await absorbPracticeTile(target, blackTile);
       if (intro.hidden) return;
+      await absorbPracticeTile(gray, target);
+      settledTiles.delete(lesson.absorb);
+      await advanceLesson(lesson.target, tile, 'Black tile');
+      return;
     }
-    if (lesson === 5) {
+
+    target.classList.add('fixed');
+    practiceTile(target, tiles.fixed);
+    target.setAttribute('aria-label', 'Matched gray tile');
+    for (const partner of partners) partner.setAttribute('aria-hidden', 'true');
+    if (!reducedMotion.matches) {
+      const followers = partners.map((partner) => ({ face: makeSlidingFace(tile, solid), source: partner }));
+      await animateEditorMerge({ face: makeSlidingFace(tile, solid), path, duration }, followers, board, practiceColumns);
+    }
+    if (intro.hidden) return;
+    if (lesson.autoAbsorb) {
+      await absorbPracticeTile(target, settledTiles.get(blackDestination));
+      if (intro.hidden) return;
       completed = true;
       recordIntroProgress(true);
       skipButton.textContent = 'PLAY';
-      skipButton.focus();
+      skipButton.focus({ preventScroll: true });
     } else {
-      await advanceLesson();
-    }
-  }
-
-  function showCornerLesson() {
-    lesson = 2;
-    placePracticeTiles({ heartAt: 10, partnerAt: 9 });
-    resetLesson('Make an L-shaped match');
-  }
-
-  function showRouteLesson() {
-    lesson = 3;
-    placePracticeTiles({ yellowAt: 9, blueAt: 13, redAt: 14, heartAt: 7, partnerAt: 11, targetAt: 3 });
-    board.classList.add('route-lesson');
-    resetLesson('Slide around a corner');
-  }
-
-  function showAbsorptionLesson() {
-    lesson = 4;
-    placePracticeTiles({ partnerAt: 9 });
-    board.classList.remove('route-lesson');
-    board.classList.add('absorption-lesson');
-    practiceTile(partners[1], tiles.fixed);
-    partners[1].classList.add('intro-gray');
-    practiceTile(source, tiles.black);
-    source.setAttribute('aria-label', 'Select black tile');
-    resetLesson('Absorb a gray tile');
-  }
-
-  function showChainLesson() {
-    lesson = 5;
-    board.classList.remove('absorption-lesson');
-    placePracticeTiles({ heartAt: 10, partnerAt: 9, blackAt: 14 });
-    partners[1].classList.remove('intro-gray', 'empty');
-    practiceTile(partners[1], tiles[heart.id]);
-    practiceTile(source, tiles[heart.id]);
-    source.setAttribute('aria-label', 'Select bottom-left tile');
-    practiceTile(blackTile, tiles.black);
-    resetLesson('Match and absorb');
-  }
-
-  function resetLesson(heading) {
-    for (const tile of partners) tile.removeAttribute('aria-hidden');
-    board.classList.remove('matched');
-    source.disabled = false;
-    source.removeAttribute('aria-hidden');
-    source.style.removeProperty('--intro-slide');
-    source.style.removeProperty('--intro-rise');
-    selectTile(false);
-    ignoreClick = false;
-    target.classList.remove('fixed');
-    target.classList.add('empty');
-    showTileFace(target.firstElementChild);
-    target.setAttribute('aria-label', 'Move selected tile here');
-    title.textContent = heading;
-  }
-
-  function canPracticeStep(from, to) {
-    if (to < 0 || to >= 16) return false;
-    const distance = Math.abs(Math.floor(from / 4) - Math.floor(to / 4)) + Math.abs(from % 4 - to % 4);
-    const square = board.children[to];
-    return distance === 1 && (square === source || square.classList.contains('empty'));
-  }
-
-  function findCornerRoute(destination) {
-    return findGridRoute(12, destination, 4, canPracticeStep);
-  }
-
-  function trackCornerRoute(event) {
-    const { left, top } = board.getBoundingClientRect();
-    const x = event.clientX - left - board.clientLeft;
-    const y = event.clientY - top - board.clientTop;
-    // Check lower rows first because the tiles overlap in that order.
-    for (let index = 15; index >= 0; index--) {
-      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = board.children[index];
-      if (x >= offsetLeft && x < offsetLeft + offsetWidth && y >= offsetTop && y < offsetTop + offsetHeight) {
-        drag.route = extendGridRoute(drag.route, index, 4, canPracticeStep);
-        break;
-      }
+      await advanceLesson(lesson.target, tiles.fixed, 'Matched gray tile');
     }
   }
 
@@ -243,8 +227,7 @@ if (!playground) {
       x: event.clientX,
       y: event.clientY,
       distance: target.offsetLeft - source.offsetLeft,
-      rise: source.offsetTop - target.offsetTop,
-      route: [12],
+      route: [lessons[lessonIndex].source],
     };
     source.setPointerCapture(event.pointerId);
   });
@@ -258,35 +241,35 @@ if (!playground) {
       board.classList.add('practicing');
     }
     if (!ignoreClick) return;
-    if (lesson === 3 && event.pointerType !== 'touch') trackCornerRoute(event);
-    const slide = lesson === 3 ? dx : Math.min(drag.distance, Math.max(0, dx));
-    const rise = lesson === 3 ? dy : Math.max(-drag.rise, Math.min(0, dy));
+    const { winding } = lessons[lessonIndex];
+    if (winding && event.pointerType !== 'touch') trackPracticeRoute(event);
+    const slide = winding ? dx : Math.min(drag.distance, Math.max(0, dx));
     source.style.setProperty('--intro-slide', `${slide}px`);
-    source.style.setProperty('--intro-rise', `${rise}px`);
+    if (winding) source.style.setProperty('--intro-rise', `${dy}px`);
   });
 
   function finishDrag(event) {
     if (drag?.id !== event.pointerId) return;
-    const { x, distance, rise, route } = drag;
+    const { x, distance, route } = drag;
     drag = null;
     board.classList.remove('practicing');
     const rect = target.getBoundingClientRect();
     const padding = Math.min(TRIPLES_SETTINGS.rules.touchReleasePadding, rect.width / 4);
-    const cornerRoute = lesson === 3
-      ? event.pointerType === 'touch' ? findCornerRoute(3) : extendGridRoute(route, 3, 4, canPracticeStep)
+    const lesson = lessons[lessonIndex];
+    const dropRoute = lesson.winding
+      ? event.pointerType === 'touch'
+        ? findGridRoute(lesson.source, lesson.target, practiceColumns, canPracticeStep)
+        : extendGridRoute(route, lesson.target, practiceColumns, canPracticeStep)
       : null;
     if (
-      event.type === 'pointerup' &&
-      (cornerRoute ? ignoreClick && cornerRoute.at(-1) === 3 : event.clientX - x >= distance / 2) &&
+      event.type === 'pointerup' && ignoreClick &&
+      (dropRoute ? dropRoute.at(-1) === lesson.target : event.clientX - x >= distance / 2) &&
       event.clientX >= rect.left - padding && event.clientX <= rect.right + padding &&
       event.clientY >= rect.top - padding && event.clientY <= rect.bottom + padding
     ) {
-      source.style.setProperty('--intro-slide', `${distance}px`);
-      source.style.setProperty('--intro-rise', `${-rise}px`);
-      completeMatch(undefined, cornerRoute?.map((index) => board.children[index]));
+      completeMatch();
     } else {
-      source.style.removeProperty('--intro-slide');
-      source.style.removeProperty('--intro-rise');
+      clearDragOffset();
     }
   }
 
@@ -294,14 +277,12 @@ if (!playground) {
   source.addEventListener('pointercancel', finishDrag);
   source.addEventListener('lostpointercapture', finishDrag);
   window.addEventListener('resize', () => {
-    absorptionMotion?.finish();
     if (!drag) return;
     const { id } = drag;
     drag = null;
     ignoreClick = true;
     board.classList.remove('practicing');
-    source.style.removeProperty('--intro-slide');
-    source.style.removeProperty('--intro-rise');
+    clearDragOffset();
     if (source.hasPointerCapture(id)) source.releasePointerCapture(id);
   });
   source.addEventListener('click', (event) => {
@@ -320,37 +301,6 @@ if (!playground) {
       document.querySelector('#settings-open').focus();
     }
   }
-  async function advanceLesson() {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    if (intro.hidden) return;
-
-    const distance = intro.clientWidth + 24;
-    if (!reducedMotion.matches) {
-      const exit = lessonPanel.animate(
-        [{ translate: '0' }, { translate: `${-distance}px` }],
-        { duration: 220, easing: 'ease-in', fill: 'forwards' },
-      );
-      await exit.finished;
-      exit.cancel();
-      if (intro.hidden) return;
-    }
-
-    if (lesson === 1) showCornerLesson();
-    else if (lesson === 2) showRouteLesson();
-    else if (lesson === 3) showAbsorptionLesson();
-    else showChainLesson();
-
-    if (!reducedMotion.matches) {
-      lessonPanel.inert = true;
-      await lessonPanel.animate(
-        [{ translate: `${distance}px` }, { translate: '0' }],
-        { duration: 260, easing: 'ease-out' },
-      ).finished;
-      lessonPanel.inert = false;
-    }
-    if (!intro.hidden) title.focus({ preventScroll: true });
-  }
-
   function recordIntroProgress(finished = false) {
     if (window.parent !== window) {
       window.parent.postMessage(finished ? 'triples:complete-intro' : 'triples:skip-intro', '*');
@@ -390,6 +340,7 @@ if (!playground) {
       saveTriplesRun();
     } else {
       intro.hidden = false;
+      showLesson();
     }
   }
 

@@ -13,7 +13,7 @@ body {
   font: var(--ui-font-size)/var(--ui-line-height) var(--ui-font);
 }
 main {
-  --fact-space: 4.75rem;
+  --fact-space: 0px;
   --columns: 6;
   --rows: 6;
   --selected-tile-lift: calc(var(--tile-lift) + clamp(4px, 1vw, 8px));
@@ -32,17 +32,43 @@ main {
   flex-direction: column;
   width: min(100%, var(--content-width));
 }
+main:has(> #organ-fact.game-result) {
+  --fact-space: 4.75rem;
+}
 @media (max-height: 560px) {
-  main {
+  main:has(> #organ-fact.game-result) {
     --fact-space: 3rem;
   }
 }
 main[hidden] {
   display: none;
 }
+#merge-fact-tooltip {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 16px));
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #262321;
+  color: #e2dfdc;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
+  font: 0.875rem/1.35 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
 main::after {
   content: '';
   flex: 1 0 0;
+}
+@media (orientation: portrait) {
+  .main-canvas-board main::before {
+    content: '';
+    flex: 1 0 0;
+  }
+  .main-canvas-board #organ-fact.game-result {
+    flex-grow: 0;
+  }
 }
 .intro {
   align-self: center;
@@ -55,7 +81,7 @@ main::after {
 .intro h1 {
   margin: 0 0 12px;
   font-weight: 400;
-  font-family: 'Chango', var(--ui-font);
+  font-family: 'Rationale', var(--ui-font);
 }
 .intro h1:focus {
   outline: none;
@@ -65,7 +91,7 @@ main::after {
   --intro-row-gap: max(var(--intro-gap), calc(var(--tile-lift) + var(--tile-depth)));
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--intro-row-gap) var(--intro-gap);
   padding: 12px;
   border-radius: var(--board-radius);
@@ -83,7 +109,6 @@ main::after {
 }
 .intro-gesture {
   position: absolute;
-  grid-area: 4 / 1 / 5 / 2;
   inset: 54% 0 auto;
   z-index: 2;
   font-size: 1.8rem;
@@ -94,14 +119,11 @@ main::after {
   visibility: hidden;
 }
 .route-lesson .intro-gesture {
-  inset: 0;
-  display: grid;
-  place-items: center;
-  animation-name: intro-route;
-  animation-duration: 2.8s;
+  animation-name: intro-orange-route;
+  animation-duration: 3.6s;
 }
 .intro-board.matched #intro-source,
-.intro-board.matched:not(.absorption-lesson) .intro-partner {
+.intro-board.matched .intro-partner {
   visibility: hidden;
 }
 #intro-skip {
@@ -115,12 +137,13 @@ main::after {
 }
 @keyframes intro-slide {
   0%, 20% { translate: 0; }
-  75%, 100% { translate: calc(100% + var(--intro-gap)); }
+  75%, 100% { translate: calc(var(--intro-slide-steps, 1) * (100% + var(--intro-gap))); }
 }
-@keyframes intro-route {
-  0%, 15% { translate: 0 0; }
-  48%, 55% { translate: 0 calc(-3 * (var(--intro-tile-height) + var(--intro-row-gap))); }
-  88%, 100% { translate: calc(300% + 3 * var(--intro-gap)) calc(-3 * (var(--intro-tile-height) + var(--intro-row-gap))); }
+@keyframes intro-orange-route {
+  0%, 12% { translate: 0 0; }
+  42% { translate: calc(300% + 3 * var(--intro-gap)) 0; }
+  75% { translate: calc(300% + 3 * var(--intro-gap)) calc(3 * (var(--intro-tile-height) + var(--intro-row-gap))); }
+  90%, 100% { translate: calc(400% + 4 * var(--intro-gap)) calc(3 * (var(--intro-tile-height) + var(--intro-row-gap))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-board .intro-gesture {
@@ -142,6 +165,9 @@ main::after {
 }
 #organ-fact.game-result {
   font: 400 clamp(1.5rem, 6vw, 2.25rem)/1.1 'Chango', var(--ui-font);
+}
+#organ-fact[hidden] {
+  display: none;
 }
 .settings-slider {
   padding-inline: 26px;
@@ -241,10 +267,10 @@ button {
 .move-counter label {
   position: relative;
   z-index: 1;
-  padding-inline-end: 11px;
   color: var(--text-muted);
-  font-size: 0.75em;
+  font-size: 0.65em;
   line-height: 1;
+  text-align: end;
 }
 .moves-label-hidden {
   opacity: 0;
@@ -331,20 +357,6 @@ button {
 .settings-dialog h2 {
   margin: 0 42px 14px 0;
   font-size: 1.15rem;
-}
-.settings-checkbox:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 26px;
-  cursor: pointer;
-}
-.settings-checkbox input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--difficulty-accent);
 }
 #settings-close {
   position: absolute;

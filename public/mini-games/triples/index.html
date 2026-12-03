@@ -4,23 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
-    <link rel="stylesheet" href="theme.css?v=intro-motion" />
-    <link rel="stylesheet" href="game.css?v=board-cleanup" />
-    <link rel="stylesheet" href="board-editor.css?v=board-cleanup" />
+    <link rel="stylesheet" href="theme.css?v=intro-rationale" />
+    <link rel="stylesheet" href="game.css?v=green-slide" />
+    <link rel="stylesheet" href="board-editor.css?v=vertical-intro" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
       <div class="intro-lesson">
-        <h1 id="intro-title" tabindex="-1">Make a match</h1>
-        <div class="intro-board" role="group" aria-label="4 by 4 practice board">
-          <span class="cell" id="intro-yellow" role="img"><span class="tile-face"></span></span>
+        <h1 id="intro-title" tabindex="-1">Line up three yellow tiles vertically</h1>
+        <div class="intro-board" role="group" aria-label="5 by 5 practice board">
           <span class="cell intro-partner" role="img"><span class="tile-face"></span></span>
-          <span class="cell" id="intro-blue" role="img"><span class="tile-face"></span></span>
-          <span class="cell" id="intro-red" role="img"><span class="tile-face"></span></span>
           <span class="cell intro-partner" role="img"><span class="tile-face"></span></span>
           <button class="cell" id="intro-source" type="button" aria-label="Select bottom-left tile" aria-pressed="false"><span class="tile-face"></span></button>
           <button class="cell empty" id="intro-target" type="button" aria-label="Move selected tile here"><span class="tile-face"></span></button>
-          <span class="cell" id="intro-black" role="img"><span class="tile-face"></span></span>
           <span class="intro-gesture" aria-hidden="true">👆</span>
         </div>
       </div>
@@ -28,7 +24,7 @@
     </section>
     <main hidden>
       <h1 id="playground-style-title" hidden></h1>
-      <div id="organ-fact" role="status"></div>
+      <div id="organ-fact" role="status" hidden></div>
       <button id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">⚙</button>
       <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
@@ -58,10 +54,6 @@
           <option value="3">3 tiles</option>
           <option value="4">4 tiles</option>
         </select>
-        <label class="settings-checkbox" hidden>
-          <input id="minimalist-style" type="checkbox" />
-          Minimalist style
-        </label>
         <button id="shuffle" type="button"><span>Play</span></button>
       </dialog>
       <div class="toolbar">
@@ -74,12 +66,13 @@
       <div id="board" role="group"></div>
       <p id="status" role="status"></p>
     </main>
-    <script src="tile-families.js?v=expanded-palette"></script>
-    <script src="settings.js?v=impossible-three-spaces"></script>
-    <script src="game.js?v=mixed-no-badges"></script>
-    <script src="intro.js?v=tile-color"></script>
+    <div id="merge-fact-tooltip" role="status" hidden></div>
+    <script src="tile-families.js?v=fact-punctuation"></script>
+    <script src="settings.js?v=result-heading"></script>
+    <script src="game.js?v=result-heading"></script>
+    <script src="intro.js?v=green-slide"></script>
     <script src="black-tile-eyes.js"></script>
-    <script src="board-editor-canvas.js?v=mixed-no-badges"></script>
+    <script src="board-editor-canvas.js?v=animal-style"></script>
     <script src="board-editor.js?v=tile-color"></script>
   </body>
 </html>
