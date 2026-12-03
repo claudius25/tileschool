@@ -35,21 +35,11 @@ let initialFrameLoad = true;
 })
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
-  private readonly playgroundMode = new Map([
-    ['/playground', '1'],
-    ['/playground2', 'notebook'],
-    ['/playground3', 'color-blocks'],
-    ['/playground4', 'board-editor'],
-  ]).get(window.location.pathname.replace(/\/$/, ''));
-  protected readonly gameTitle = this.playgroundMode === 'notebook'
-    ? 'Math Notebook Playground'
-    : this.playgroundMode === 'color-blocks'
-      ? 'Color Blocks Playground'
-      : this.playgroundMode === 'board-editor' ? 'Board Editor Playground'
-        : this.playgroundMode ? 'Triples Playground' : 'Slide & Match: Triples';
+  private readonly boardEditor = window.location.pathname.replace(/\/$/, '') === '/playground4';
+  protected readonly gameTitle = this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    this.playgroundMode
-      ? '/mini-games/triples/index.html?playground=' + this.playgroundMode
+    this.boardEditor
+      ? '/mini-games/triples/index.html?playground=board-editor'
       : this.mainGameUrl(),
   );
 
@@ -60,7 +50,7 @@ export class TriplesPage {
   }
 
   protected restoreGame(): void {
-    if (this.playgroundMode === 'board-editor') {
+    if (this.boardEditor) {
       let snapshot: string | null = null;
       try {
         snapshot = localStorage.getItem(EDITOR_KEY);
@@ -72,7 +62,6 @@ export class TriplesPage {
       );
       return;
     }
-    if (this.playgroundMode) return;
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined;
@@ -98,7 +87,7 @@ export class TriplesPage {
 
   protected handleGameMessage(event: MessageEvent): void {
     if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
-    if (this.playgroundMode === 'board-editor') {
+    if (this.boardEditor) {
       if (event.data?.type === 'triples:save-editor' &&
           typeof event.data.snapshot === 'string' && event.data.snapshot.length < 4096) {
         try {
@@ -109,7 +98,6 @@ export class TriplesPage {
       }
       return;
     }
-    if (this.playgroundMode) return;
     try {
       if (event.data === 'triples:reset-storage') {
         localStorage.removeItem(SKIP_INTRO_KEY);

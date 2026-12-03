@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
     <link rel="stylesheet" href="theme.css?v=intro-motion" />
-    <link rel="stylesheet" href="game.css?v=absorption-cost" />
-    <link rel="stylesheet" href="notebook.css?v=style-playgrounds" />
-    <link rel="stylesheet" href="color-blocks.css?v=1" />
-    <link rel="stylesheet" href="board-editor.css?v=gem-artwork" />
+    <link rel="stylesheet" href="game.css?v=board-cleanup" />
+    <link rel="stylesheet" href="board-editor.css?v=board-cleanup" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
@@ -67,24 +65,6 @@
         <button id="shuffle" type="button"><span>Play</span></button>
       </dialog>
       <div class="toolbar">
-        <details id="playground-camera-settings" hidden>
-          <summary>Camera &amp; rays</summary>
-          <div class="playground-camera-sliders">
-            <label for="camera-x">X tilt <output for="camera-x">0&#176;</output></label>
-            <input id="camera-x" name="x" type="range" min="-55" max="55" value="0" />
-            <label for="camera-y">Y turn <output for="camera-y">0&#176;</output></label>
-            <input id="camera-y" name="y" type="range" min="-45" max="45" value="0" />
-            <label for="camera-z">Z roll <output for="camera-z">0&#176;</output></label>
-            <input id="camera-z" name="z" type="range" min="-30" max="30" value="0" />
-            <label for="camera-fov">Field of view <output for="camera-fov">Orthographic</output></label>
-            <input id="camera-fov" name="fov" type="range" min="0" max="61" value="0" aria-valuetext="Orthographic" />
-            <label for="ray-y">Ray Y tilt <output for="ray-y">0&#176;</output></label>
-            <input id="ray-y" name="y" type="range" min="-45" max="45" value="0" />
-            <label for="ray-z">Ray Z turn <output for="ray-z">-2&#176;</output></label>
-            <input id="ray-z" name="z" type="range" min="-45" max="45" value="-2" />
-          </div>
-        </details>
-        <button id="playground-camera" type="button" aria-pressed="false" title="Drag to orbit. Scroll or pinch to zoom." hidden>Free camera</button>
         <button id="playground-reset" type="button" hidden>Reset board</button>
         <div class="move-counter">
           <label for="move-count" id="moves-label"></label>
@@ -94,11 +74,11 @@
       <div id="board" role="group"></div>
       <p id="status" role="status"></p>
     </main>
-    <script src="tile-families.js?v=portrait-actors"></script>
-    <script src="settings.js?v=move-record"></script>
-    <script src="game.js?v=gem-artwork"></script>
+    <script src="tile-families.js?v=shared-palette"></script>
+    <script src="settings.js?v=board-editor-only"></script>
+    <script src="game.js?v=board-cleanup"></script>
     <script src="intro.js?v=move-record"></script>
     <script src="board-editor-canvas.js?v=34"></script>
-    <script src="board-editor.js?v=actor-artwork"></script>
+    <script src="board-editor.js?v=board-editor-only"></script>
   </body>
 </html>

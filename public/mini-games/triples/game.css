@@ -32,10 +32,6 @@ main {
   flex-direction: column;
   width: min(100%, var(--content-width));
 }
-main:has(> #board.playground-3d) {
-  --board-gap: clamp(5px, 1.4vw, 12px);
-  --board-row-gap: var(--board-gap);
-}
 @media (max-height: 560px) {
   main {
     --fact-space: 3rem;
@@ -235,17 +231,12 @@ button {
 .move-counter[hidden] {
   display: none;
 }
-#playground-reset,
-#playground-camera {
+#playground-reset {
   padding: 4px 10px;
   border: 1px solid currentColor;
   border-radius: 6px;
   color: inherit;
   background: transparent;
-}
-#playground-camera[aria-pressed='true'] {
-  background: var(--text-light);
-  color: var(--page-background);
 }
 .move-counter label {
   position: relative;
@@ -427,7 +418,7 @@ button {
   background: radial-gradient(ellipse at 50% 62%, rgb(0 0 0 / 72%) 12%, rgb(0 0 0 / 42%) 45%, transparent 73%);
   filter: blur(4px);
 }
-.cell.empty .tile-face:not(.suction-piece) {
+.cell.empty .tile-face {
   visibility: hidden;
 }
 .cell.hole {
@@ -521,9 +512,6 @@ button {
     0 0 clamp(8px, 1.8vw, 16px)
       color-mix(in srgb, var(--glow-color, var(--tile)) var(--glow, 0%), transparent);
 }
-.tile-top > .organ-art {
-  z-index: 0;
-}
 .black-piece {
   --glow-color: color-mix(in srgb, var(--tile), white 42%);
 }
@@ -537,26 +525,6 @@ button {
     inset 0 1px 1px rgb(255 255 255 / 66%),
     0 1px 2px #000;
 }
-.suction-piece {
-  z-index: 3;
-}
-.suction-vortex {
-  position: absolute;
-  inset: -7%;
-  z-index: 3;
-  border-radius: 50%;
-  pointer-events: none;
-  background: conic-gradient(
-    from 25deg,
-    transparent,
-    #9366ff,
-    #ddfcff,
-    transparent 52%,
-    #45ceff,
-    transparent
-  );
-  mask-image: radial-gradient(transparent 43%, #000 54%, transparent 72%);
-}
 .cell:is(.partner, .drag-family) {
   z-index: 1;
 }
@@ -566,88 +534,6 @@ button {
 }
 .cell:not(.empty):not(.fixed):is(:active, [aria-pressed='true'], .drag-source) > .tile-face {
   --lift: var(--selected-tile-lift, var(--tile-lift));
-}
-#board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece) {
-  --ray-core: color-mix(in srgb, var(--tile), white 55%);
-  --ray-wash: color-mix(in srgb, var(--tile) 64%, transparent);
-  --ray-reach: clamp(22px, 80%, 72px);
-  --glow: 44%;
-}
-#board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece)::before,
-#board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece)::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-}
-#board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece)::before {
-  z-index: 1;
-  inset-inline: -9%;
-  inset-block: calc(-1 * var(--ray-reach)) calc(-1 * (var(--ray-reach) + var(--tile-depth)));
-  background:
-    radial-gradient(ellipse closest-side, var(--ray-core), transparent) 24% 72% / 7px 40%,
-    radial-gradient(ellipse closest-side, var(--ray-core), transparent) 76% 29% / 5px 32%,
-    radial-gradient(ellipse 1px 35% at 15% 52%, var(--ray-core), transparent),
-    radial-gradient(ellipse 2px 28% at 33% 42%, var(--ray-core), transparent),
-    radial-gradient(ellipse 2px 35% at 61% 58%, var(--ray-core), transparent),
-    radial-gradient(ellipse 1px 32% at 83% 48%, var(--ray-core), transparent),
-    linear-gradient(90deg, transparent, var(--ray-wash) 17%, var(--ray-wash) 83%, transparent);
-  background-repeat: no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 62%) 42% 58%, transparent);
-}
-#board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece)::after {
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  background: linear-gradient(115deg, transparent 43%, color-mix(in srgb, var(--ray-core) 24%, transparent) 50%, transparent 57%)
-    100% 0 / 230% 100% no-repeat;
-  box-shadow:
-    inset 0 0 7px color-mix(in srgb, var(--ray-core) 55%, transparent),
-    0 0 10px color-mix(in srgb, var(--tile) 60%, transparent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  #board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece) {
-    scale: 1.035;
-  }
-  #board > .cell:is(.drag-source, [aria-pressed='true']) > .tile-face:not(.black-piece) {
-    scale: 1.07;
-  }
-  #board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece)::before {
-    animation:
-      family-ray-fade 260ms ease-out var(--ray-fade-delay, 0ms) both,
-      family-ray-shimmer var(--ray-shimmer-speed, 1.1s) ease-in-out var(--ray-shimmer-phase, 0ms) infinite alternate;
-  }
-  #board > .cell:is(.partner, .drag-family, [aria-pressed='true']) > .tile-face:not(.black-piece)::after {
-    animation:
-      family-ray-fade 260ms ease-out var(--ray-fade-delay, 0ms) both,
-      family-ray-rim var(--ray-rim-speed, 2.4s) ease-in-out var(--ray-rim-phase, 0ms) infinite;
-  }
-}
-@keyframes family-ray-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes family-ray-shimmer {
-  from {
-    background-position: 17% 94%, 82% 17%, -4px 22px, 5px -11px, -6px 18px, 3px -5px, 0 0;
-    filter: brightness(0.86);
-  }
-  to {
-    background-position: 42% 6%, 58% 89%, 6px -21px, -4px 14px, 5px -17px, -7px 12px, 0 0;
-    filter: brightness(1.16);
-  }
-}
-@keyframes family-ray-rim {
-  0% {
-    background-position: 100% 0;
-  }
-  45% {
-    box-shadow:
-      inset 0 0 11px color-mix(in srgb, var(--ray-core) 70%, transparent),
-      0 0 17px color-mix(in srgb, var(--tile) 65%, transparent);
-  }
-  75%, 100% {
-    background-position: 0 0;
-  }
 }
 :is(.drag-tile, .sliding-tile:not(.settled-tile)) {
   --glow: 75%;
@@ -699,16 +585,6 @@ button {
 .sliding-tile.settled-tile {
   --lift: 0px;
 }
-.sliding-tile.merge-lead {
-  z-index: 4;
-}
-.merge-confetti-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 12;
-  overflow: clip;
-  pointer-events: none;
-}
 .absorption-cost {
   position: absolute;
   z-index: calc(var(--editor-overlay-layer) + 3);
@@ -718,53 +594,6 @@ button {
   font: 800 1.15rem/1 var(--ui-font);
   text-shadow: 0 1px 3px #12141d, 0 0 2px #12141d;
   pointer-events: none;
-}
-.merge-confetti {
-  position: absolute;
-}
-.merge-confetti > * {
-  position: absolute;
-  inset: 0 auto auto 0;
-  translate: -50% -50%;
-  opacity: 0;
-}
-.merge-flash,
-.merge-ring {
-  width: 64px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.merge-flash {
-  background: radial-gradient(circle, #fff9ef, color-mix(in srgb, var(--merge-color), transparent 60%) 45%, transparent 72%);
-}
-.merge-ring {
-  border: 2px solid color-mix(in srgb, var(--merge-color), white 45%);
-  box-shadow: 0 0 12px var(--merge-color);
-}
-.merge-confetti > i {
-  width: 9px;
-  height: 14px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--merge-color), white 42%);
-}
-.merge-confetti > i:nth-child(3n) {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--merge-color), white 65%);
-}
-.merge-confetti > i:nth-child(3n + 1) {
-  width: 5px;
-  height: 17px;
-  background: color-mix(in srgb, var(--merge-color), white 18%);
-}
-.organ-art {
-  position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-  filter: drop-shadow(0 0 1px rgb(0 0 0 / 75%));
 }
 button:focus-visible {
   outline: 2px solid var(--text-light);
@@ -778,74 +607,4 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.playground-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.playground-3d > .playground-canvas {
-  pointer-events: auto;
-}
-.playground-orbit > .playground-canvas {
-  z-index: 4;
-  pointer-events: auto;
-  cursor: grab;
-}
-.playground-orbit > .playground-canvas:active {
-  cursor: grabbing;
-}
-.playground-orbit .organ-art {
-  visibility: hidden;
-}
-.playground-art {
-  inset: auto;
-  filter: none;
-  translate: -50% -50%;
-  pointer-events: none;
-}
-#board.playground-3d:focus-visible {
-  outline: 2px solid var(--text-light);
-  outline-offset: 3px;
-}
-
-#playground-camera-settings {
-  position: relative;
-  z-index: 8;
-}
-#playground-camera-settings summary {
-  padding: 4px 10px;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.playground-camera-sliders {
-  position: absolute;
-  inset-block-start: calc(100% + 6px);
-  inset-inline-start: 0;
-  width: 12rem;
-  padding: 12px;
-  border: 1px solid var(--empty-tile-border);
-  border-radius: 8px;
-  background: var(--page-background);
-}
-.playground-camera-sliders label {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: .875rem;
-}
-.playground-camera-sliders output {
-  color: var(--text-muted);
-}
-.playground-camera-sliders input {
-  display: block;
-  width: 100%;
-  margin: 4px 0 10px;
-}
-.playground-camera-sliders input:last-child {
-  margin-bottom: 0;
 }

@@ -3,9 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build:playground": "esbuild src/playground-renderer.js --bundle --minify --format=iife --outfile=public/mini-games/triples/playground.bundle.js",
-    "prestart": "npm run build:playground",
-    "prebuild": "npm run build:playground",
     "start": "ng serve",
     "build": "ng build",
     "mobile:sync": "npm run build && cap sync",
@@ -21,7 +18,6 @@
     "@capacitor/core": "^8.0.0",
     "@capacitor/ios": "^8.0.0",
     "rxjs": "~7.8.0",
-    "three": "^0.187.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },
@@ -31,7 +27,6 @@
     "@angular/compiler-cli": "^20.3.0",
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.0.0",
-    "esbuild": "0.28.1",
     "typescript": "~5.9.2"
   }
 }

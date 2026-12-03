@@ -423,9 +423,6 @@
 .canvas-board .sliding-tile {
   z-index: calc(var(--editor-overlay-layer) + 1);
 }
-.canvas-board .sliding-tile.merge-lead {
-  z-index: calc(var(--editor-overlay-layer) + 2);
-}
 .canvas-board .sliding-tile.editor-absorbed-tile {
   z-index: calc(2 * var(--editor-row));
 }

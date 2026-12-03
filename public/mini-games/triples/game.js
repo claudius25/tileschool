@@ -1,17 +1,13 @@
 'use strict';
 
 const playgroundMode = new URLSearchParams(window.location.search).get('playground');
-const notebook = playgroundMode === 'notebook';
-const colorBlocks = playgroundMode === 'color-blocks';
 const boardEditor = playgroundMode === 'board-editor';
-const htmlPlayground = notebook || colorBlocks || boardEditor;
-const playground = htmlPlayground || playgroundMode === '1';
-const canvasBoard = boardEditor || !playground;
+const playground = boardEditor;
 const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
 
 const { rules, copy, specialTiles, families, difficulty, factFonts } = TRIPLES_SETTINGS;
-const familyPaletteColor = ({ tileColor, canvasColor, colorBlockColor }) =>
-  (canvasBoard ? canvasColor ?? tileColor : colorBlocks ? colorBlockColor ?? tileColor : tileColor).toLowerCase();
+const familyPaletteColor = ({ tileColor, canvasColor }) =>
+  (canvasColor ?? tileColor).toLowerCase();
 const paletteSize = new Set(families.map(familyPaletteColor)).size;
 const editorPairFamily = boardEditor
   ? families.find(({ tileColor }) => tileColor === TILE_COLORS.heart)?.id
@@ -68,8 +64,7 @@ function plainLabel(text) {
   return text.replaceAll('-\n', '').replaceAll('\n', ' ');
 }
 
-document.title = notebook ? 'Math Notebook Playground' : colorBlocks ? 'Color Blocks Playground'
-  : boardEditor ? 'Board Editor Playground' : playground ? 'Triples Playground' : copy.title;
+document.title = boardEditor ? 'Board Editor Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const tileLabels = new Map();
 const colors = families.map((family) => family.id);
@@ -104,18 +99,15 @@ function toOklab(channels) {
 
 const tiles = Object.fromEntries(
   families.map((family, index) => {
-    const { id, tileColor: color, actor, colorBlockColor } = family;
+    const { id, tileColor: color, actor } = family;
     const paletteColor = familyPaletteColor(family);
-    const channels = rgb(paletteColor);
     return [
       id,
       {
         color,
         actor,
-        colorBlockColor,
         paletteColor,
-        channels,
-        lab: toOklab(channels),
+        lab: toOklab(rgb(paletteColor)),
         symbol: String(index + 1),
       },
     ];
@@ -140,7 +132,6 @@ const activeEffects = new Set();
 const slideDurationMs = 180;
 const slideHoldMs = 100;
 const slideSettleMs = 150;
-const suctionPauseMs = 250;
 let cells;
 let selected;
 let moves;
@@ -148,20 +139,6 @@ let merged;
 let result;
 let groupSize;
 let groupCount;
-let playgroundRenderer;
-let playgroundCursor = 0;
-
-function edgeKey(first, second) {
-  return Math.min(first, second) + ':' + Math.max(first, second);
-}
-
-const playgroundEdges = playground && !htmlPlayground ? TRIPLES_SETTINGS.playground.edges : [];
-const blockedEdges = new Set(playgroundEdges.map(({ from, to }) => edgeKey(from, to)));
-
-function canCrossEdge(first, second) {
-  return adjacent(first, second) && !blockedEdges.has(edgeKey(first, second));
-}
-
 function adjacent(first, second, boardColumns = columns) {
   return (
     Math.abs(Math.floor(first / boardColumns) - Math.floor(second / boardColumns)) +
@@ -176,7 +153,7 @@ function connectedTiles(layout, start) {
   const group = [start];
   for (let member = 0; member < group.length; member++) {
     layout.forEach((tile, index) => {
-      if (tile === color && !group.includes(index) && canCrossEdge(group[member], index)) {
+      if (tile === color && !group.includes(index) && adjacent(group[member], index)) {
         group.push(index);
       }
     });
@@ -246,7 +223,6 @@ function shuffleInPlace(items) {
 }
 
 function prepareBoard(profile) {
-  playgroundRenderer?.cancelRoute();
   finishDrag();
   movesLabel.classList.remove('moves-label-leaving', 'moves-label-hidden');
   for (const finish of activeEffects) finish();
@@ -257,12 +233,12 @@ function prepareBoard(profile) {
   if (!playground) document.body.style.setProperty('--game-columns', columns);
   main.style.setProperty('--rows', rows);
   board.setAttribute('aria-label', format(copy.board, { columns, rows }));
-  if (!playgroundRenderer?.active) prepareCellButtons();
+  prepareCellButtons();
   const fourTilesOption = groupSizeControl.querySelector('option[value="4"]');
   fourTilesOption.disabled = countGroups(4) < 1;
   if (fourTilesOption.disabled) groupSizeControl.value = '3';
   groupSize = profile.groupSize ?? Number(groupSizeControl.value);
-  groupCount = playground && !colorBlocks && !boardEditor ? 0 : countGroups(groupSize);
+  groupCount = countGroups(groupSize);
   board.querySelectorAll('.hole-dust').forEach((effect) => effect.remove());
 }
 
@@ -312,7 +288,7 @@ function shuffledBoard() {
       shuffleInPlace(deck);
       layout = boardEditor ? [...startingTiles, ...deck] : deck;
     } while (layout.some((tile, index) => {
-      if (boardEditor && tile === 'black' && canCrossEdge(index, 2)) return true;
+      if (boardEditor && tile === 'black' && adjacent(index, 2)) return true;
       const targetSize = tile && tile === editorBondingFamily ? 2 : matchingGroupSize(tile);
       return connectedTiles(layout, index).length >= targetSize;
     }));
@@ -325,67 +301,16 @@ function shuffledBoard() {
   return bestBoard;
 }
 
-const playgroundPieces = new Map([
-  [7, { color: TILE_COLORS.kidney, kind: 'Fattie' }],
-  [9, { color: TILE_COLORS.kidney, kind: 'Shorty' }],
-  [19, { color: TILE_COLORS.kidney, kind: 'Tallie' }],
-  [21, { color: TILE_COLORS.bladder }],
-  [1, { color: TILE_COLORS.stomach }],
-  [13, { color: TILE_COLORS.stomach }],
-  [26, { color: TILE_COLORS.stomach }],
-  [4, { color: TILE_COLORS.spleen }],
-  [16, { color: TILE_COLORS.spleen }],
-  [32, { color: TILE_COLORS.spleen }],
-]);
-
-const notebookFamilyTextures = {
-  [TILE_COLORS.stomach]: 'blue-paper.jpg',
-  [TILE_COLORS.kidney]: 'yellow-paper.jpg',
-};
-const notebookPieces = new Map([
-  ...playgroundPieces,
-  [24, { color: TILE_COLORS.heart, texture: 'lime-paper.jpg' }],
-]);
-
-function playgroundBoard() {
-  const layout = Array(columns * rows).fill(null);
-  for (const [position, { color }] of notebook ? notebookPieces : playgroundPieces) {
-    layout[position] = colors[familyTileColors.indexOf(color)];
-  }
-  layout[28] = 'black';
-  for (const index of htmlPlayground ? [] : TRIPLES_SETTINGS.playground.holes) {
-    if (layout[index] === null) layout[index] = 'hole';
-  }
-  return layout;
-}
-
 function newBoard(profile = activeProfile) {
   prepareBoard(playground ? playgroundProfile : profile);
   diamondAt = rollDiamondMove(activeProfile.diamondWindow);
   diamondPosition = null;
   diamondCollected = false;
-  const fixedPlayground = playground && !colorBlocks && !boardEditor;
-  cells = fixedPlayground ? playgroundBoard() : shuffledBoard();
+  cells = shuffledBoard();
   tileLabels.clear();
   colors.forEach((color, index) => {
     const positions = cells.flatMap((tile, position) => (tile === color ? [position] : []));
-    shuffleInPlace(positions);
-    if (fixedPlayground) {
-      groupCount += Math.floor(positions.length / groupSize);
-      const fattie = positions.findIndex((position) => playgroundPieces.get(position)?.kind === 'Fattie');
-      // Role zero carries the organ artwork.
-      if (fattie > 0) [positions[0], positions[fattie]] = [positions[fattie], positions[0]];
-    }
-    positions.forEach((position, role) => {
-      setTileLabel(position, index, role);
-      if (fixedPlayground) {
-        const piece = (notebook ? notebookPieces : playgroundPieces).get(position);
-        const label = tileLabels.get(position);
-        if (piece?.kind) label.kind = piece.kind;
-        const texture = piece?.texture ?? (notebook ? notebookFamilyTextures[piece?.color] : undefined);
-        if (texture) label.texture = texture;
-      }
-    });
+    shuffleInPlace(positions).forEach((position, role) => setTileLabel(position, index, role));
   });
   selected = null;
   moves = 0;
@@ -412,11 +337,11 @@ function translatedCell(part, source, target) {
 }
 
 function canMoveStep(unit, source, from, to) {
-  if (to < 0 || to >= cells.length || !canCrossEdge(from, to)) return false;
+  if (to < 0 || to >= cells.length || !adjacent(from, to)) return false;
   return unit.every((part) => {
     const start = translatedCell(part, source, from);
     const end = translatedCell(part, source, to);
-    return start !== null && end !== null && canCrossEdge(start, end) &&
+    return start !== null && end !== null && adjacent(start, end) &&
       (cells[end] === null || unit.includes(end));
   });
 }
@@ -469,7 +394,7 @@ function showOrganFact(index) {
   if (result || minimalistInput.checked) return;
   const label = tileLabels.get(index);
   if (!label?.fact) return;
-  const text = label.kind ? label.kind + '. ' + label.fact : label.fact;
+  const text = label.fact;
   if (organFact.textContent !== text) organFact.textContent = text;
 }
 
@@ -477,8 +402,8 @@ function showBoardInstructions() {
   organFact.textContent = format(copy.boardInstructions, { count: groupSize });
 }
 
-function play(index, route, animate = true) {
-  if (result || playgroundRenderer?.freeCamera || playgroundRenderer?.moving) return;
+function play(index, route) {
+  if (result) return;
   let slide;
   const companionSlides = [];
   let mergeFollowers;
@@ -500,11 +425,6 @@ function play(index, route, animate = true) {
     const distance = rules.countDistance ? (route ? route.length - 1 : slideDistance(selected, index)) : 1;
     if (moves + distance > moveLimit) {
       status.textContent = copy.overBudget;
-      return;
-    }
-    if (animate && playgroundRenderer?.active) {
-      const travelRoute = route ?? shortestDragRoute(selected, index);
-      playgroundRenderer.animateRoute(travelRoute, () => play(index, route, false));
       return;
     }
     for (const finish of activeEffects) finish();
@@ -558,7 +478,7 @@ function play(index, route, animate = true) {
       const mergedFamily = cells[index];
       cells[index] = 'fixed';
       tileLabels.delete(index);
-      if (canvasBoard) tileLabels.set(index, { shape, mergedFamily, type: copy.fixedTile });
+      tileLabels.set(index, { shape, mergedFamily, type: copy.fixedTile });
       merged++;
       status.textContent =
         !playground && merged === groupCount ? format(copy.win, { groups: groupCount }) : copy.merged;
@@ -575,17 +495,16 @@ function play(index, route, animate = true) {
     if (rules.blackClearsGray) {
       if (cells[index] === 'black') {
         for (let target = 0; target < cells.length && moves + grayCost <= moveLimit; target++) {
-          if (cells[target] !== 'fixed' || !canCrossEdge(index, target)) continue;
+          if (cells[target] !== 'fixed' || !adjacent(index, target)) continue;
           captured.push(target);
           moves += grayCost;
         }
       } else if (matched && moves + grayCost <= moveLimit) {
         const blackIndex = cells.indexOf('black');
-        if (canCrossEdge(index, blackIndex)) {
+        if (adjacent(index, blackIndex)) {
           suctionTarget = blackIndex;
           if (slide) {
-            formationDelay = canvasBoard ? slide.duration + editorMergeGatherMs
-              : mergeTiming(slide.duration, group.length - 1).reveal;
+            formationDelay = slide.duration + editorMergeGatherMs;
           }
           captured.push(index);
           moves += grayCost;
@@ -638,19 +557,15 @@ function play(index, route, animate = true) {
     for (const companionSlide of companionSlides) animateSlide(companionSlide);
   }
   if (slide) {
-    if (mergeFollowers && canvasBoard) {
+    if (mergeFollowers) {
       animateEditorMerge(slide, mergeFollowers);
-    } else if (mergeFollowers) {
-      animateMerge(
-        board, slide.face, slide.path[0], slide.path.at(-1), slide.duration, mergeFollowers, columns, slide.path,
-      );
     } else {
       animateSlide(slide, board, pickedUpDiamond);
     }
   }
   if (captured.length) {
-    if (slide) animateSuction(suctionTarget, captured, formationDelay, slide.duration, capturedLabels);
-    if (canvasBoard && grayCost > 0) {
+    if (slide) animateEditorAbsorption(buttons[suctionTarget], captured, formationDelay, slide.duration, capturedLabels);
+    if (grayCost > 0) {
       const delay = slide ? editorAbsorptionDelay(formationDelay, slide.duration) + absorbedSlideMs : 0;
       animateAbsorptionCost(buttons[suctionTarget], captured.length, grayCost, delay);
     }
@@ -662,11 +577,9 @@ const buttons = [];
 function prepareCellButtons() {
   while (buttons.length > columns * rows) buttons.pop().remove();
   while (buttons.length < columns * rows) buttons.push(createCellButton(buttons.length));
-  if (canvasBoard) {
-    buttons.forEach((button, index) => {
-      button.style.setProperty('--editor-row', Math.floor(index / columns));
-    });
-  }
+  buttons.forEach((button, index) => {
+    button.style.setProperty('--editor-row', Math.floor(index / columns));
+  });
 }
 function createCellButton(index) {
   const button = document.createElement('button');
@@ -674,11 +587,6 @@ function createCellButton(index) {
   button.dataset.index = index;
   const face = document.createElement('span');
   face.className = 'tile-face';
-  face.style.setProperty('--ray-shimmer-speed', `${Math.round(760 + Math.random() * 700)}ms`);
-  face.style.setProperty('--ray-shimmer-phase', `-${Math.round(Math.random() * 1250)}ms`);
-  face.style.setProperty('--ray-rim-speed', `${Math.round(1800 + Math.random() * 1250)}ms`);
-  face.style.setProperty('--ray-rim-phase', `-${Math.round(Math.random() * 2100)}ms`);
-  face.style.setProperty('--ray-fade-delay', `${Math.round(Math.random() * 100)}ms`);
   button.append(face);
   button.addEventListener('click', () => {
     play(index);
@@ -688,14 +596,13 @@ function createCellButton(index) {
   return button;
 }
 
-function showTileFace(element, tile, { texture, shape, mergedFamily, solid = false } = {}) {
-  const styledBoard = canvasBoard;
+function showTileFace(element, tile, { shape, mergedFamily, solid = false } = {}) {
   element.classList.toggle('black-piece', tile?.kind === 'black');
   element.classList.toggle('tile-bonding-diamond', shape === 'diamond' || Boolean(editorBondingFamily && tile === tiles[editorBondingFamily]));
   element.classList.toggle('tile-pair', shape === 'circle' || Boolean(editorPairFamily && tile === tiles[editorPairFamily]));
-  const color = colorBlocks ? tile?.colorBlockColor ?? tile?.color : tile?.color;
+  const color = tile?.color;
   let editorColor = color;
-  if (styledBoard && tile) {
+  if (tile) {
     const key = tile === tiles.black ? 'black' : tile === tiles.fixed ? 'gray' : 'family-' + tile.symbol;
     editorColor = `var(--editor-${key}, ${color})`;
     element.style.setProperty('--tile-highlight-color', `var(--editor-${key}-highlight, var(--editor-highlight-color, #202432))`);
@@ -714,26 +621,16 @@ function showTileFace(element, tile, { texture, shape, mergedFamily, solid = fal
   element.replaceChildren(body, top);
   if (solid) return;
 
-  const mergedTile = styledBoard && tile === tiles.fixed ? tiles[mergedFamily] : undefined;
+  const mergedTile = tile === tiles.fixed ? tiles[mergedFamily] : undefined;
   top.classList.toggle('editor-merged-tile', Boolean(mergedTile));
-  const picture = styledBoard && (mergedTile ?? tile).actor;
+  const picture = (mergedTile ?? tile).actor;
   if (picture) {
     const image = document.createElement('img');
     image.className = 'editor-tile-picture';
     image.alt = '';
     image.src = '../../assets/triples/animals/' + picture;
     top.append(image);
-    return;
   }
-
-  if (texture) {
-    const image = document.createElement('img');
-    image.className = 'tile-texture';
-    image.alt = '';
-    image.src = '../../assets/triples/textures/' + texture;
-    top.append(image);
-  }
-
 }
 
 function makeSlidingFace(tile, label) {
@@ -745,7 +642,7 @@ function makeSlidingFace(tile, label) {
 }
 
 function prepareSlide(source, target, route) {
-  if (reducedMotion.matches || playgroundRenderer?.active) return null;
+  if (reducedMotion.matches) return null;
   const alreadyDragged = route && board.classList.contains('board-editor-canvas-active');
   return {
     face: makeSlidingFace(tiles[cells[source]], tileLabels.get(source)),
@@ -814,13 +711,6 @@ function animateSlide({ face, path, duration }, surface = board, gemPickup = fal
   });
 }
 
-function mergeTiming(travel, followerCount) {
-  const gather = travel + 115;
-  const charge = gather + 270 + (followerCount - 1) * 235 + 50;
-  const pop = charge + 154;
-  return { gather, charge, pop, burst: pop + 72, reveal: pop + 133, end: pop + 205 };
-}
-
 function getMergeRoutes(surface, target, followers, boardColumns) {
   const squares = Array.from(surface.querySelectorAll(':scope > .cell'));
   const ordered = [{ square: target, path: [] }];
@@ -884,136 +774,6 @@ function animateEditorMerge(slide, followers, surface = board, boardColumns = co
     activeEffects.add(finish);
     gray.onfinish = finish;
   });
-}
-
-function animateMerge(surface, lead, source, target, travelDuration, followers, boardColumns = columns, path = [source, target]) {
-  const routes = getMergeRoutes(surface, target, followers, boardColumns);
-  const timing = mergeTiming(travelDuration, followers.length);
-  const offset = (time) => time / timing.end;
-  const lift = Math.max(22, target.offsetWidth * .4);
-  const peek = Math.max(6, target.offsetWidth * .1);
-  const dx = target.offsetLeft - source.offsetLeft;
-  const dy = target.offsetTop - source.offsetTop;
-  const animations = [];
-  const faces = [lead, ...followers.map(({ face }) => face)];
-  animations.push(target.firstElementChild.animate(
-    [
-      { opacity: 0, transform: 'scale(0)' },
-      { opacity: 1, transform: 'scale(1.12)', offset: .6 },
-      { opacity: 1, transform: 'scale(1)' },
-    ],
-    { delay: timing.reveal, duration: 270, fill: 'backwards', easing: 'ease-out' },
-  ));
-
-  positionSlidingFace(surface, lead, source);
-  lead.classList.add('merge-lead', 'settled-tile');
-  const travelFrames = slidePathFrames(path, offset(travelDuration));
-  travelFrames.at(-1).easing = 'ease-out';
-  const raised = (y, scale) => `translate(${dx}px, ${dy - y}px) scale(${scale})`;
-  animations.push(lead.animate(
-    [
-      ...travelFrames,
-      { transform: raised(lift, '1.14'), offset: offset(travelDuration + 192) },
-      { transform: raised(lift, '1.14'), filter: 'brightness(1)', offset: offset(timing.charge) },
-      { transform: raised(lift - 2, '1.22, 1.06'), filter: 'brightness(1.3)', offset: offset(timing.charge + 54) },
-      { transform: raised(lift + 2, '1.08, 1.22'), offset: offset(timing.charge + 108) },
-      { transform: raised(lift + 2, '1.18'), offset: offset(timing.pop) },
-      { transform: raised(lift + 2, '1.34'), filter: 'brightness(1.55)', offset: offset(timing.burst), easing: 'ease-in' },
-      { transform: raised(lift + 2, '0'), opacity: 0 },
-    ],
-    { duration: timing.end, fill: 'forwards' },
-  ));
-
-  for (const [index, { face, square: partner, path, approach }] of routes.entries()) {
-    const origin = approach?.[0] ?? partner;
-    positionSlidingFace(surface, face, origin);
-    face.classList.add('settled-tile');
-    face.style.zIndex = `calc(var(--editor-overlay-layer) + ${1 - index})`;
-    const delay = timing.gather + index * 235;
-    const x = target.offsetLeft - origin.offsetLeft;
-    const y = target.offsetTop - origin.offsetTop - lift + (index + 1) * peek;
-    const stacked = `translate(${x}px, ${y}px) scale(${1 - (index + 1) * .07})`;
-    const frames = approach
-      ? slidePathFrames(approach, offset(travelDuration))
-      : [{ transform: 'translate(0, 0)', offset: 0 }];
-    frames.push({ transform: frames.at(-1).transform, offset: offset(delay), easing: 'ease-in-out' });
-    path.forEach((waypoint, step) => {
-      const stepX = waypoint.offsetLeft - origin.offsetLeft;
-      const stepY = waypoint.offsetTop - origin.offsetTop;
-      frames.push({
-        transform: `translate(${stepX}px, ${stepY}px)`,
-        offset: offset(delay + (step + 1) * 205 / path.length),
-        easing: 'ease-in-out',
-      });
-    });
-    frames.push(
-      { transform: stacked, offset: offset(delay + 270) },
-      { transform: stacked, offset: offset(timing.pop), easing: 'ease-in' },
-      { transform: `translate(${x}px, ${y - peek}px) scale(0)`, opacity: 0 },
-    );
-    animations.push(face.animate(frames, { duration: timing.end, fill: 'forwards' }));
-  }
-
-  const { layer, effects } = animateMergeConfetti(target, lift, lead.style.getPropertyValue('--tile'), timing.burst);
-  animations.push(...effects);
-  return new Promise((resolve) => {
-    const finish = () => {
-      for (const animation of animations) animation.cancel();
-      for (const face of faces) face.remove();
-      layer.remove();
-      activeEffects.delete(finish);
-      resolve();
-    };
-    activeEffects.add(finish);
-    animations.at(-1).onfinish = finish;
-  });
-}
-
-function animateMergeConfetti(target, lift, color, delay) {
-  const layer = document.createElement('span');
-  layer.className = 'merge-confetti-layer';
-  layer.setAttribute('aria-hidden', 'true');
-  const burst = document.createElement('span');
-  burst.className = 'merge-confetti';
-  const rect = target.getBoundingClientRect();
-  burst.style.left = `${rect.left + rect.width / 2}px`;
-  burst.style.top = `${rect.top + rect.height / 2 - lift}px`;
-  burst.style.setProperty('--merge-color', color);
-  layer.append(burst);
-  document.body.append(layer);
-
-  const flash = document.createElement('span');
-  const ring = document.createElement('span');
-  flash.className = 'merge-flash';
-  ring.className = 'merge-ring';
-  burst.append(flash, ring);
-  const expand = (element, scale, duration) => element.animate(
-    [{ opacity: 1, scale: .35 }, { opacity: 0, scale }],
-    { delay, duration, easing: 'ease-out' },
-  );
-  const effects = [expand(flash, 2, 240), expand(ring, 2.6, 420)];
-
-  for (let index = 0; index < 48; index++) {
-    const particle = document.createElement('i');
-    burst.append(particle);
-    const angle = Math.random() * Math.PI * 2;
-    const radius = Math.max(55, rect.width * .8) * (1 + Math.random() * 1.5);
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius * .85 - 28;
-    const fall = 65 + Math.random() * 80;
-    const spin = Math.random() * 720 - 360;
-    effects.push(particle.animate(
-      [
-        { opacity: 1, transform: 'scale(.55)', easing: 'cubic-bezier(.1,.8,.3,1)' },
-        { opacity: 1, transform: `translate(${x}px, ${y}px) rotate(${spin / 2}deg) rotateX(${spin * .8}deg)`,
-          offset: .4, easing: 'cubic-bezier(.45,0,1,1)' },
-        { opacity: 0, transform: `translate(${x * 1.2}px, ${y + fall}px) rotate(${spin}deg) rotateX(${spin * 2}deg) scale(.85)` },
-      ],
-      { delay: delay + Math.random() * 38, duration: 610 + Math.random() * 416 },
-    ));
-  }
-  effects.push(layer.animate([{ opacity: 1 }, { opacity: 1 }], delay + 1080));
-  return { layer, effects };
 }
 
 const absorbedSlideMs = 150;
@@ -1085,87 +845,6 @@ function animateEditorAbsorption(destination, captured, formationDelay, travelDu
   pieces.at(-1).motion.onfinish = finish;
 }
 
-function animateSuction(target, captured, formationDelay, travelDuration, capturedLabels) {
-  const destination = buttons[target];
-  if (canvasBoard) {
-    animateEditorAbsorption(destination, captured, formationDelay, travelDuration, capturedLabels);
-    return;
-  }
-  const vortex = document.createElement('span');
-  vortex.className = 'suction-vortex';
-  vortex.setAttribute('aria-hidden', 'true');
-  destination.append(vortex);
-
-  const timing = {
-    delay: (formationDelay || travelDuration) + suctionPauseMs,
-    duration: 520,
-    fill: 'both',
-  };
-  const pulse = vortex.animate(
-    [
-      { transform: 'scale(.65) rotate(0deg)', opacity: 0 },
-      { transform: 'scale(1.65) rotate(90deg)', opacity: 1, offset: .25 },
-      { transform: 'scale(1.12) rotate(245deg)', opacity: .9, offset: .78 },
-      { transform: 'scale(.32) rotate(390deg)', opacity: 0 },
-    ],
-    timing,
-  );
-  const pieces = captured.map((index) => {
-    const source = buttons[index];
-    const piece = document.createElement('span');
-    piece.className = 'tile-face suction-piece';
-    piece.setAttribute('aria-hidden', 'true');
-    showTileFace(piece, tiles.fixed, capturedLabels?.get(index));
-    source.append(piece);
-
-    const dx = destination.offsetLeft - source.offsetLeft;
-    const dy = destination.offsetTop - source.offsetTop;
-    const motion = piece.animate(
-      [
-        { transform: 'translate(0, 0) scale(1)', opacity: 1, filter: 'none' },
-        {
-          transform: 'translate(0, 0) scale(1)',
-          opacity: 1,
-          filter: 'drop-shadow(0 0 5px #80ddff)',
-          offset: .14,
-        },
-        {
-          transform: `translate(${dx * .55 - dy * .24}px, ${dy * .55 + dx * .24}px) rotate(65deg) scale(.62)`,
-          opacity: .95,
-          filter: 'drop-shadow(0 0 10px #a48aff)',
-          offset: .6,
-        },
-        {
-          transform: `translate(${dx}px, ${dy}px) rotate(160deg) scale(.06)`,
-          opacity: 0,
-          filter: 'drop-shadow(0 0 12px #ddfcff)',
-        },
-      ],
-      { ...timing, easing: 'cubic-bezier(.45, 0, .75, .6)' },
-    );
-    const reveal = formationDelay
-      ? piece.animate([{ opacity: 0 }, { opacity: 1 }], {
-          delay: formationDelay,
-          duration: 100,
-          fill: 'backwards',
-        })
-      : null;
-    return { piece, motion, reveal };
-  });
-  const finish = () => {
-    pulse.cancel();
-    vortex.remove();
-    for (const { piece, motion, reveal } of pieces) {
-      motion.cancel();
-      reveal?.cancel();
-      piece.remove();
-    }
-    activeEffects.delete(finish);
-  };
-  activeEffects.add(finish);
-  pulse.onfinish = finish;
-}
-
 function renderMoveCount() {
   const record = bestMoves.get(activeProfile.id);
   moveTotal.textContent = `${moves}/${moveLimit}`;
@@ -1187,10 +866,6 @@ function render(animateNewHoles = true) {
   }
   if (!playground) renderMoveCount();
   movesLabel.classList.toggle('moves-label-hidden', moves > 0);
-  if (playgroundRenderer?.active) {
-    playgroundRenderer.invalidate();
-    return;
-  }
   const selectedTile = selected === null ? null : cells[selected];
   cells.forEach((tile, index) => {
     const button = buttons[index];
@@ -1215,8 +890,8 @@ function render(animateNewHoles = true) {
     const face = button.firstElementChild;
     showTileFace(face, style, tileLabels.get(index));
     const bondingDiamond = Boolean(editorBondingFamily && tile === editorBondingFamily);
-    face.classList.toggle('diamond-link-right', bondingDiamond && cells[index + 1] === tile && canCrossEdge(index, index + 1));
-    face.classList.toggle('diamond-link-down', bondingDiamond && cells[index + columns] === tile && canCrossEdge(index, index + columns));
+    face.classList.toggle('diamond-link-right', bondingDiamond && cells[index + 1] === tile && adjacent(index, index + 1));
+    face.classList.toggle('diamond-link-down', bondingDiamond && cells[index + columns] === tile && adjacent(index, index + columns));
     if (newHole && animateNewHoles && !reducedMotion.matches) {
       const dust = document.createElement('span');
       dust.className = 'hole-dust';
@@ -1247,7 +922,6 @@ function render(animateNewHoles = true) {
     if (!isMovable(tile)) button.removeAttribute('aria-pressed');
     else button.setAttribute('aria-pressed', String(selected === index));
   });
-  playgroundRenderer?.invalidate();
 }
 
 let drag = null;
@@ -1261,45 +935,7 @@ function canFollowRoute(route) {
   );
 }
 
-function playgroundGrid() {
-  const style = getComputedStyle(board);
-  const left = parseFloat(style.paddingLeft);
-  const top = parseFloat(style.paddingTop);
-  const columnGap = parseFloat(style.columnGap);
-  const rowGap = parseFloat(style.rowGap);
-  const width = board.getBoundingClientRect().width;
-  const side = (width - left - parseFloat(style.paddingRight) - (columns - 1) * columnGap) / columns;
-  return { left, top, side, columnGap, rowGap, height: top + rows * side +
-    (rows - 1) * rowGap + parseFloat(style.paddingBottom) };
-}
-
-function playgroundCellCenter(index, grid) {
-  return {
-    x: grid.left + index % columns * (grid.side + grid.columnGap) + grid.side / 2,
-    y: grid.top + Math.floor(index / columns) * (grid.side + grid.rowGap) + grid.side / 2,
-  };
-}
-
-function pointerInBoard(event, rect, grid) {
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
-  return playgroundRenderer?.active ? playgroundRenderer.toBoardPoint(x, y, rect.width, rect.height, (grid ?? playgroundGrid()).side) : { x, y };
-}
-
 function cellAtPointer(event) {
-  if (playgroundRenderer?.active) {
-    const rect = board.getBoundingClientRect();
-    const grid = playgroundGrid();
-    const { left, top, side, columnGap, rowGap } = grid;
-    const point = pointerInBoard(event, rect, grid);
-    const x = point.x - left;
-    const y = point.y - top;
-    const col = Math.floor(x / (side + columnGap));
-    const row = Math.floor(y / (side + rowGap));
-    if (col < 0 || col >= columns || row < 0 || row >= rows ||
-        x - col * (side + columnGap) > side || y - row * (side + rowGap) > side) return null;
-    return row * columns + col;
-  }
   const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell');
   return button && board.contains(button) ? Number(button.dataset.index) : null;
 }
@@ -1311,13 +947,9 @@ function dragTargetAtPointer(event) {
   const current = drag.route.at(-1);
   let target = null;
   let nearestDistance = rules.touchReleasePadding;
-  const grid = playgroundRenderer?.active ? playgroundGrid() : null;
-  const boardRect = grid ? board.getBoundingClientRect() : null;
-  const point = grid ? pointerInBoard(event, boardRect, grid) : null;
-  const clientX = point ? boardRect.left + point.x : event.clientX;
-  const clientY = point ? boardRect.top + point.y : event.clientY;
+  const { clientX, clientY } = event;
   for (let index = 0; index < cells.length; index++) {
-    const rect = grid ? playgroundCellRect(index, grid, boardRect) : buttons[index].getBoundingClientRect();
+    const rect = buttons[index].getBoundingClientRect();
     const dx = Math.max(rect.left - clientX, clientX - rect.right, 0);
     const dy = Math.max(rect.top - clientY, clientY - rect.bottom, 0);
     const distance = Math.hypot(dx, dy);
@@ -1329,21 +961,7 @@ function dragTargetAtPointer(event) {
   return target;
 }
 
-function playgroundCellRect(index, grid, boardRect) {
-  const { x, y } = playgroundCellCenter(index, grid);
-  const half = grid.side / 2;
-  return {
-    left: boardRect.left + x - half,
-    right: boardRect.left + x + half,
-    top: boardRect.top + y - half,
-    bottom: boardRect.top + y + half,
-    width: grid.side,
-    height: grid.side,
-  };
-}
-
 function cellCenter(index) {
-  if (playgroundRenderer?.active) return playgroundCellCenter(index, playgroundGrid());
   const button = buttons[index];
   return {
     x: button.offsetLeft + button.offsetWidth / 2,
@@ -1446,10 +1064,9 @@ function positionDragPreview(event) {
   const rect = board.getBoundingClientRect();
   let position = cellCenter(drag.route.at(-1));
   if (drag.grabOffset) {
-    const point = pointerInBoard(event, rect);
+    const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     position = { x: point.x + drag.grabOffset.x, y: point.y + drag.grabOffset.y };
   }
-  drag.ghostPosition = position;
   if (drag.preview) {
     const inBoard = drag.preview.parentElement === board;
     const left = position.x + (inBoard ? 0 : rect.left);
@@ -1461,7 +1078,6 @@ function positionDragPreview(event) {
       companion.style.top = `${top + offset.y}px`;
     }
   }
-  playgroundRenderer?.invalidate();
 }
 
 function startDrag(event) {
@@ -1472,12 +1088,11 @@ function startDrag(event) {
   const source = buttons[drag.source];
   if (event.pointerType === 'touch' || board.classList.contains('board-editor-canvas-active')) {
     const boardRect = board.getBoundingClientRect();
-    const point = pointerInBoard({ clientX: drag.x, clientY: drag.y }, boardRect);
+    const point = { x: drag.x - boardRect.left, y: drag.y - boardRect.top };
     const center = cellCenter(drag.source);
     drag.grabOffset = { x: center.x - point.x, y: center.y - point.y };
   }
-  if (!playgroundRenderer?.active) createDomDragPreview(source);
-  positionDragPreview(event);
+  createDomDragPreview(source);
 }
 
 function createDomDragPreview(source) {
@@ -1518,13 +1133,10 @@ function createDomDragPreview(source) {
 board.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button !== 0) return;
   suppressClick = false;
-  if (result || playgroundRenderer?.freeCamera || playgroundRenderer?.moving) return;
-  const source = playgroundRenderer?.active
-    ? cellAtPointer(event)
-    : Number(event.target.closest('.cell')?.dataset.index);
+  if (result) return;
+  const source = Number(event.target.closest('.cell')?.dataset.index);
   if (!isMovable(cells[source])) return;
   drag = { pointerId: event.pointerId, source, x: event.clientX, y: event.clientY, active: false, route: [source] };
-  if (event.pointerType === 'touch' && playgroundRenderer?.active) startDrag(event);
 });
 
 board.addEventListener('pointermove', (event) => {
@@ -1535,9 +1147,6 @@ board.addEventListener('pointermove', (event) => {
   }
   const target = dragTargetAtPointer(event);
   updateDragRoute(target, event.pointerType);
-  if (drag.route.length > 1 || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= rules.dragThreshold) {
-    drag.moved = true;
-  }
   positionDragPreview(event);
 });
 
@@ -1550,7 +1159,6 @@ function finishDrag() {
     for (const button of buttons) button.classList.remove('drag-family', 'drag-in-transit');
   }
   drag = null;
-  playgroundRenderer?.invalidate();
 }
 
 board.addEventListener('pointerup', (event) => {
@@ -1559,16 +1167,14 @@ board.addEventListener('pointerup', (event) => {
     finishDrag();
     return;
   }
-  const { source, moved } = drag;
+  const { source } = drag;
   const target = board.classList.contains('board-editor-canvas-active')
     ? forgivingDropTarget(event)
     : dragTargetAtPointer(event);
   updateDragRoute(target, event.pointerType);
   const dropRoute = drag.route;
   finishDrag();
-  if (event.pointerType === 'touch' && !moved && target === source) {
-    play(source);
-  } else if (target !== source && target === dropRoute.at(-1)) {
+  if (target !== source && target === dropRoute.at(-1)) {
     selected = source;
     play(target, dropRoute);
   } else {
@@ -1589,39 +1195,6 @@ function cancelDrag(event) {
   }
 }
 
-board.addEventListener('keydown', (event) => {
-  if (!playgroundRenderer?.active || playgroundRenderer.freeCamera || playgroundRenderer.moving) return;
-  const row = Math.floor(playgroundCursor / columns);
-  const column = playgroundCursor % columns;
-  const directions = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
-  const direction = directions[event.key];
-  if (direction) {
-    event.preventDefault();
-    const [rowStep, columnStep] = direction;
-    const nextRow = row + rowStep;
-    const nextColumn = column + columnStep;
-    if (nextRow >= 0 && nextRow < rows && nextColumn >= 0 && nextColumn < columns) {
-      playgroundCursor = nextRow * columns + nextColumn;
-    }
-    const tile = cells[playgroundCursor];
-    const label = tileLabels.get(playgroundCursor);
-    const description = label ? (label.kind ?? familyDisplayName(colors.indexOf(tile))) + ' tile' : {
-      black: copy.blackTile, fixed: copy.fixedTile, hole: copy.holeTile,
-    }[tile] ?? copy.emptyTile;
-    status.textContent = description + ', ' + format(copy.position, {
-      row: Math.floor(playgroundCursor / columns) + 1,
-      column: playgroundCursor % columns + 1,
-    });
-    playgroundRenderer.invalidate();
-  } else if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    play(playgroundCursor);
-    if (selected === playgroundCursor) showOrganFact(playgroundCursor);
-  }
-});
-board.addEventListener('focus', () => playgroundRenderer?.invalidate());
-board.addEventListener('blur', () => playgroundRenderer?.invalidate());
-
 board.addEventListener('pointercancel', cancelDrag);
 board.addEventListener('lostpointercapture', (event) => {
   if (event.target === board) cancelDrag(event);
@@ -1640,18 +1213,6 @@ window.addEventListener('resize', () => {
 board.addEventListener(
   'click',
   (event) => {
-    if (playgroundRenderer?.active) {
-      if (event.detail !== 0 && !suppressClick && !playgroundRenderer.freeCamera) {
-        const index = cellAtPointer(event);
-        if (index !== null) {
-          playgroundCursor = index;
-          play(index);
-          if (selected === index) showOrganFact(index);
-        }
-      }
-      suppressClick = false;
-      return;
-    }
     if (!suppressClick || event.detail === 0) return;
     suppressClick = false;
     event.stopPropagation();
@@ -1932,10 +1493,10 @@ shuffle.addEventListener('click', () => {
   closeSettings();
 });
 groupSizeControl.addEventListener('change', () => newBoard());
-if (htmlPlayground) {
-  document.body.classList.add(notebook ? 'notebook-playground' : colorBlocks ? 'color-blocks-playground' : 'board-editor-playground');
+if (boardEditor) {
+  document.body.classList.add('board-editor-playground');
   const title = document.getElementById('playground-style-title');
-  title.textContent = notebook ? 'Math notebook' : colorBlocks ? 'Color blocks' : 'Board editor';
+  title.textContent = 'Board editor';
   title.hidden = false;
 }
 if (playground) {
@@ -1950,81 +1511,3 @@ if (playground) {
   reset.addEventListener('click', () => newBoard());
 }
 newBoard();
-
-if (playground && !htmlPlayground) {
-  const script = document.createElement('script');
-  script.src = 'playground.bundle.js?v=actor-artwork';
-  script.onload = () => {
-    cancelDrag();
-    playgroundRenderer = window.createTriplesPlaygroundRenderer(board, () => {
-      const grid = playgroundGrid();
-      const height = grid.height + 'px';
-      if (board.style.height !== height) board.style.height = height;
-      const activeDrag = drag?.active ? drag : null;
-      const focus = activeDrag?.source ?? selected;
-      const family = cells[focus];
-      return {
-        cells: cells.map((tile, index) => ({
-          ...playgroundCellCenter(index, grid),
-          size: grid.side,
-          color: tiles[tile]?.color,
-          hole: tile === 'hole',
-          black: tile === 'black',
-          raised: index === focus,
-          lit: tile != null && tile !== 'black' && tile === family,
-          actor: tileLabels.get(index)?.role === 0 ? tiles[tile]?.actor : undefined,
-          kind: tileLabels.get(index)?.kind,
-        })),
-        edges: playgroundEdges,
-        cursor: board.matches(':focus-visible') ? playgroundCursor : null,
-        drag: activeDrag?.moved ? {
-          route: activeDrag.route,
-          position: activeDrag.ghostPosition,
-          color: tiles[cells[activeDrag.source]].color,
-          kind: tileLabels.get(activeDrag.source)?.kind,
-          black: cells[activeDrag.source] === 'black',
-        } : null,
-      };
-    }, reducedMotion);
-    if (!playgroundRenderer) return;
-    for (const button of buttons.splice(0)) button.remove();
-    board.tabIndex = 0;
-    board.setAttribute('aria-description', 'Use arrow keys to highlight a cell and Enter to select or move.');
-
-    const cameraSettings = document.querySelector('#playground-camera-settings');
-    cameraSettings.hidden = false;
-    cameraSettings.addEventListener('input', (event) => {
-      const slider = event.target;
-      const fov = slider.name === 'fov';
-      const value = slider.valueAsNumber + (fov && slider.valueAsNumber > 0 ? 14 : 0);
-      const label = fov && value === 0 ? 'Orthographic' : value + '\u00b0';
-      cameraSettings.querySelector(`output[for="${slider.id}"]`).value = label;
-      slider.setAttribute('aria-valuetext', label);
-      const setting = { [slider.name]: value };
-      if (slider.id.startsWith('ray-')) playgroundRenderer.setRaySettings(setting);
-      else playgroundRenderer.setCameraSettings(setting);
-    });
-
-    const cameraToggle = document.querySelector('#playground-camera');
-    cameraToggle.hidden = false;
-    cameraToggle.addEventListener('click', () => {
-      if (playgroundRenderer.moving) return;
-      const enabled = !playgroundRenderer.freeCamera;
-      cancelDrag();
-      playgroundRenderer.setFreeCamera(enabled);
-      cameraToggle.setAttribute('aria-pressed', String(enabled));
-    });
-    board.querySelector('.playground-canvas').addEventListener('webglcontextlost', () => {
-      board.style.height = '';
-      board.removeAttribute('tabindex');
-      board.removeAttribute('aria-description');
-      prepareCellButtons();
-      cancelDrag();
-      render();
-      cameraSettings.hidden = true;
-      cameraToggle.hidden = true;
-      cameraToggle.setAttribute('aria-pressed', 'false');
-    });
-  };
-  document.head.append(script);
-}

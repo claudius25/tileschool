@@ -32,22 +32,6 @@ const TILE_COLORS = {
   gray: "#a2a5b2",
   classicBlack: "#090a10",
   highlightBlack: "#000000",
-
-  colorBlocks: {
-    pink: "#a3ab58",
-    cyan: "#9ac6c9",
-    plum: "#a17bb5",
-    lime: "#518454",
-    gold: "#daa455",
-    blue: "#26938e",
-    deepTeal: "#ae6542",
-    violet: "#873b46",
-    navy: "#4b649b",
-    coral: "#c62638",
-    white: "#f0dcbd",
-    black: "#111217",
-    gray: "#b5a898",
-  },
 };
 
 const TRIPLES_ANIMAL_FAMILIES = [
@@ -62,7 +46,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "flamingo.png",
     canvasColor: TILE_COLORS.pink,
     tileColor: TILE_COLORS.heart,
-    colorBlockColor: TILE_COLORS.colorBlocks.pink,
   },
   {
     id: "group-2",
@@ -75,7 +58,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "bluewhale.png",
     canvasColor: TILE_COLORS.cyan,
     tileColor: TILE_COLORS.brain,
-    colorBlockColor: TILE_COLORS.colorBlocks.cyan,
   },
   {
     id: "group-3",
@@ -88,7 +70,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "hippo.png",
     canvasColor: TILE_COLORS.plum,
     tileColor: TILE_COLORS.lung,
-    colorBlockColor: TILE_COLORS.colorBlocks.plum,
   },
   {
     id: "group-4",
@@ -102,7 +83,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "praingmantis.png",
     canvasColor: TILE_COLORS.lime,
     tileColor: TILE_COLORS.liver,
-    colorBlockColor: TILE_COLORS.colorBlocks.lime,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -116,7 +96,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "cheetah.png",
     canvasColor: TILE_COLORS.gold,
     tileColor: TILE_COLORS.kidney,
-    colorBlockColor: TILE_COLORS.colorBlocks.gold,
   },
   {
     id: "group-6",
@@ -129,7 +108,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "shark.png",
     canvasColor: TILE_COLORS.blue,
     tileColor: TILE_COLORS.stomach,
-    colorBlockColor: TILE_COLORS.colorBlocks.blue,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -143,7 +121,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "croco.png",
     canvasColor: TILE_COLORS.deepTeal,
     tileColor: TILE_COLORS.pancreas,
-    colorBlockColor: TILE_COLORS.colorBlocks.deepTeal,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -157,7 +134,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "jellyfish.png",
     canvasColor: TILE_COLORS.violet,
     tileColor: TILE_COLORS.spleen,
-    colorBlockColor: TILE_COLORS.colorBlocks.violet,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
   {
@@ -172,7 +148,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "imperialpenguin.png",
     canvasColor: TILE_COLORS.navy,
     tileColor: TILE_COLORS.skin,
-    colorBlockColor: TILE_COLORS.colorBlocks.navy,
   },
   {
     id: "group-10",
@@ -185,7 +160,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "fox.png",
     canvasColor: TILE_COLORS.coral,
     tileColor: TILE_COLORS.bladder,
-    colorBlockColor: TILE_COLORS.colorBlocks.coral,
   },
   {
     id: "group-11",
@@ -199,7 +173,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     actor: "polarbear.png",
     canvasColor: TILE_COLORS.white,
     tileColor: TILE_COLORS.largeIntestine,
-    colorBlockColor: TILE_COLORS.colorBlocks.white,
   },
   {
     id: "bald-eagle",
@@ -211,7 +184,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "americaneagle.png",
     tileColor: TILE_COLORS.brown,
-    colorBlockColor: TILE_COLORS.brown,
   },
   {
     id: "anaconda",
@@ -223,7 +195,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "anaconda.png",
     tileColor: TILE_COLORS.lime,
-    colorBlockColor: TILE_COLORS.colorBlocks.lime,
   },
   {
     id: "ant",
@@ -236,7 +207,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "ant.png",
     tileColor: TILE_COLORS.coral,
-    colorBlockColor: TILE_COLORS.colorBlocks.coral,
   },
   {
     id: "bee",
@@ -249,7 +219,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "bee.png",
     tileColor: TILE_COLORS.gold,
-    colorBlockColor: TILE_COLORS.colorBlocks.gold,
   },
   {
     id: "cobra",
@@ -261,7 +230,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "cobra.png",
     tileColor: TILE_COLORS.gold,
-    colorBlockColor: TILE_COLORS.colorBlocks.gold,
   },
   {
     id: "hummingbird",
@@ -274,7 +242,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "colibri.png",
     tileColor: TILE_COLORS.deepTeal,
-    colorBlockColor: TILE_COLORS.colorBlocks.deepTeal,
   },
   {
     id: "dolphin",
@@ -286,7 +253,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "dolphin.png",
     tileColor: TILE_COLORS.cyan,
-    colorBlockColor: TILE_COLORS.colorBlocks.cyan,
   },
   {
     id: "grizzly",
@@ -299,7 +265,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "grizzly.png",
     tileColor: TILE_COLORS.brown,
-    colorBlockColor: TILE_COLORS.brown,
   },
   {
     id: "iguana",
@@ -311,7 +276,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "iguana.png",
     tileColor: TILE_COLORS.lime,
-    colorBlockColor: TILE_COLORS.colorBlocks.lime,
   },
   {
     id: "kangaroo",
@@ -323,7 +287,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "kangaroo.png",
     tileColor: TILE_COLORS.coral,
-    colorBlockColor: TILE_COLORS.colorBlocks.coral,
   },
   {
     id: "lion",
@@ -335,7 +298,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "lion.png",
     tileColor: TILE_COLORS.gold,
-    colorBlockColor: TILE_COLORS.colorBlocks.gold,
   },
   {
     id: "ostrich",
@@ -347,7 +309,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "ostrich.png",
     tileColor: TILE_COLORS.navy,
-    colorBlockColor: TILE_COLORS.colorBlocks.navy,
   },
   {
     id: "panda",
@@ -359,7 +320,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "panda.png",
     tileColor: TILE_COLORS.white,
-    colorBlockColor: TILE_COLORS.colorBlocks.white,
   },
   {
     id: "scorpion",
@@ -372,7 +332,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "scorpion.png",
     tileColor: TILE_COLORS.plum,
-    colorBlockColor: TILE_COLORS.colorBlocks.plum,
   },
   {
     id: "galapagos-tortoise",
@@ -385,7 +344,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "turtlegalapagos.png",
     tileColor: TILE_COLORS.deepTeal,
-    colorBlockColor: TILE_COLORS.colorBlocks.deepTeal,
   },
   {
     id: "wolf",
@@ -398,7 +356,6 @@ const TRIPLES_ANIMAL_FAMILIES = [
     ],
     actor: "wolf.png",
     tileColor: TILE_COLORS.navy,
-    colorBlockColor: TILE_COLORS.colorBlocks.navy,
   },
 ];
 
@@ -406,13 +363,11 @@ const TRIPLES_SPECIAL_TILES = {
   black: {
     color: TILE_COLORS.classicBlack,
     canvasColor: TILE_COLORS.black,
-    colorBlockColor: TILE_COLORS.colorBlocks.black,
     actor: "",
   },
   fixed: {
     color: TILE_COLORS.gray,
     canvasColor: TILE_COLORS.gray,
-    colorBlockColor: TILE_COLORS.colorBlocks.gray,
     actor: "",
   },
 };

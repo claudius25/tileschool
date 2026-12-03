@@ -12,18 +12,16 @@ function applyBoardColor(property, color, tileColor, highlightColor) {
     `color-mix(in oklab, ${color} 42%, ${dark ? 'white' : 'black'})`);
 }
 
-if (canvasBoard) {
-  document.body.classList.add('canvas-board');
-  const viewport = document.createElement('div');
-  viewport.className = 'board-editor-viewport';
-  viewport.tabIndex = 0;
-  viewport.setAttribute('role', 'region');
-  viewport.setAttribute('aria-label', 'Playable board');
-  board.before(viewport);
-  viewport.append(board);
-}
+document.body.classList.add('canvas-board');
+const viewport = document.createElement('div');
+viewport.className = 'board-editor-viewport';
+viewport.tabIndex = 0;
+viewport.setAttribute('role', 'region');
+viewport.setAttribute('aria-label', 'Playable board');
+board.before(viewport);
+viewport.append(board);
 
-if (canvasBoard && !boardEditor) {
+if (!boardEditor) {
   document.body.classList.add('main-canvas-board', 'board-editor-picture-tile-colors');
   applyBoardColor('--editor-black', specialTiles.black.canvasColor, true);
   applyBoardColor('--editor-gray', specialTiles.fixed.canvasColor, true);

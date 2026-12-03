@@ -1,13 +1,5 @@
 // See README.md for editing the game settings.
 const TRIPLES_SETTINGS = {
-  playground: {
-    // Zero-based cell indices, left to right and top to bottom.
-    holes: [17],
-    edges: [
-      { from: 21, to: 22, kind: 'fence' },
-      { from: 15, to: 21, kind: 'fence' },
-    ],
-  },
   rules: {
     size: 6,
     moveLimit: 100,
