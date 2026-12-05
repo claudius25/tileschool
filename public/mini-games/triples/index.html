@@ -4,9 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&amp;display=swap" />
     <link rel="stylesheet" href="theme.css?v=intro-rationale" />
-    <link rel="stylesheet" href="game.css?v=green-slide" />
-    <link rel="stylesheet" href="board-editor.css?v=vertical-intro" />
+    <link rel="stylesheet" href="game.css?v=trail-color" />
+    <link rel="stylesheet" href="board-editor.css?v=compact-score" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
@@ -25,7 +26,6 @@
     <main hidden>
       <h1 id="playground-style-title" hidden></h1>
       <div id="organ-fact" role="status" hidden></div>
-      <button id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">⚙</button>
       <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <button id="settings-close" type="button" aria-label="Close settings">×</button>
@@ -57,10 +57,17 @@
         <button id="shuffle" type="button"><span>Play</span></button>
       </dialog>
       <div class="toolbar">
+        <button id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">⚙</button>
+        <button id="undo-move" type="button" aria-label="Undo last move" title="Undo last move" hidden>↶</button>
         <button id="playground-reset" type="button" hidden>Reset board</button>
         <div class="move-counter">
-          <label for="move-count" id="moves-label"></label>
-          <output class="move-count" id="move-count"><span id="move-total"></span><span id="move-record" hidden></span></output>
+          <output class="move-count" id="move-count">
+            <span class="move-stat"><span id="move-total"></span><span class="move-label">Moves</span></span>
+            <span class="move-divider" aria-hidden="true">/</span>
+            <span class="move-stat"><span id="move-limit"></span><span class="move-label">Max</span></span>
+            <span class="move-divider" aria-hidden="true">/</span>
+            <span class="move-stat"><span id="move-record">–</span><span class="move-label">Best</span></span>
+          </output>
         </div>
       </div>
       <div id="board" role="group"></div>
@@ -68,11 +75,11 @@
     </main>
     <div id="merge-fact-tooltip" role="status" hidden></div>
     <script src="tile-families.js?v=fact-punctuation"></script>
-    <script src="settings.js?v=result-heading"></script>
-    <script src="game.js?v=result-heading"></script>
+    <script src="settings.js?v=score"></script>
+    <script src="game.js?v=compact-score"></script>
     <script src="intro.js?v=green-slide"></script>
     <script src="black-tile-eyes.js"></script>
-    <script src="board-editor-canvas.js?v=animal-style"></script>
-    <script src="board-editor.js?v=tile-color"></script>
+    <script src="board-editor-canvas.js?v=trail-color"></script>
+    <script src="board-editor.js?v=hole-defaults"></script>
   </body>
 </html>

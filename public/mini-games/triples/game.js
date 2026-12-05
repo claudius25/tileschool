@@ -1,9 +1,10 @@
 'use strict';
 
 const playgroundMode = new URLSearchParams(window.location.search).get('playground');
-const boardEditor = playgroundMode === 'board-editor';
+const holePlayground = playgroundMode === 'holes';
+const boardEditor = playgroundMode === 'board-editor' || holePlayground;
 const playground = boardEditor;
-const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [] };
+const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [], startingHoles: 2 };
 
 const { rules, copy, specialTiles, families, difficulty, factFonts } = TRIPLES_SETTINGS;
 const familyPaletteColor = ({ tileColor }) => tileColor.toLowerCase();
@@ -30,7 +31,7 @@ function countGroups(groupSize, board = activeProfile) {
   if (board.groupSizes) return board.groupSizes.reduce((sum, count) => sum + count, 0);
   return Math.min(
     paletteSize,
-    Math.floor((board.columns * board.rows - 1 - rules.minimumEmptyTiles) / groupSize),
+    Math.floor((board.columns * board.rows - 1 - rules.minimumEmptyTiles - (board.startingHoles ?? 0)) / groupSize),
   );
 }
 
@@ -121,9 +122,8 @@ const board = document.querySelector('#board');
 const main = document.querySelector('main');
 const moveCount = document.querySelector('#move-count');
 const moveTotal = document.querySelector('#move-total');
+const moveLimitDisplay = document.querySelector('#move-limit');
 const moveRecord = document.querySelector('#move-record');
-const movesLabel = document.querySelector('#moves-label');
-movesLabel.textContent = copy.moveLabel;
 const status = document.querySelector('#status');
 const shuffle = document.querySelector('#shuffle');
 shuffle.title = copy.newBoard;
@@ -138,6 +138,7 @@ let selected;
 let moves;
 let merged;
 let result;
+let lastMove = null;
 let groupSize;
 let groupCount;
 let familyGroupSizes = new Map();
@@ -227,9 +228,9 @@ function shuffleInPlace(items) {
 }
 
 function prepareBoard(profile) {
+  lastMove = null;
   hideMergeFactTooltip();
   finishDrag();
-  movesLabel.classList.remove('moves-label-leaving', 'moves-label-hidden');
   for (const finish of activeEffects) finish();
   activeProfile = profile;
   ({ columns, rows, moveLimit } = activeProfile);
@@ -245,7 +246,6 @@ function prepareBoard(profile) {
   groupSize = profile.groupSizes ? 3 : profile.groupSize ?? Number(groupSizeControl.value);
   groupCount = countGroups(groupSize);
   familyGroupSizes.clear();
-  board.querySelectorAll('.hole-dust').forEach((effect) => effect.remove());
 }
 
 function familyDisplayName(index) {
@@ -283,7 +283,8 @@ function shuffledBoard() {
   const deck = activeColors.flatMap((color) => Array(matchingGroupSize(color)).fill(color));
   deck.push('black');
   if (boardEditor) deck.push('fixed');
-  deck.push(...Array(columns * rows - deck.length).fill(null));
+  const startingHoles = activeProfile.startingHoles ?? 0;
+  deck.push(...Array(columns * rows - deck.length - startingHoles).fill(null));
   const startingTiles = [];
   if (boardEditor) {
     const family = activeColors.find((color) => color !== editorPairFamily && color !== editorBondingFamily);
@@ -298,6 +299,10 @@ function shuffledBoard() {
     do {
       shuffleInPlace(deck);
       layout = boardEditor ? [...startingTiles, ...deck] : deck;
+      if (startingHoles) {
+        const firstHole = (rows - 1) * columns + Math.floor(columns / 2);
+        layout.splice(firstHole, 0, ...Array(startingHoles).fill('hole'));
+      }
     } while (layout.some((tile, index) => {
       if (boardEditor && tile === 'black' && adjacent(index, 2)) return true;
       const targetSize = tile && tile === editorBondingFamily ? 2 : matchingGroupSize(tile);
@@ -312,12 +317,21 @@ function shuffledBoard() {
   return bestBoard;
 }
 
+function holePreviewBoard() {
+  const layout = Array(columns * rows).fill(null);
+  for (const index of [0, 2, 3, 5, 11, 12, 13, 14, 24, 25, 28, 29, 30, 34, 35]) layout[index] = 'hole';
+  [6, 9, 17, 26, 33].forEach((index, family) => {
+    layout[index] = colors[family];
+  });
+  return layout;
+}
+
 function newBoard(profile = activeProfile) {
   prepareBoard(playground ? playgroundProfile : profile);
   diamondAt = rollDiamondMove(activeProfile.diamondWindow);
   diamondPosition = null;
   diamondCollected = false;
-  cells = shuffledBoard();
+  cells = holePlayground ? holePreviewBoard() : shuffledBoard();
   tileLabels.clear();
   colors.forEach((color, index) => {
     const positions = cells.flatMap((tile, position) => (tile === color ? [position] : []));
@@ -327,7 +341,7 @@ function newBoard(profile = activeProfile) {
   moves = 0;
   merged = 0;
   result = null;
-  render();
+  render(!holePlayground);
   status.textContent = copy.ready;
   saveTriplesRun();
 }
@@ -473,6 +487,12 @@ function play(index, route) {
       return;
     }
     for (const finish of activeEffects) finish();
+    if (!playground) {
+      lastMove = {
+        cells: cells.slice(), labels: new Map(tileLabels), moves, merged, nextHole,
+        diamondAt, diamondPosition, diamondCollected,
+      };
+    }
     slide = prepareSlide(selected, index, route);
     const unit = movingUnit(selected);
     for (const partner of unit.slice(1)) {
@@ -483,7 +503,6 @@ function play(index, route) {
     }
     const previousMoves = moves;
     moves += distance;
-    if (previousMoves === 0) movesLabel.classList.add('moves-label-leaving');
     const carried = unit.map((part) => ({
       target: translatedCell(part, selected, index),
       color: cells[part],
@@ -648,7 +667,7 @@ function createCellButton(index) {
   const face = document.createElement('span');
   face.className = 'tile-face';
   button.append(face);
-  button.addEventListener('click', () => play(index));
+  if (!holePlayground) button.addEventListener('click', () => play(index));
   board.append(button);
   return button;
 }
@@ -904,9 +923,10 @@ function animateEditorAbsorption(destination, captured, formationDelay, travelDu
 
 function renderMoveCount() {
   const record = bestMoves.get(activeProfile.id);
-  moveTotal.textContent = `${moves}/${moveLimit}`;
-  moveRecord.hidden = record === undefined;
-  moveRecord.textContent = record === undefined ? '' : `/${record}`;
+  moveCount.classList.toggle('labels-hidden', moves > 0);
+  moveTotal.textContent = moves;
+  moveLimitDisplay.textContent = moveLimit;
+  moveRecord.textContent = record ?? '–';
   moveRecord.title = record === undefined ? '' : format(copy.bestMoves, { moves: record });
   const movesUsed = format(copy.movesUsed, { moves, limit: moveLimit });
   moveCount.setAttribute('aria-label', moveRecord.title ? `${movesUsed}. ${moveRecord.title}` : movesUsed);
@@ -914,8 +934,8 @@ function renderMoveCount() {
 
 function render(animateNewHoles = true) {
   renderBoardHeading();
+  undoButton.hidden = lastMove === null;
   if (!playground) renderMoveCount();
-  movesLabel.classList.toggle('moves-label-hidden', moves > 0);
   const selectedTile = selected === null ? null : cells[selected];
   cells.forEach((tile, index) => {
     const button = buttons[index];
@@ -943,11 +963,7 @@ function render(animateNewHoles = true) {
     face.classList.toggle('diamond-link-right', bondingDiamond && cells[index + 1] === tile && adjacent(index, index + 1));
     face.classList.toggle('diamond-link-down', bondingDiamond && cells[index + columns] === tile && adjacent(index, index + columns));
     if (newHole && animateNewHoles && !reducedMotion.matches) {
-      const dust = document.createElement('span');
-      dust.className = 'hole-dust';
-      dust.setAttribute('aria-hidden', 'true');
-      dust.addEventListener('animationend', () => dust.remove(), { once: true });
-      button.append(dust);
+      button.dispatchEvent(new Event('hole-open', { bubbles: true }));
     }
     const label = tileLabels.get(index);
     button.setAttribute(
@@ -1181,6 +1197,7 @@ function createDomDragPreview(source) {
     drag.companionPreviews.push({ companion, offset: { x: end.x - start.x, y: end.y - start.y } });
     previewSurface.append(companion);
   }
+  if (holePlayground) return;
   drag.trail = document.createElement('div');
   drag.trail.className = 'drag-route';
   drag.trail.setAttribute('aria-hidden', 'true');
@@ -1203,8 +1220,7 @@ board.addEventListener('pointermove', (event) => {
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < rules.dragThreshold) return;
     startDrag(event);
   }
-  const target = dragTargetAtPointer(event);
-  updateDragRoute(target, event.pointerType);
+  if (!holePlayground) updateDragRoute(dragTargetAtPointer(event), event.pointerType);
   positionDragPreview(event);
 });
 
@@ -1212,7 +1228,7 @@ function finishDrag() {
   if (drag?.preview) {
     drag.preview.remove();
     for (const { companion } of drag.companionPreviews) companion.remove();
-    drag.trail.remove();
+    drag.trail?.remove();
     buttons[drag.source].classList.remove('drag-source');
     for (const button of buttons) button.classList.remove('drag-family', 'drag-in-transit');
   }
@@ -1226,6 +1242,19 @@ board.addEventListener('pointerup', (event) => {
     return;
   }
   const { source } = drag;
+  if (holePlayground) {
+    const target = dragTargetAtPointer(event);
+    finishDrag();
+    if (target !== null && cells[target] === null) {
+      cells[target] = cells[source];
+      cells[source] = null;
+      const label = tileLabels.get(source);
+      tileLabels.delete(source);
+      if (label) tileLabels.set(target, label);
+    }
+    render();
+    return;
+  }
   const target = board.classList.contains('board-editor-canvas-active')
     ? forgivingDropTarget(event)
     : dragTargetAtPointer(event);
@@ -1511,6 +1540,24 @@ showFactFontSize();
 
 const settingsDialog = document.querySelector('#settings-dialog');
 const settingsOpen = document.querySelector('#settings-open');
+const undoButton = document.querySelector('#undo-move');
+undoButton.addEventListener('click', () => {
+  if (!lastMove) return;
+  const previous = lastMove;
+  lastMove = null;
+  finishDrag();
+  hideMergeFactTooltip();
+  for (const finish of activeEffects) finish();
+  ({ cells, moves, merged, nextHole, diamondAt, diamondPosition, diamondCollected } = previous);
+  tileLabels.clear();
+  for (const [index, label] of previous.labels) tileLabels.set(index, label);
+  selected = null;
+  result = null;
+  status.textContent = copy.undone;
+  render(false);
+  saveTriplesRun();
+  settingsOpen.focus({ preventScroll: true });
+});
 const settingsClose = document.querySelector('#settings-close');
 const settingsOffscreen = 'translateY(calc(-100% - 16px))';
 let settingsEntrance;
@@ -1562,7 +1609,7 @@ groupSizeControl.addEventListener('change', () => newBoard());
 if (boardEditor) {
   document.body.classList.add('board-editor-playground');
   const title = document.getElementById('playground-style-title');
-  title.textContent = 'Board editor';
+  title.textContent = holePlayground ? 'Hole playground' : 'Board editor';
   title.hidden = false;
 }
 if (playground) {
@@ -1574,6 +1621,14 @@ if (playground) {
   shuffle.title = 'Reset board';
   const reset = document.querySelector('#playground-reset');
   reset.hidden = false;
-  reset.addEventListener('click', () => newBoard());
+  if (holePlayground) {
+    reset.textContent = 'Replay sinking';
+    const updateReplay = () => { reset.disabled = reducedMotion.matches; };
+    updateReplay();
+    reducedMotion.addEventListener('change', updateReplay);
+    reset.addEventListener('click', () => board.dispatchEvent(new Event('replay-holes')));
+  } else {
+    reset.addEventListener('click', () => newBoard());
+  }
 }
 newBoard();

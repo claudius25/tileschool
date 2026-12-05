@@ -11,6 +11,10 @@ function mountBoardEditorCanvas(board) {
 
   let frame = null;
   let eyeTimer;
+  const holeOpenTimes = new WeakMap();
+  const holeSinkDuration = 550;
+  const holeReplayDelay = 2000;
+  let holeReplayTimer;
   const sampleEyes = createBlackTileEyeAnimation();
   function invalidate() {
     frame ??= requestAnimationFrame(paint);
@@ -23,7 +27,6 @@ function mountBoardEditorCanvas(board) {
     return image;
   }
   const mainBoard = document.body.classList.contains('main-canvas-board');
-  const blockedSign = mainBoard ? loadBoardImage('xsign.png') : null;
   const gemImage = mainBoard ? loadBoardImage('gem.png') : null;
 
   function drawContainedImage(image, x, y, width, height) {
@@ -60,21 +63,41 @@ function mountBoardEditorCanvas(board) {
     }
   }
 
-  function drawDragCount() {
+  function drawRouteWithCount(trail, boardStyle) {
     if (!drag?.active || drag.preview?.parentElement !== board) return;
     const source = buttons[drag.source];
     const { x, y } = cellCenter(drag.source);
     const radius = Math.max(8, Math.min(source.offsetWidth, source.offsetHeight) * .22);
     const color = getComputedStyle(drag.preview).getPropertyValue('--tile').trim();
-    const [red, green, blue] = linearRgb(rgb(color));
-    const luminance = .2126 * red + .7152 * green + .0722 * blue;
+    const borderWidth = 2;
+    context.save();
+    // Keep the route line out of the marker's transparent center.
+    context.beginPath();
+    context.rect(0, 0, board.offsetWidth, board.offsetHeight);
+    context.moveTo(x + radius, y);
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.clip('evenodd');
+    for (const segment of trail.children) {
+      const segmentStyle = getComputedStyle(segment);
+      context.save();
+      context.translate(segment.offsetLeft, segment.offsetTop);
+      const transform = new DOMMatrixReadOnly(segmentStyle.transform);
+      context.transform(transform.a, transform.b, transform.c, transform.d, 0, 0);
+      fillTile(0, -1.5, segment.offsetWidth, 3, 1.5, color);
+      context.restore();
+    }
+    context.restore();
+
+    const fontWeight = boardStyle.getPropertyValue('--score-font-weight').trim();
+    const fontFamily = boardStyle.getPropertyValue('--score-font-family').trim();
     context.save();
     context.beginPath();
-    context.arc(x, y, radius, 0, Math.PI * 2);
-    context.fillStyle = color;
-    context.fill();
-    context.fillStyle = luminance > .18 ? '#000' : '#fff';
-    context.font = `700 ${radius * 1.15}px system-ui`;
+    context.arc(x, y, radius - borderWidth / 2, 0, Math.PI * 2);
+    context.strokeStyle = color;
+    context.lineWidth = borderWidth;
+    context.stroke();
+    context.fillStyle = '#231815';
+    context.font = `${fontWeight} ${radius * 1.15}px ${fontFamily}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(String(drag.route.length - 1), x, y);
@@ -103,6 +126,15 @@ function mountBoardEditorCanvas(board) {
     const gemSquare = gemImage && board.querySelector(':scope > .cell:is(.diamond, .gem-pickup)');
     const poweredEyes = diamondCollected && !gemSquare?.classList.contains('gem-pickup');
     const background = setting('background');
+    const holeShadowColor = setting('hole-shadow-color');
+    const holeShadowOpacity = parseFloat(setting('hole-shadow-opacity')) / 100;
+    const holeShadowDepth = parseFloat(setting('hole-shadow-depth'));
+    const holeShadowBlur = parseFloat(setting('hole-shadow-blur'));
+    const holeFloorDarkness = parseFloat(setting('hole-floor-darkness')) / 100;
+    const holeBorderThickness = parseFloat(setting('hole-border-thickness'));
+    const holeBorderOpacity = parseFloat(setting('hole-border-opacity')) / 100;
+    const holeRadius = parseFloat(setting('hole-radius'));
+    const rowOverlap = Math.max(0, -parseFloat(setting('grid-line-y')));
     const highlights = parseFloat(setting('highlight-width')) || 0;
     const selectedScale = Number(setting('selected-scale')) || 1;
     const partnerLift = parseFloat(setting('partner-lift')) || 0;
@@ -114,7 +146,8 @@ function mountBoardEditorCanvas(board) {
     const layers = Array.from(board.querySelectorAll(':scope > :is(.cell, .sliding-tile, .drag-tile, .drag-route)'),
       (element) => {
         const rect = element.getBoundingClientRect();
-        const selected = element.getAttribute('aria-pressed') === 'true';
+        const selected = element.getAttribute('aria-pressed') === 'true' ||
+          (holePlayground && element.classList.contains('drag-tile'));
         const depth = element.classList.contains('drag-route') ? -Infinity : rect.top + rect.height / 2;
         return { element, rect, depth, selected, style: getComputedStyle(element) };
       });
@@ -126,31 +159,121 @@ function mountBoardEditorCanvas(board) {
     // Keep cell backgrounds below every tile so rounded corners reveal overlapping tiles.
     for (const { element, rect, style: layerStyle } of layers) {
       if (!element.classList.contains('cell') || !Number(layerStyle.opacity)) continue;
-      fillTile(rect.left - bounds.left, rect.top - bounds.top, rect.width, rect.height, 0,
-        element.classList.contains('hole') && !blockedSign?.naturalWidth ? '#080a10' : background);
+      const x = rect.left - bounds.left;
+      const y = rect.top - bounds.top;
+      fillTile(x, y, rect.width, rect.height, 0, background);
+    }
+
+    const holeRects = new Map(layers
+      .filter(({ element, rect, style }) =>
+        element.classList.contains('hole') && rect.width && rect.height && Number(style.opacity))
+      .map(({ element, rect }) => [element, rect]));
+    const holeRuns = new Map();
+    const holeProgress = (button) => {
+      const start = holeOpenTimes.get(button);
+      if (start === undefined || reducedMotion.matches) return 1;
+      return Math.min(1, Math.max(0, (now - start) / holeSinkDuration));
+    };
+    for (let index = 0; index < buttons.length; index++) {
+      const rect = holeRects.get(buttons[index]);
+      if (!rect) continue;
+      const start = index;
+      const rowEnd = index + columns - index % columns;
+      let progress = holeProgress(buttons[index]);
+      while (index + 1 < rowEnd && holeRects.has(buttons[index + 1])) {
+        index++;
+        progress = Math.min(progress, holeProgress(buttons[index]));
+      }
+      holeRuns.set(start, { rect, right: holeRects.get(buttons[index]).right, length: index - start + 1, progress });
+    }
+
+    for (const [index, { rect, right, length, progress: initialProgress }] of holeRuns) {
+      let bottom = rect.bottom;
+      let progress = initialProgress;
+      let nextRow = index + columns;
+      for (; holeRuns.get(nextRow)?.length === length; nextRow += columns) {
+        const run = holeRuns.get(nextRow);
+        bottom = run.rect.bottom;
+        progress = Math.min(progress, run.progress);
+        holeRuns.delete(nextRow);
+      }
+      const lowerRun = holeRuns.get(nextRow);
+      const step = lowerRun && lowerRun.length < length
+        ? { x: lowerRun.right - bounds.left, y: bottom - bounds.top }
+        : null;
+      if (step) {
+        bottom = lowerRun.rect.bottom;
+        progress = Math.min(progress, lowerRun.progress);
+        holeRuns.delete(nextRow);
+      }
+      if (progress < 1 && holeReplayTimer === undefined) invalidate();
+      const depth = progress * progress * (3 - 2 * progress);
+      const x = rect.left - bounds.left;
+      const y = rect.top - bounds.top;
+      const width = right - rect.left;
+      const topInset = rowOverlap + 2;
+      const height = bottom - rect.top - topInset;
+      if (height <= 0) continue;
+      const top = y + topInset;
+      const bottomY = top + height;
+      context.beginPath();
+      if (step) {
+        const rightX = x + width;
+        const radius = Math.max(0, Math.min(holeRadius, (step.x - x) / 2,
+          (rightX - step.x) / 2, (step.y - top) / 2, (bottomY - step.y) / 2));
+        context.moveTo(x, top + radius);
+        context.arcTo(x, top, rightX, top, radius);
+        context.arcTo(rightX, top, rightX, step.y, radius);
+        context.arcTo(rightX, step.y, step.x, step.y, radius);
+        context.arcTo(step.x, step.y, step.x, bottomY, radius);
+        context.arcTo(step.x, bottomY, x, bottomY, radius);
+        context.arcTo(x, bottomY, x, top, radius);
+        context.closePath();
+      } else {
+        context.roundRect(x, top, width, height, holeRadius);
+      }
+      context.save();
+      context.clip();
+      context.fillStyle = background;
+      context.fillRect(x, top, width, height);
+      const bandHeight = Math.min(holeShadowDepth, height) * depth;
+      const bandBottom = top + bandHeight;
+      context.fillStyle = '#000';
+      context.globalAlpha = holeFloorDarkness * depth;
+      context.fillRect(x, bandBottom, width, height - bandHeight);
+
+      context.fillStyle = holeShadowColor;
+      context.globalAlpha = holeShadowOpacity;
+      context.fillRect(x, top, width, bandHeight);
+
+      const fadeHeight = Math.min(holeShadowBlur * depth, height - bandHeight);
+      if (fadeHeight > 0) {
+        const fade = context.createLinearGradient(x, bandBottom, x, bandBottom + fadeHeight);
+        fade.addColorStop(0, holeShadowColor);
+        fade.addColorStop(1, 'transparent');
+        context.fillStyle = fade;
+        context.globalAlpha = holeShadowOpacity * .25;
+        context.fillRect(x, bandBottom, width, fadeHeight);
+      }
+      context.fillStyle = holeShadowColor;
+      context.globalAlpha = holeBorderOpacity * depth;
+      const thickness = Math.min(holeBorderThickness, height) * depth;
+      if (step) {
+        context.fillRect(step.x, step.y - thickness, x + width - step.x, thickness);
+      }
+      context.fillRect(x, bottomY - thickness, step ? step.x - x : width, thickness);
+      context.restore();
     }
 
     for (const { element, rect, selected, style: layerStyle } of layers) {
       if (element.classList.contains('drag-route')) {
-        for (const segment of element.children) {
-          const segmentStyle = getComputedStyle(segment);
-          context.save();
-          context.translate(segment.offsetLeft, segment.offsetTop);
-          const transform = new DOMMatrixReadOnly(segmentStyle.transform);
-          context.transform(transform.a, transform.b, transform.c, transform.d, 0, 0);
-          fillTile(0, -1.5, segment.offsetWidth, 3, 1.5, segmentStyle.backgroundColor);
-          context.restore();
-        }
-        drawDragCount();
+        drawRouteWithCount(element, style);
         continue;
       }
 
       const x = rect.left - bounds.left;
       const y = rect.top - bounds.top;
       const isCell = element.classList.contains('cell');
-      if (element.classList.contains('hole') && blockedSign?.naturalWidth) {
-        drawContainedImage(blockedSign, x, y, rect.width, rect.height);
-      }
       if (!element.matches('.empty, .hole')) {
         const face = isCell ? element.firstElementChild : element;
         const faceStyle = isCell ? getComputedStyle(face) : layerStyle;
@@ -249,9 +372,26 @@ function mountBoardEditorCanvas(board) {
   observer.observe(board, { subtree: true, childList: true, attributes: true });
   observer.observe(document.body, { attributes: true });
   new ResizeObserver(invalidate).observe(board);
+  board.addEventListener('hole-open', (event) => {
+    holeOpenTimes.set(event.target, performance.now());
+    invalidate();
+  });
+  board.addEventListener('replay-holes', () => {
+    clearTimeout(holeReplayTimer);
+    const holes = buttons.filter((button) => button.classList.contains('hole'));
+    for (const button of holes) holeOpenTimes.set(button, Infinity);
+    holeReplayTimer = setTimeout(() => {
+      holeReplayTimer = undefined;
+      const start = performance.now();
+      for (const button of holes) holeOpenTimes.set(button, start);
+      invalidate();
+    }, holeReplayDelay);
+    invalidate();
+  });
   board.addEventListener('load', invalidate, true);
   board.addEventListener('focusin', invalidate);
   board.addEventListener('focusout', invalidate);
+  document.fonts.addEventListener('loadingdone', invalidate);
   window.addEventListener('resize', invalidate);
   reducedMotion.addEventListener('change', invalidate);
   invalidate();

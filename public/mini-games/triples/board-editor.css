@@ -6,6 +6,14 @@
   --editor-tile-width: 56px;
   --editor-tile-height: 80px;
   --editor-tile-radius: 9px;
+  --editor-hole-shadow-color: #23190f;
+  --editor-hole-shadow-opacity: 48%;
+  --editor-hole-shadow-depth: 8px;
+  --editor-hole-shadow-blur: 14px;
+  --editor-hole-floor-darkness: 12%;
+  --editor-hole-border-thickness: 2px;
+  --editor-hole-border-opacity: 5%;
+  --editor-hole-radius: 4px;
   --editor-dark-tile-highlight: #ffffff;
   --editor-selected-scale: 1.5;
   --editor-partner-lift: 8px;
@@ -36,35 +44,6 @@
   --main-board-height-limited-width: calc(var(--main-board-fit-height) * 56 / 80);
   --main-board-cell-width: min(var(--main-board-fit-width),
     var(--main-board-height-limited-width), var(--main-board-tile-width));
-}
-.main-canvas-board .toolbar {
-  width: calc(var(--columns) * var(--main-board-cell-width)
-    + (var(--columns) + 1) * var(--editor-grid-line-x));
-  padding-inline-end: var(--editor-grid-line-x);
-  margin-bottom: 4px;
-  position: relative;
-  z-index: 1;
-  translate: 0 var(--editor-canvas-gutter);
-}
-.main-canvas-board .move-counter {
-  inline-size: calc(2 * var(--main-board-cell-width) + var(--editor-grid-line-x));
-  container: move-counter / inline-size;
-  grid-template-columns: minmax(0, 1fr);
-}
-.main-canvas-board .move-count {
-  min-inline-size: 0;
-  inline-size: 100%;
-  justify-self: end;
-  padding-inline: clamp(3px, 5cqi, 10px);
-}
-@container move-counter (width < 104px) {
-  .main-canvas-board .move-count {
-    inline-size: calc(150% + var(--editor-grid-line-x) / 2);
-  }
-  .main-canvas-board .move-counter label {
-    max-inline-size: calc(150% + var(--editor-grid-line-x) / 2);
-    inline-size: max-content;
-  }
 }
 .main-canvas-board .intro {
   --tile-lift: 0px;
@@ -133,11 +112,10 @@
 .main-canvas-board #intro-skip {
   color: var(--page-background);
 }
-.main-canvas-board #organ-fact,
-.main-canvas-board .move-counter label {
+.main-canvas-board #organ-fact {
   color: #2c2723;
 }
-.main-canvas-board #settings-open {
+.main-canvas-board :is(#settings-open, #undo-move) {
   border: 0;
   background: transparent;
   color: var(--page-background);
@@ -237,10 +215,16 @@
   font: 650 clamp(1.13rem, 3.2vw, 1.55rem)/1.2 var(--ui-font);
 }
 .board-editor-playground .toolbar {
+  order: 0;
   grid-area: title;
   justify-self: end;
   width: auto;
   padding: 0;
+}
+.board-editor-playground #undo-move {
+  position: fixed;
+  inset-block-start: 52px;
+  inset-inline-end: 8px;
 }
 .board-editor-playground #playground-reset {
   background: #252b3a;

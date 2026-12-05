@@ -6,6 +6,7 @@ const SKIP_INTRO_THRESHOLD = 5;
 const RUN_KEY = 'triples.activeRun.v1';
 const BEST_MOVES_KEY = 'triples.bestMoves.v1';
 const EDITOR_KEY = 'triples.boardEditor.v1';
+const HOLE_EDITOR_KEY = EDITOR_KEY + '.holes';
 let initialFrameLoad = true;
 
 @Component({
@@ -36,12 +37,16 @@ let initialFrameLoad = true;
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
   private readonly pagePath = window.location.pathname.replace(/\/$/, '');
-  private readonly boardEditor = this.pagePath === '/playground4';
+  private readonly holePlayground = this.pagePath === '/playground2';
+  private readonly boardEditor = this.holePlayground || this.pagePath === '/playground' || this.pagePath === '/playground4';
+  private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY : EDITOR_KEY;
   private readonly colorPlayground = this.pagePath === '/colorplayground';
   protected readonly gameTitle = this.colorPlayground ? 'Color Playground'
+    : this.holePlayground ? 'Hole Playground'
     : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
     this.colorPlayground ? '/mini-games/triples/colorplayground.html'
+      : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
       : this.boardEditor ? '/mini-games/triples/index.html?playground=board-editor'
       : this.mainGameUrl(),
   );
@@ -57,7 +62,7 @@ export class TriplesPage {
     if (this.boardEditor) {
       let snapshot: string | null = null;
       try {
-        snapshot = localStorage.getItem(EDITOR_KEY);
+        snapshot = localStorage.getItem(this.editorKey);
       } catch {
         // Storage may be disabled.
       }
@@ -74,6 +79,7 @@ export class TriplesPage {
     initialFrameLoad = false;
     let snapshot: string | null = null;
     let bestMoves: string | null = null;
+    let holeAppearance: string | null = null;
     try {
       snapshot = sessionStorage.getItem(RUN_KEY);
     } catch {
@@ -81,11 +87,12 @@ export class TriplesPage {
     }
     try {
       bestMoves = localStorage.getItem(BEST_MOVES_KEY);
+      holeAppearance = localStorage.getItem(HOLE_EDITOR_KEY);
     } catch {
       // Play remains available without saved records.
     }
     this.gameFrame()?.nativeElement.contentWindow?.postMessage(
-      { type: 'triples:restore-run', snapshot, freshBoard, bestMoves }, '*',
+      { type: 'triples:restore-run', snapshot, freshBoard, bestMoves, holeAppearance }, '*',
     );
   }
 
@@ -96,7 +103,7 @@ export class TriplesPage {
       if (event.data?.type === 'triples:save-editor' &&
           typeof event.data.snapshot === 'string' && event.data.snapshot.length < 4096) {
         try {
-          localStorage.setItem(EDITOR_KEY, event.data.snapshot);
+          localStorage.setItem(this.editorKey, event.data.snapshot);
         } catch {
           // The editor still works when storage is unavailable.
         }

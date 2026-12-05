@@ -15,7 +15,6 @@ const TRIPLES_SETTINGS = {
   },
   copy: {
     title: "Slide & Match: Triples",
-    moveLabel: "Moves made/record",
     movesUsed: "{moves} of {limit} moves used",
     bestMoves: "Personal best of {moves} moves",
     newBoard: "New board",
@@ -33,6 +32,7 @@ const TRIPLES_SETTINGS = {
     lossTitle: "YOU LOST",
     merged: "Group merged.",
     moved: "Tile moved.",
+    undone: "Last move undone.",
     grayMoved: "Black tile absorbed a gray tile for {cost} extra moves.",
     grayChain: "Black tile absorbed {count} gray tiles for {cost} extra moves.",
     loss: "You reached {limit} moves. You lost! Choose New board to try again.",
@@ -55,7 +55,7 @@ const TRIPLES_SETTINGS = {
   difficulty: {
     initialIndex: 2,
     levels: [
-      { id: "easy", label: "Easy", size: 5, moveLimit: 70 },
+      { id: "easy", label: "Easy", size: 5, moveLimit: 70, holeMilestones: [30] },
       {
         id: "regular",
         label: "Regular",

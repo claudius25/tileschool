@@ -1,5 +1,43 @@
 'use strict';
 
+const holeAppearanceKey = 'triples.boardEditor.v1.holes';
+const holeColorProperty = '--editor-hole-shadow-color';
+const holeSliders = [
+  ['Hole corner radius', '--editor-hole-radius', 0, 56, 4],
+  ['Shadow opacity', '--editor-hole-shadow-opacity', 0, 100, 48, '%'],
+  ['Top band height', '--editor-hole-shadow-depth', 1, 80, 8],
+  ['Top band edge fade', '--editor-hole-shadow-blur', 0, 30, 14],
+  ['Floor darkness', '--editor-hole-floor-darkness', 0, 100, 12, '%'],
+  ['Bottom border thickness', '--editor-hole-border-thickness', 0, 16, 2],
+  ['Bottom border opacity', '--editor-hole-border-opacity', 0, 100, 5, '%'],
+];
+
+function parseAppearance(snapshot) {
+  if (typeof snapshot !== 'string' || snapshot.length >= 4096) return null;
+  try {
+    const settings = JSON.parse(snapshot);
+    return settings && typeof settings === 'object' ? settings : null;
+  } catch {
+    return null;
+  }
+}
+
+function restoreHoleAppearance(snapshot) {
+  const settings = parseAppearance(snapshot);
+  if (!settings) return;
+  const style = document.body.style;
+  const color = settings[holeColorProperty];
+  if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) {
+    style.setProperty(holeColorProperty, color);
+  }
+  for (const [, property, min, max, , unit = 'px'] of holeSliders) {
+    const value = settings[property];
+    if (Number.isInteger(value) && value >= min && value <= max) {
+      style.setProperty(property, value + unit);
+    }
+  }
+}
+
 function applyBoardColor(property, color, tileColor, highlightColor) {
   const style = document.body.style;
   style.setProperty(property, color);
@@ -28,12 +66,25 @@ if (!boardEditor) {
   families.forEach(({ tileColor, canvasHighlight }, index) => {
     applyBoardColor('--editor-family-' + (index + 1), tileColor, true, canvasHighlight);
   });
+  if (window.parent !== window) {
+    window.addEventListener('message', (event) => {
+      if (event.source === window.parent && event.data?.type === 'triples:restore-run') {
+        restoreHoleAppearance(event.data.holeAppearance);
+      }
+    });
+  } else {
+    try {
+      restoreHoleAppearance(localStorage.getItem(holeAppearanceKey));
+    } catch {
+      // Use defaults when storage is unavailable.
+    }
+  }
   mountBoardEditorCanvas(board);
 }
 
 if (boardEditor) {
   const editorStyle = document.body.style;
-  const storageKey = 'triples.boardEditor.v1';
+  const storageKey = holePlayground ? holeAppearanceKey : 'triples.boardEditor.v1';
   const controlsByKey = new Map();
 
   function saveAppearance() {
@@ -52,14 +103,8 @@ if (boardEditor) {
   }
 
   function restoreAppearance(snapshot) {
-    if (typeof snapshot !== 'string' || snapshot.length >= 4096) return;
-    let settings;
-    try {
-      settings = JSON.parse(snapshot);
-    } catch {
-      return;
-    }
-    if (!settings || typeof settings !== 'object') return;
+    const settings = parseAppearance(snapshot);
+    if (!settings) return;
     settings['--editor-grid-line-x'] ??= settings['--editor-grid-line'];
     settings['--editor-grid-line-y'] ??= settings['--editor-grid-line'];
     for (const [key, control] of controlsByKey) control.restore(settings[key]);
@@ -108,7 +153,7 @@ if (boardEditor) {
     return picker;
   }
 
-  function addSlider(section, title, property, min, max, initial) {
+  function addSlider(section, title, property, min, max, initial, unit = 'px') {
     const field = document.createElement('div');
     field.className = 'board-editor-slider';
     const heading = document.createElement('label');
@@ -139,8 +184,8 @@ if (boardEditor) {
     function apply() {
       cancelDrag();
       for (const finish of activeEffects) finish();
-      const measurement = slider.value + ' px';
-      editorStyle.setProperty(property, slider.value + 'px');
+      const measurement = slider.value + (unit === '%' ? '%' : ' ' + unit);
+      editorStyle.setProperty(property, slider.value + unit);
       value.value = measurement;
       slider.setAttribute('aria-valuetext', measurement);
       minus.disabled = slider.valueAsNumber <= min;
@@ -199,34 +244,44 @@ if (boardEditor) {
     apply(initial);
   }
 
-  const dimensions = addSection('Board appearance', 'board-editor-dimensions');
-  addColor(dimensions, 'Background', '--editor-background', '#d1c2ae');
-  addColor(dimensions, 'Grid lines', '--editor-grid-color', '#d1c2ae');
-  addSlider(dimensions, 'Grid line thickness (X)', '--editor-grid-line-x', -16, 16, 2);
-  addSlider(dimensions, 'Grid line thickness (Y)', '--editor-grid-line-y', -16, 16, -13);
-  const manualHighlight = addColor(dimensions, 'Highlight border color', '--editor-highlight-color', '#202432');
-  const manualDarkHighlight = addColor(dimensions, 'Dark tile highlight color', '--editor-dark-tile-highlight', '#ffffff');
-  addToggle(dimensions, 'Automatic highlight colors', 'automaticHighlights', false, (enabled) => {
-    document.body.classList.toggle('board-editor-auto-highlights', enabled);
-    manualHighlight.disabled = enabled;
-    manualDarkHighlight.disabled = enabled;
-  });
-  addSlider(dimensions, 'Highlight border thickness', '--editor-highlight-width', 0, 12, 1);
-  addSlider(dimensions, 'Tile width', '--editor-tile-width', 24, 112, 56);
-  addSlider(dimensions, 'Tile height', '--editor-tile-height', 24, 112, 80);
-  addSlider(dimensions, 'Tile border radius', '--editor-tile-radius', 0, 56, 9);
+  if (!holePlayground) {
+    const dimensions = addSection('Board appearance', 'board-editor-dimensions');
+    addColor(dimensions, 'Background', '--editor-background', '#d1c2ae');
+    addColor(dimensions, 'Grid lines', '--editor-grid-color', '#d1c2ae');
+    addSlider(dimensions, 'Grid line thickness (X)', '--editor-grid-line-x', -16, 16, 2);
+    addSlider(dimensions, 'Grid line thickness (Y)', '--editor-grid-line-y', -16, 16, -13);
+    const manualHighlight = addColor(dimensions, 'Highlight border color', '--editor-highlight-color', '#202432');
+    const manualDarkHighlight = addColor(dimensions, 'Dark tile highlight color', '--editor-dark-tile-highlight', '#ffffff');
+    addToggle(dimensions, 'Automatic highlight colors', 'automaticHighlights', false, (enabled) => {
+      document.body.classList.toggle('board-editor-auto-highlights', enabled);
+      manualHighlight.disabled = enabled;
+      manualDarkHighlight.disabled = enabled;
+    });
+    addSlider(dimensions, 'Highlight border thickness', '--editor-highlight-width', 0, 12, 1);
+    addSlider(dimensions, 'Tile width', '--editor-tile-width', 24, 112, 56);
+    addSlider(dimensions, 'Tile height', '--editor-tile-height', 24, 112, 80);
+    addSlider(dimensions, 'Tile border radius', '--editor-tile-radius', 0, 56, 9);
 
-  addToggle(dimensions, 'Show picture tile colors', 'showPictureTileColors', true, (visible) => {
-    document.body.classList.toggle('board-editor-picture-tile-colors', visible);
-  });
+    addToggle(dimensions, 'Show picture tile colors', 'showPictureTileColors', true, (visible) => {
+      document.body.classList.toggle('board-editor-picture-tile-colors', visible);
+    });
+  }
 
-  const palette = addSection('Tile colors', 'board-editor-palette');
-  addColor(palette, 'Black tile', '--editor-black', specialTiles.black.canvasColor, true);
-  addColor(palette, 'Fixed gray tiles', '--editor-gray', specialTiles.fixed.canvasColor, true);
-  families.forEach(({ tileColor, canvasHighlight }, index) => {
-    addColor(palette, familyDisplayName(index), '--editor-family-' + (index + 1),
-      tileColor, true, canvasHighlight);
-  });
+  const hole = addSection('Hole shadow', 'board-editor-dimensions');
+  addColor(hole, 'Shadow color', holeColorProperty, '#23190f');
+  for (const slider of holeSliders) addSlider(hole, ...slider);
+
+  if (holePlayground) {
+    document.body.classList.add('board-editor-picture-tile-colors');
+  } else {
+    const palette = addSection('Tile colors', 'board-editor-palette');
+    addColor(palette, 'Black tile', '--editor-black', specialTiles.black.canvasColor, true);
+    addColor(palette, 'Fixed gray tiles', '--editor-gray', specialTiles.fixed.canvasColor, true);
+    families.forEach(({ tileColor, canvasHighlight }, index) => {
+      addColor(palette, familyDisplayName(index), '--editor-family-' + (index + 1),
+        tileColor, true, canvasHighlight);
+    });
+  }
 
   if (window.parent !== window) {
     window.addEventListener('message', (event) => {

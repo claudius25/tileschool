@@ -2,6 +2,8 @@
   box-sizing: border-box;
 }
 body {
+  --score-font-family: 'Quicksand', var(--ui-font);
+  --score-font-weight: 300;
   margin: 0;
   padding: var(--page-padding-block) var(--page-padding-inline);
   min-height: 100vh;
@@ -20,7 +22,7 @@ main {
   /* A raised face must clear the sidewall of the tile in the row above. */
   --board-row-gap: calc(max(var(--board-gap), var(--tile-lift) + var(--tile-depth) + 3px) + 8px);
   --board-top-padding: max(var(--board-padding), calc(var(--selected-tile-lift) + 3px));
-  --toolbar-space: calc(var(--ui-font-size) * (var(--ui-line-height) + .75) + 22px);
+  --toolbar-space: 60px;
   /* Leave room for the fact and counter, accounting for the taller row gaps. */
   --board-width-limit: calc(
     (100dvh - 2 * var(--page-padding-block) - var(--fact-space) - var(--toolbar-space)
@@ -243,16 +245,13 @@ button {
   cursor: pointer;
 }
 .toolbar {
+  position: relative;
+  order: -1;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 8px;
-  margin-bottom: 10px;
-  padding-inline-end: 4px;
-}
-.move-counter {
-  display: grid;
-  justify-items: end;
-  gap: 2px;
+  width: 100%;
+  margin-bottom: 8px;
 }
 .move-counter[hidden] {
   display: none;
@@ -264,50 +263,52 @@ button {
   color: inherit;
   background: transparent;
 }
-.move-counter label {
-  position: relative;
-  z-index: 1;
-  color: var(--text-muted);
-  font-size: 0.65em;
-  line-height: 1;
-  text-align: end;
+.move-count {
+  display: grid;
+  grid-template-columns: 3.2ch auto 3.2ch auto 3.2ch;
+  align-items: baseline;
+  column-gap: clamp(2px, 1vw, 6px);
+  padding-block-start: 4px;
+  color: #231815;
+  font: var(--score-font-weight) 32px/1.1 var(--score-font-family);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
-.moves-label-hidden {
+.move-stat {
+  display: grid;
+  gap: 2px;
+}
+.move-stat:has(> #move-total) {
+  text-align: right;
+}
+.move-stat:has(> #move-record) {
+  text-align: left;
+}
+.move-divider {
+  color: #8c7d6a;
+  font-size: 24px;
+}
+.move-label {
+  color: #4a3b2f;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.move-count.labels-hidden .move-label {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .moves-label-leaving.moves-label-hidden {
-    animation: moves-label-slide 1000ms ease-in-out both;
+  .move-label {
+    transition: opacity 400ms ease-out;
   }
 }
-@keyframes moves-label-slide {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(calc(50% + var(--ui-font-size) * var(--ui-line-height) / 2 + 7px));
-    opacity: 0;
-  }
-}
-.move-count {
-  position: relative;
-  z-index: 2;
-  justify-self: stretch;
-  min-inline-size: 88px;
-  padding: 4px 10px;
-  border: 1px solid var(--empty-tile-border);
+body:not(.main-canvas-board) .move-count {
+  padding-inline: 8px;
   border-radius: 8px;
-  background: var(--page-background);
-  text-align: end;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  background: #d1c2ae;
 }
-#move-record {
-  color: #38e877;
-  font-size: max(.65em, 10px);
-}
-#settings-open,
+:is(#settings-open, #undo-move),
 .settings-dialog button,
 #intro-skip {
   font: inherit;
@@ -324,20 +325,23 @@ button {
   font-weight: 400;
   font-family: 'Chango', var(--ui-font);
 }
-#settings-open {
+:is(#settings-open, #undo-move) {
   border: 1px solid var(--page-background);
   background: var(--page-background);
 }
-#settings-open {
-  position: fixed;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
+:is(#settings-open, #undo-move) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
   z-index: 4;
   width: 44px;
   height: 44px;
   padding: 0;
   font-size: 1.45rem;
   line-height: 1;
+}
+#undo-move {
+  inset-block-start: 44px;
 }
 .settings-dialog {
   position: fixed;
@@ -386,10 +390,10 @@ button {
 #board {
   flex: none;
   align-self: center;
-  width: 100%;
-  width: min(100%, max(9rem, var(--board-width-limit)));
 }
 #board {
+  width: 100%;
+  width: min(100%, max(9rem, var(--board-width-limit)));
   position: relative;
   touch-action: none;
   user-select: none;
@@ -434,11 +438,9 @@ button {
   visibility: hidden;
 }
 .cell.hole {
-  scale: 1.08;
-  border-radius: 4px;
-  border-color: var(--empty-tile-border);
-  background: #080a10;
-  box-shadow: inset 0 4px 9px rgb(0 0 0 / 85%);
+  border-radius: 0;
+  background: var(--board-background);
+  box-shadow: inset 2px 6px 10px rgb(0 0 0 / 65%), inset 0 -1px 2px rgb(255 255 255 / 16%);
   cursor: default;
 }
 .cell.hole .tile-face {
@@ -469,28 +471,6 @@ button {
 .cell.powered-black > .black-piece {
   --glow-color: #ffce62;
   --glow: 75%;
-}
-.hole-dust {
-  position: absolute;
-  inset: -8%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 36%, #ffdf83 1px, transparent 3px),
-    radial-gradient(circle at 28% 18%, #fff1b0 1px, transparent 3px),
-    radial-gradient(circle at 47% 30%, #e49f36 1px, transparent 3px),
-    radial-gradient(circle at 72% 12%, #ffd16a 1px, transparent 3px),
-    radial-gradient(circle at 86% 38%, #fff1b0 1px, transparent 3px),
-    radial-gradient(circle at 58% 57%, #ffd16a 1px, transparent 4px),
-    radial-gradient(circle at 25% 65%, #e49f36 1px, transparent 3px),
-    radial-gradient(circle at 80% 76%, #ffdf83 1px, transparent 3px),
-    radial-gradient(circle at 42% 84%, #fff1b0 1px, transparent 3px),
-    radial-gradient(ellipse at center, rgb(241 173 64 / 42%), transparent 65%);
-  animation: hole-dust-burst 1300ms ease-out both;
-}
-@keyframes hole-dust-burst {
-  from { opacity: 0; transform: scale(0.35); }
-  22% { opacity: 1; }
-  to { opacity: 0; transform: translateY(-12%) scale(1.45); }
 }
 :is(.tile-face, .drag-tile, .sliding-tile) {
   isolation: isolate;
@@ -573,8 +553,7 @@ button {
   translate: 0 -50%;
   transform-origin: left center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--route-color), white 45%);
-  box-shadow: 0 0 8px var(--route-color);
+  background: var(--route-color);
 }
 .drag-tile {
   --lift: var(--tile-lift);
