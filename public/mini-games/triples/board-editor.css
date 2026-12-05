@@ -2,7 +2,7 @@
   --editor-background: #d1c2ae;
   --editor-grid-color: #d1c2ae;
   --editor-grid-line-x: 2px;
-  --editor-grid-line-y: -13px;
+  --editor-grid-line-y: var(--editor-grid-line-x);
   --editor-tile-width: 56px;
   --editor-tile-height: 80px;
   --editor-tile-radius: 9px;
@@ -16,7 +16,7 @@
   --editor-hole-radius: 4px;
   --editor-dark-tile-highlight: #ffffff;
   --editor-selected-scale: 1.5;
-  --editor-partner-lift: 8px;
+  --editor-partner-scale: 1.15;
   --editor-canvas-gutter: calc(40px + 2.13 * var(--editor-highlight-width, 1px));
 }
 
@@ -37,10 +37,12 @@
     - var(--editor-grid-line-x) * (var(--columns) + 1)) / var(--columns));
   --main-board-fit-height: calc((100dvh - var(--page-padding-block)
     - var(--main-page-bottom-padding, var(--page-padding-block))
-    - var(--fact-space) - var(--toolbar-space) - 16px - var(--editor-canvas-gutter)
+    - var(--fact-space) - var(--toolbar-space) - var(--match-fact-space) - 16px
+    - var(--main-board-top-clearance, var(--editor-canvas-gutter))
     - var(--main-board-bottom-clearance, var(--editor-canvas-gutter))
     - var(--editor-grid-line-y) * (var(--rows) - 1)
-    - 2 * max(0px, var(--editor-grid-line-y))) / (var(--rows) + var(--main-board-bottom-overhang, 0)));
+    - 2 * max(0px, var(--editor-grid-line-y)))
+    / (var(--rows) + var(--main-board-top-overhang, 0) + var(--main-board-bottom-overhang, 0)));
   --main-board-height-limited-width: calc(var(--main-board-fit-height) * 56 / 80);
   --main-board-cell-width: min(var(--main-board-fit-width),
     var(--main-board-height-limited-width), var(--main-board-tile-width));
@@ -79,10 +81,10 @@
 }
 .main-canvas-board .intro-board.practicing > #intro-source,
 .main-canvas-board .intro-board > .sliding-tile {
-  z-index: 6;
+  z-index: 7;
 }
 .main-canvas-board .intro-gesture {
-  z-index: 7;
+  z-index: 8;
 }
 .main-canvas-board .intro-board > .cell::before,
 .main-canvas-board .intro-board .tile-body,
@@ -95,11 +97,14 @@
 .main-canvas-board .intro-board:not(.practicing, .matched) #intro-source[aria-pressed='true'] > .tile-face {
   scale: var(--editor-selected-scale);
 }
+.main-canvas-board .intro-board:not(.practicing, .matched) #intro-source[aria-pressed='true'] {
+  z-index: 7;
+}
 .main-canvas-board .intro-board:is(.has-selection, .practicing):not(.matched) > .intro-partner:not(.intro-gray) {
-  z-index: calc(var(--intro-row) + 2);
+  z-index: 6;
 }
 .main-canvas-board .intro-board:is(.has-selection, .practicing):not(.matched) > .intro-partner:not(.intro-gray) > .tile-face {
-  translate: 0 calc(-1 * var(--editor-partner-lift));
+  scale: var(--editor-partner-scale);
 }
 .main-canvas-board .intro-board .tile-top {
   background: var(--tile);
@@ -128,6 +133,12 @@
 .main-canvas-board #board {
   --editor-tile-width: var(--main-board-cell-width);
   --editor-tile-height: calc(var(--editor-tile-width) * 80 / 56);
+}
+.main-canvas-board.canvas-only-board #board {
+  display: block;
+  width: calc(var(--columns) * var(--editor-tile-width) + (var(--columns) + 1) * var(--editor-grid-line-x));
+  height: calc(var(--rows) * var(--editor-tile-height) + (var(--rows) + 1) * var(--editor-grid-line-y));
+  padding: 0;
 }
 
 @media (max-width: 600px) {
@@ -164,19 +175,59 @@
   .main-canvas-board main {
     --main-board-bottom-clearance: calc(2px + var(--editor-highlight-width, 1px) * var(--editor-selected-scale));
     --main-board-bottom-overhang: calc((var(--editor-selected-scale) - 1) / 2);
+    --main-board-bottom-padding: calc(var(--main-board-bottom-clearance)
+      + var(--main-board-cell-width) * 80 / 56 * var(--main-board-bottom-overhang));
     --main-board-cell-width: min(var(--main-board-fit-width), var(--main-board-height-limited-width));
+  }
+  .main-canvas-board main:is([data-difficulty='impossible-mixed'], [data-difficulty='insane']) {
+    --main-board-top-clearance: var(--main-board-bottom-clearance);
+    --main-board-top-overhang: var(--main-board-bottom-overhang);
   }
   .main-canvas-board main:has(> #organ-fact.game-result) {
     --fact-space: 2rem;
   }
   .main-canvas-board .board-editor-viewport {
     overflow: clip;
-    padding-block-end: calc(var(--main-board-bottom-clearance)
-      + var(--main-board-cell-width) * 80 / 56 * var(--main-board-bottom-overhang));
+    padding-block-end: var(--main-board-bottom-padding);
+  }
+  .main-canvas-board main:is([data-difficulty='impossible-mixed'], [data-difficulty='insane']) .board-editor-viewport {
+    padding-block-start: var(--main-board-bottom-padding);
   }
   .main-canvas-board #organ-fact {
     flex-grow: 0;
     padding-block: 0;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .main-canvas-board:has(> main:not([hidden])) {
+    --main-page-bottom-padding: 6px;
+    padding-block-end: var(--main-page-bottom-padding);
+  }
+  .main-canvas-board main {
+    --toolbar-space: 54px;
+    --portrait-fact-minimum: 42px;
+    --portrait-board-clearance: calc(2px + var(--editor-highlight-width, 1px) * var(--editor-selected-scale));
+    --portrait-board-overhang: calc(var(--editor-selected-scale) - 1);
+    --portrait-board-rows: calc(var(--rows) + var(--portrait-board-overhang));
+    --portrait-board-budget: calc(100dvh - var(--page-padding-block) - var(--main-page-bottom-padding)
+      - var(--toolbar-space) - var(--fact-space) - var(--match-fact-margin)
+      - 2 * var(--portrait-board-clearance) - (var(--rows) + 1) * var(--editor-grid-line-y));
+    /* Fit the grid with only the minimum fact space reserved, then give spare height back to the fact. */
+    --main-board-height-limited-width: calc((var(--portrait-board-budget) - var(--portrait-fact-minimum))
+      / var(--portrait-board-rows) * 56 / 80);
+    --match-fact-height: clamp(var(--portrait-fact-minimum),
+      var(--portrait-board-budget) - var(--main-board-cell-width) * 80 / 56 * var(--portrait-board-rows),
+      89.1px);
+  }
+  .main-canvas-board .toolbar {
+    flex-basis: var(--toolbar-space);
+  }
+  .main-canvas-board .board-editor-viewport,
+  .main-canvas-board main:is([data-difficulty='impossible-mixed'], [data-difficulty='insane']) .board-editor-viewport {
+    flex: none;
+    padding-block: calc(var(--portrait-board-clearance)
+      + var(--main-board-cell-width) * 80 / 56 * var(--portrait-board-overhang) / 2);
   }
 }
 
@@ -198,6 +249,7 @@
   width: min(100%, 1010px);
 }
 .board-editor-playground main::after,
+.board-editor-playground .match-fact,
 .board-editor-playground #settings-open {
   display: none;
 }
@@ -216,6 +268,7 @@
 }
 .board-editor-playground .toolbar {
   order: 0;
+  display: flex;
   grid-area: title;
   justify-self: end;
   width: auto;
@@ -288,11 +341,14 @@
 .canvas-board #board .cell:not(.fixed) > .tile-face {
   scale: none;
 }
-.canvas-board #board > .cell:is(.partner, [aria-pressed='true']) {
-  z-index: calc(2 * var(--editor-row, 0) + 2);
+.canvas-board #board > .cell:is(.partner, .drag-family) {
+  z-index: var(--editor-overlay-layer);
 }
-.canvas-board #board > .cell.partner > .tile-face {
-  translate: 0 calc(-1 * var(--editor-partner-lift));
+.canvas-board #board > .cell:is(.partner, .drag-family) > .tile-face {
+  scale: var(--editor-partner-scale);
+}
+.canvas-board #board > .cell[aria-pressed='true'] {
+  z-index: calc(var(--editor-overlay-layer) + 1);
 }
 .canvas-board #board .cell[aria-pressed='true']:not(.fixed) > .tile-face {
   scale: var(--editor-selected-scale);

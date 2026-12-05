@@ -1,0 +1,66 @@
+@if (homeVisible()) {
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;display=swap" />
+  <main class="home">
+    <header class="home-brand">
+      <div class="tile-mark" aria-hidden="true">
+        <span class="mark-tile mark-blue"></span>
+        <span class="mark-tile mark-blue"></span>
+        <span class="mark-tile mark-purple">
+          <img src="assets/triples/animals/jellyfish.png" alt="" width="68" height="68" />
+        </span>
+        <span class="mark-tile mark-black"><i></i><i></i></span>
+      </div>
+      <h1>Tile School</h1>
+      <p>Match tiles and learn cool things<br />about the world.</p>
+    </header>
+
+    <div class="home-actions">
+      <button class="home-button new-game" type="button" (click)="openGame('new')">
+        <span class="play-icon" aria-hidden="true"></span>
+        New game
+      </button>
+      <button class="home-button resume-game" type="button"
+        [disabled]="savedMoves() === null" (click)="openGame('resume')">
+        <span class="resume-icon" aria-hidden="true">↶</span>
+        Resume game
+        <span class="resume-detail">
+          @if (savedMoves() === null) {
+            No saved game
+          } @else {
+            {{ savedMoves() }} {{ savedMoves() === 1 ? 'move' : 'moves' }} in
+          }
+        </span>
+      </button>
+      <button class="instructions-link" type="button" (click)="instructions.showModal()">
+        <span class="question-icon" aria-hidden="true">?</span>
+        Instructions
+      </button>
+      <p class="home-best">
+        <span aria-hidden="true">🏆︎</span>
+        @if (bestMoves() === null) {
+          No best score yet
+        } @else {
+          Best {{ bestMoves() }} moves
+        }
+      </p>
+    </div>
+
+    <dialog #instructions class="home-instructions" aria-labelledby="instructions-title">
+      <h2 id="instructions-title">How to play</h2>
+      <p>Slide tiles into empty spaces. Each step costs one move.</p>
+      <p>Connect matching tiles edge to edge to merge them and reveal a fact. Merge every group before you run out of moves.</p>
+      <p>Move the black tile next to a gray tile to clear it and make room.</p>
+      <form method="dialog">
+        <button class="home-button new-game" type="submit" autofocus>Got it</button>
+      </form>
+    </dialog>
+  </main>
+} @else {
+  <iframe
+    #gameFrame
+    [src]="gameUrl"
+    (load)="restoreGame()"
+    [title]="gameTitle"
+    sandbox="allow-scripts"
+  ></iframe>
+}

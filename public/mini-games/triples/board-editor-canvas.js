@@ -137,7 +137,7 @@ function mountBoardEditorCanvas(board) {
     const rowOverlap = Math.max(0, -parseFloat(setting('grid-line-y')));
     const highlights = parseFloat(setting('highlight-width')) || 0;
     const selectedScale = Number(setting('selected-scale')) || 1;
-    const partnerLift = parseFloat(setting('partner-lift')) || 0;
+    const partnerScale = Number(setting('partner-scale')) || 1;
     let hasEyes = false;
     const { gaze, delay: eyeDelay } = sampleEyes(now, reducedMotion.matches);
     context.fillStyle = setting('grid-color');
@@ -148,11 +148,13 @@ function mountBoardEditorCanvas(board) {
         const rect = element.getBoundingClientRect();
         const selected = element.getAttribute('aria-pressed') === 'true' ||
           (holePlayground && element.classList.contains('drag-tile'));
+        const partner = element.matches('.cell:is(.partner, .drag-family)');
+        const layer = selected ? 3 : element.classList.contains('drag-tile') ? 2 : partner ? 1 : 0;
         const depth = element.classList.contains('drag-route') ? -Infinity : rect.top + rect.height / 2;
-        return { element, rect, depth, selected, style: getComputedStyle(element) };
+        return { element, rect, depth, selected, partner, layer, style: getComputedStyle(element) };
       });
     layers.sort((a, b) =>
-      Number(a.selected) - Number(b.selected) ||
+      a.layer - b.layer ||
       a.depth - b.depth ||
       (Number(a.style.zIndex) || 0) - (Number(b.style.zIndex) || 0),
     );
@@ -211,10 +213,9 @@ function mountBoardEditorCanvas(board) {
       const x = rect.left - bounds.left;
       const y = rect.top - bounds.top;
       const width = right - rect.left;
-      const topInset = rowOverlap + 2;
-      const height = bottom - rect.top - topInset;
+      const height = bottom - rect.top - rowOverlap;
       if (height <= 0) continue;
-      const top = y + topInset;
+      const top = y + rowOverlap;
       const bottomY = top + height;
       context.beginPath();
       if (step) {
@@ -265,7 +266,7 @@ function mountBoardEditorCanvas(board) {
       context.restore();
     }
 
-    for (const { element, rect, selected, style: layerStyle } of layers) {
+    for (const { element, rect, selected, partner, style: layerStyle } of layers) {
       if (element.classList.contains('drag-route')) {
         drawRouteWithCount(element, style);
         continue;
@@ -308,8 +309,8 @@ function mountBoardEditorCanvas(board) {
           }
           if (selected) {
             context.scale(selectedScale, selectedScale);
-          } else if (element.classList.contains('partner')) {
-            context.translate(0, -partnerLift);
+          } else if (partner) {
+            context.scale(partnerScale, partnerScale);
           }
           if (diamond) context.rotate(Math.PI / 4);
           if (highlight && highlights) {
@@ -356,6 +357,7 @@ function mountBoardEditorCanvas(board) {
       const size = diameter * .74;
       drawContainedImage(gemImage, centerX - size / 2, centerY - size / 2, size, size);
     }
+
 
     if (layers.some(({ element }) => element.getAnimations().some(
       (animation) => animation.pending || animation.playState === 'running',

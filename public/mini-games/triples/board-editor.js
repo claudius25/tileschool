@@ -79,7 +79,12 @@ if (!boardEditor) {
       // Use defaults when storage is unavailable.
     }
   }
-  mountBoardEditorCanvas(board);
+  if (canvasPlayground) {
+    canvasGame = mountCanvasGame(board);
+    if (canvasGame) document.body.classList.add('canvas-only-board');
+  }
+  if (!canvasGame) mountBoardEditorCanvas(board);
+  if (canvasPlayground) newBoard();
 }
 
 if (boardEditor) {
@@ -249,7 +254,7 @@ if (boardEditor) {
     addColor(dimensions, 'Background', '--editor-background', '#d1c2ae');
     addColor(dimensions, 'Grid lines', '--editor-grid-color', '#d1c2ae');
     addSlider(dimensions, 'Grid line thickness (X)', '--editor-grid-line-x', -16, 16, 2);
-    addSlider(dimensions, 'Grid line thickness (Y)', '--editor-grid-line-y', -16, 16, -13);
+    addSlider(dimensions, 'Grid line thickness (Y)', '--editor-grid-line-y', -16, 16, 2);
     const manualHighlight = addColor(dimensions, 'Highlight border color', '--editor-highlight-color', '#202432');
     const manualDarkHighlight = addColor(dimensions, 'Dark tile highlight color', '--editor-dark-tile-highlight', '#ffffff');
     addToggle(dimensions, 'Automatic highlight colors', 'automaticHighlights', false, (enabled) => {

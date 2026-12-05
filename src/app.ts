@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 const SKIP_INTRO_KEY = 'triples.skipIntro';
@@ -12,44 +12,71 @@ let initialFrameLoad = true;
 @Component({
   selector: 'app-root',
   host: { '(window:message)': 'handleGameMessage($event)' },
-  template: `
-    <iframe
-      #gameFrame
-      [src]="gameUrl"
-      (load)="restoreGame()"
-      [title]="gameTitle"
-      sandbox="allow-scripts"
-    ></iframe>
-  `,
-  styles: `
-    :host,
-    iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    iframe {
-      border: 0;
-    }
-  `,
+  templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
   private readonly pagePath = window.location.pathname.replace(/\/$/, '');
+  private readonly hasHome = this.pagePath === '';
+  protected readonly homeVisible = signal(this.hasHome);
+  protected readonly savedMoves = signal<number | null>(null);
+  protected readonly bestMoves = signal<number | null>(null);
+  private startMode: 'new' | 'resume' | null = null;
   private readonly holePlayground = this.pagePath === '/playground2';
+  private readonly canvasPlayground = this.pagePath === '/playground3';
+  private readonly runKey = this.canvasPlayground ? RUN_KEY + '.canvas2d' : RUN_KEY;
+  private readonly bestMovesKey = this.canvasPlayground ? BEST_MOVES_KEY + '.canvas2d' : BEST_MOVES_KEY;
   private readonly boardEditor = this.holePlayground || this.pagePath === '/playground' || this.pagePath === '/playground4';
   private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY : EDITOR_KEY;
   private readonly colorPlayground = this.pagePath === '/colorplayground';
   protected readonly gameTitle = this.colorPlayground ? 'Color Playground'
     : this.holePlayground ? 'Hole Playground'
+    : this.canvasPlayground ? 'Triples Canvas 2D Playground'
     : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
     this.colorPlayground ? '/mini-games/triples/colorplayground.html'
       : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
+      : this.canvasPlayground ? '/mini-games/triples/index.html?playground=canvas2d'
       : this.boardEditor ? '/mini-games/triples/index.html?playground=board-editor'
+      : this.hasHome ? 'mini-games/triples/index.html?home=1&skipIntro=1'
       : this.mainGameUrl(),
   );
+
+  constructor() {
+    if (this.hasHome) this.refreshHome();
+  }
+
+  protected openGame(mode: 'new' | 'resume'): void {
+    if (mode === 'resume' && this.savedMoves() === null) return;
+    this.startMode = mode;
+    this.homeVisible.set(false);
+  }
+
+  private refreshHome(): void {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(this.runKey) ?? 'null');
+      this.savedMoves.set(
+        !saved?.result && Number.isSafeInteger(saved?.moves) && saved.moves >= 0 ? saved.moves : null,
+      );
+    } catch {
+      this.savedMoves.set(null);
+    }
+    try {
+      const records = JSON.parse(localStorage.getItem(this.bestMovesKey) ?? '{}');
+      let best = Infinity;
+      if (records && typeof records === 'object' && !Array.isArray(records)) {
+        for (const value of Object.values(records)) {
+          if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 2) {
+            best = Math.min(best, value);
+          }
+        }
+      }
+      this.bestMoves.set(Number.isFinite(best) ? best : null);
+    } catch {
+      this.bestMoves.set(null);
+    }
+  }
 
   private mainGameUrl(): string {
     return this.introSkipCount() >= SKIP_INTRO_THRESHOLD
@@ -74,19 +101,21 @@ export class TriplesPage {
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined;
-    const freshBoard = initialFrameLoad && navigation?.type === 'reload' &&
-      new URL(navigation.name).pathname === window.location.pathname;
+    const freshBoard = this.startMode ? this.startMode === 'new'
+      : initialFrameLoad && navigation?.type === 'reload' &&
+        new URL(navigation.name).pathname === window.location.pathname;
+    this.startMode = null;
     initialFrameLoad = false;
     let snapshot: string | null = null;
     let bestMoves: string | null = null;
     let holeAppearance: string | null = null;
     try {
-      snapshot = sessionStorage.getItem(RUN_KEY);
+      snapshot = sessionStorage.getItem(this.runKey);
     } catch {
       // Storage may be disabled for this tab.
     }
     try {
-      bestMoves = localStorage.getItem(BEST_MOVES_KEY);
+      bestMoves = localStorage.getItem(this.bestMovesKey);
       holeAppearance = localStorage.getItem(HOLE_EDITOR_KEY);
     } catch {
       // Play remains available without saved records.
@@ -99,6 +128,11 @@ export class TriplesPage {
   protected handleGameMessage(event: MessageEvent): void {
     if (this.colorPlayground) return;
     if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
+    if (this.hasHome && event.data === 'triples:home') {
+      this.refreshHome();
+      this.homeVisible.set(true);
+      return;
+    }
     if (this.boardEditor) {
       if (event.data?.type === 'triples:save-editor' &&
           typeof event.data.snapshot === 'string' && event.data.snapshot.length < 4096) {
@@ -113,7 +147,7 @@ export class TriplesPage {
     try {
       if (event.data === 'triples:reset-storage') {
         localStorage.removeItem(SKIP_INTRO_KEY);
-        sessionStorage.removeItem(RUN_KEY);
+        sessionStorage.removeItem(this.runKey);
         window.location.reload();
       } else if (event.data === 'triples:skip-intro' || event.data === 'triples:complete-intro') {
         const count = event.data === 'triples:complete-intro'
@@ -122,7 +156,7 @@ export class TriplesPage {
         localStorage.setItem(SKIP_INTRO_KEY, String(count));
       } else if (event.data?.type === 'triples:save-run' &&
                  typeof event.data.snapshot === 'string' && event.data.snapshot.length < 16_384) {
-        sessionStorage.setItem(RUN_KEY, event.data.snapshot);
+        sessionStorage.setItem(this.runKey, event.data.snapshot);
       } else if (event.data?.type === 'triples:record-best-moves') {
         this.recordBestMoves(event.data.difficulty, event.data.moves);
       }
@@ -136,7 +170,7 @@ export class TriplesPage {
         typeof moves !== 'number' || !Number.isSafeInteger(moves) || moves < 2) return;
     let scores: Record<string, unknown> = {};
     try {
-      const saved = JSON.parse(localStorage.getItem(BEST_MOVES_KEY) ?? '{}');
+      const saved = JSON.parse(localStorage.getItem(this.bestMovesKey) ?? '{}');
       if (saved && typeof saved === 'object' && !Array.isArray(saved)) scores = saved;
     } catch {
       // Start a new score table if the old one could not be read.
@@ -144,7 +178,7 @@ export class TriplesPage {
     const previous = scores[difficulty];
     if (typeof previous !== 'number' || !Number.isSafeInteger(previous) || previous < 2 || moves < previous) {
       scores[difficulty] = moves;
-      localStorage.setItem(BEST_MOVES_KEY, JSON.stringify(scores));
+      localStorage.setItem(this.bestMovesKey, JSON.stringify(scores));
     }
   }
 

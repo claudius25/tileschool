@@ -320,7 +320,7 @@ if (!playground) {
     openGame();
   });
 
-  let skipIntro = new URLSearchParams(window.location.search).get('skipIntro') === '1';
+  let skipIntro = canvasPlayground || new URLSearchParams(window.location.search).get('skipIntro') === '1';
   if (window.parent === window && !skipIntro) {
     try {
       skipIntro = Number(localStorage.getItem(skipIntroKey)) >= skipIntroThreshold;
@@ -362,6 +362,10 @@ if (!playground) {
     } catch {
       // Play remains available without saved records.
     }
-    initializeRun(snapshot, false, records);
+    if (canvasPlayground) {
+      document.addEventListener('DOMContentLoaded', () => initializeRun(snapshot, false, records), { once: true });
+    } else {
+      initializeRun(snapshot, false, records);
+    }
   }
 }

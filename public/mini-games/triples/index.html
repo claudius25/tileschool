@@ -4,10 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&amp;display=swap" />
     <link rel="stylesheet" href="theme.css?v=intro-rationale" />
-    <link rel="stylesheet" href="game.css?v=trail-color" />
-    <link rel="stylesheet" href="board-editor.css?v=compact-score" />
+    <link rel="stylesheet" href="game.css?v=centered-toolbar" />
+    <link rel="stylesheet" href="board-editor.css?v=portrait-grid-first" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
@@ -55,11 +56,10 @@
           <option value="4">4 tiles</option>
         </select>
         <button id="shuffle" type="button"><span>Play</span></button>
+        <button id="game-home" type="button" hidden>Home</button>
       </dialog>
       <div class="toolbar">
-        <button id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">⚙</button>
         <button id="undo-move" type="button" aria-label="Undo last move" title="Undo last move" hidden>↶</button>
-        <button id="playground-reset" type="button" hidden>Reset board</button>
         <div class="move-counter">
           <output class="move-count" id="move-count">
             <span class="move-stat"><span id="move-total"></span><span class="move-label">Moves</span></span>
@@ -69,17 +69,24 @@
             <span class="move-stat"><span id="move-record">–</span><span class="move-label">Best</span></span>
           </output>
         </div>
+        <button id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings-dialog">⚙</button>
+        <button id="playground-reset" type="button" hidden>Reset board</button>
+      </div>
+      <div class="match-fact">
+        <div class="match-fact-content" id="match-fact-content">
+          <span id="match-fact-text" aria-live="polite" aria-atomic="true"></span>
+        </div>
       </div>
       <div id="board" role="group"></div>
       <p id="status" role="status"></p>
     </main>
-    <div id="merge-fact-tooltip" role="status" hidden></div>
     <script src="tile-families.js?v=fact-punctuation"></script>
-    <script src="settings.js?v=score"></script>
-    <script src="game.js?v=compact-score"></script>
-    <script src="intro.js?v=green-slide"></script>
+    <script src="settings.js?v=insane"></script>
+    <script src="game.js?v=portrait-grid-first"></script>
+    <script src="intro.js?v=canvas-playground"></script>
     <script src="black-tile-eyes.js"></script>
-    <script src="board-editor-canvas.js?v=trail-color"></script>
-    <script src="board-editor.js?v=hole-defaults"></script>
+    <script src="board-editor-canvas.js?v=centered-toolbar"></script>
+    <script src="canvas-game.js?v=centered-toolbar"></script>
+    <script src="board-editor.js?v=canvas-playground"></script>
   </body>
 </html>

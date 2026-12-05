@@ -80,6 +80,14 @@ const TRIPLES_SETTINGS = {
         groupSizes: [8, 9],
         moveLimit: 300,
       },
+      {
+        id: "insane",
+        label: "Insane",
+        columns: 7,
+        rows: 9,
+        groupSizes: [8, 9],
+        moveLimit: 300,
+      },
     ],
   },
   factFonts: [
