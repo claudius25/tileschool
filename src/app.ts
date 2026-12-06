@@ -22,6 +22,7 @@ export class TriplesPage {
   protected readonly homeVisible = signal(this.hasHome);
   protected readonly savedMoves = signal<number | null>(null);
   protected readonly bestMoves = signal<number | null>(null);
+  protected readonly instructionsPaused = signal(false);
   private startMode: 'new' | 'resume' | null = null;
   private readonly holePlayground = this.pagePath === '/playground2';
   private readonly canvasPlayground = this.pagePath === '/playground3';
@@ -45,6 +46,11 @@ export class TriplesPage {
 
   constructor() {
     if (this.hasHome) this.refreshHome();
+  }
+
+  protected openInstructions(dialog: HTMLDialogElement): void {
+    this.instructionsPaused.set(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    dialog.showModal();
   }
 
   protected openGame(mode: 'new' | 'resume'): void {

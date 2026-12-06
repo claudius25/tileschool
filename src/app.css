@@ -224,6 +224,139 @@ iframe {
   font-size: 22px;
 }
 
+.home-instructions form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.demo-toggle {
+  min-width: 64px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .home-instructions .home-button {
   width: 100%;
+}
+
+.instructions-grid {
+  position: relative;
+  width: min(100%, 268px, max(122px, calc(100dvh - 152px)));
+  aspect-ratio: 1;
+  margin: 14px auto;
+  border: 1px solid #aa997e;
+  border-radius: 10px;
+  background-color: #e3d6bd;
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 1px), #baa98f 0),
+    linear-gradient(to bottom, transparent calc(100% - 1px), #baa98f 0);
+  background-size: 25% 25%;
+  container-type: inline-size;
+}
+
+.demo-piece {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  width: 25%;
+  height: 25%;
+  padding: 3px;
+  box-sizing: border-box;
+  animation: none 10s ease-in-out infinite;
+}
+
+.demo-face {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 17%;
+  background: #9564d4;
+  box-shadow: inset 0 -2px rgb(33 26 21 / 13%);
+}
+
+.demo-face img {
+  display: block;
+  width: 74%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.demo-gray .demo-face {
+  background: #a2a5b2;
+}
+
+.demo-black .demo-face {
+  display: flex;
+  background: #2c2723;
+}
+
+.demo-finger {
+  z-index: 1;
+  place-items: center;
+  padding: 0;
+  font-size: clamp(20px, 13cqi, 36px);
+  line-height: 1;
+  text-shadow: 0 2px 3px rgb(33 26 21 / 35%);
+}
+
+.home-instructions[open] .demo-first { animation-name: demo-first; }
+.home-instructions[open] .demo-second { animation-name: demo-second; }
+.home-instructions[open] .demo-third { animation-name: demo-third; }
+.home-instructions[open] .demo-gray { animation-name: demo-gray; }
+.home-instructions[open] .demo-black { animation-name: demo-black; }
+.home-instructions[open] .demo-finger { animation-name: demo-finger; }
+.instructions-grid.paused .demo-piece { animation-play-state: paused; }
+
+/* Join two tiles, add the third, then bring the black tile next to the merged tile. */
+@keyframes demo-first {
+  0%, 49% { transform: translate(0, 100%); opacity: 1; }
+  58%, 100% { transform: translate(200%, 100%); opacity: 0; }
+}
+
+@keyframes demo-second {
+  0%, 10% { transform: translate(100%, 200%); opacity: 1; }
+  20%, 49% { transform: translate(100%, 100%); opacity: 1; }
+  58%, 100% { transform: translate(200%, 100%); opacity: 0; }
+}
+
+@keyframes demo-third {
+  0%, 33% { transform: translate(200%, 0); opacity: 1; }
+  43%, 54% { transform: translate(200%, 100%); opacity: 1; }
+  59%, 100% { transform: translate(200%, 100%); opacity: 0; }
+}
+
+@keyframes demo-gray {
+  0%, 54% { transform: translate(200%, 100%); opacity: 0; }
+  59%, 84% { transform: translate(200%, 100%); opacity: 1; }
+  93%, 100% { transform: translate(300%, 100%) scale(.1); opacity: 0; }
+}
+
+@keyframes demo-black {
+  0%, 72% { transform: translate(300%, 300%); }
+  82%, 100% { transform: translate(300%, 100%); }
+}
+
+@keyframes demo-finger {
+  0%, 10% { transform: translate(118%, 231%); opacity: 1; }
+  20% { transform: translate(118%, 131%); opacity: 1; }
+  24% { transform: translate(118%, 131%); opacity: 0; }
+  29% { transform: translate(218%, 31%); opacity: 0; }
+  33% { transform: translate(218%, 31%); opacity: 1; }
+  43% { transform: translate(218%, 131%); opacity: 1; }
+  47% { transform: translate(218%, 131%); opacity: 0; }
+  66% { transform: translate(318%, 331%); opacity: 0; }
+  72% { transform: translate(318%, 331%); opacity: 1; }
+  82% { transform: translate(318%, 131%); opacity: 1; }
+  86%, 100% { transform: translate(318%, 131%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-piece { animation-timing-function: steps(1, end); }
 }

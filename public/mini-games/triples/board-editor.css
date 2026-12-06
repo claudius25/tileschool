@@ -126,6 +126,7 @@
   color: var(--page-background);
 }
 .main-canvas-board .board-editor-viewport {
+  overflow: visible;
   padding-inline: var(--main-board-side-padding);
   border: 0;
   border-radius: 0;
@@ -139,6 +140,15 @@
   width: calc(var(--columns) * var(--editor-tile-width) + (var(--columns) + 1) * var(--editor-grid-line-x));
   height: calc(var(--rows) * var(--editor-tile-height) + (var(--rows) + 1) * var(--editor-grid-line-y));
   padding: 0;
+}
+
+.canvas-cell-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 600px) {

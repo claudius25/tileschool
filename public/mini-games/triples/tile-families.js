@@ -36,7 +36,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A flamingo turns its head upside down to strain food from water.",
       "Flamingos build mud mounds with a dip at the top for a single egg.",
     ],
-    actor: "flamingo.png",
+    actor: "flamingo.svg",
     tileColor: TILE_COLORS.pink,
   },
   {
@@ -47,7 +47,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Blue whales strain tiny, shrimp-like krill from seawater through baleen plates.",
       "In the right ocean conditions, a blue whale's call may travel up to 1,000 miles.",
     ],
-    actor: "bluewhale.png",
+    actor: "bluewhale.svg",
     tileColor: TILE_COLORS.cyan,
   },
   {
@@ -58,7 +58,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "An adult hippo can hold its breath for five minutes or more.",
       "A reddish skin secretion helps protect hippos from sunburn.",
     ],
-    actor: "hippo.png",
+    actor: "hippo.svg",
     tileColor: TILE_COLORS.plum,
   },
   {
@@ -70,7 +70,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Spines on a mantis's front legs help it catch and hold prey.",
       "A praying mantis lays its eggs in a protective case called an ootheca.",
     ],
-    actor: "praingmantis.png",
+    actor: "praingmantis.svg",
     tileColor: TILE_COLORS.lime,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
@@ -82,7 +82,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A cheetah swings its long tail to help it turn sharply at speed.",
       "Researchers can identify individual cheetahs by their unique spots and tail rings.",
     ],
-    actor: "cheetah.png",
+    actor: "cheetah.svg",
     tileColor: TILE_COLORS.gold,
   },
   {
@@ -93,7 +93,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A shark can replace thousands of teeth over its lifetime.",
       "Tiny pores on a shark's head detect faint electric signals from nearby animals.",
     ],
-    actor: "shark.png",
+    actor: "shark.svg",
     tileColor: TILE_COLORS.blue,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
@@ -105,7 +105,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Crocodiles grow replacement teeth as old ones wear out or break.",
       "A mother crocodile can carry her hatchlings to water in her mouth.",
     ],
-    actor: "croco.png",
+    actor: "croco.svg",
     tileColor: TILE_COLORS.deepTeal,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
@@ -117,7 +117,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A jellyfish's body is more than 95 percent water.",
       "A jellyfish's stinging cells can fire tiny barbs to catch prey.",
     ],
-    actor: "jellyfish.png",
+    actor: "jellyfish.svg",
     tileColor: TILE_COLORS.violet,
     canvasHighlight: TILE_COLORS.highlightBlack,
   },
@@ -130,7 +130,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Emperor penguins shuffle around in a huddle so each bird takes a turn at the cold edge.",
       "Scientists recorded a female emperor penguin diving deeper than 500 meters.",
     ],
-    actor: "imperialpenguin.png",
+    actor: "imperialpenguin.svg",
     tileColor: TILE_COLORS.navy,
   },
   {
@@ -141,7 +141,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Red foxes can have red, silver, or black fur and still have a white tail tip.",
       "Red foxes raise their pups in underground dens that can have several entrances.",
     ],
-    actor: "fox.png",
+    actor: "fox.svg",
     tileColor: TILE_COLORS.coral,
   },
   {
@@ -153,7 +153,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Polar bears use their broad front paws like paddles when swimming.",
       "Polar bears hunt seals from Arctic sea ice.",
     ],
-    actor: "polarbear.png",
+    actor: "polarbear.svg",
     tileColor: TILE_COLORS.white,
   },
   {
@@ -164,7 +164,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Bald eagles may return to the same nest year after year, adding more sticks each season.",
       "A bald eagle can have a wingspan of about two meters or more.",
     ],
-    actor: "americaneagle.png",
+    actor: "americaneagle.svg",
     tileColor: TILE_COLORS.brown,
   },
   {
@@ -175,7 +175,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Green anacondas are among the largest snakes in the world.",
       "A green anaconda gives birth to live young and can have 20 to 40 at once.",
     ],
-    actor: "anaconda.png",
+    actor: "anaconda.svg",
     tileColor: TILE_COLORS.olive,
   },
   {
@@ -187,7 +187,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Leafcutter ants bring leaves underground to feed the fungus they grow for food.",
       "When a young leafcutter queen starts a colony, she takes a bit of fungus with her.",
     ],
-    actor: "ant.png",
+    actor: "ant.svg",
     tileColor: TILE_COLORS.red,
   },
   {
@@ -199,7 +199,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Worker honeybees carry pollen in baskets on their hind legs.",
       "Honeybees build six-sided wax cells to store food and raise their young.",
     ],
-    actor: "bee.png",
+    actor: "bee.svg",
     tileColor: TILE_COLORS.gold,
   },
   {
@@ -210,7 +210,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "King cobras often hunt other snakes.",
       "A female king cobra builds a nest and guards her eggs.",
     ],
-    actor: "cobra.png",
+    actor: "cobra.svg",
     tileColor: TILE_COLORS.gold,
   },
   {
@@ -222,7 +222,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A ruby-throated hummingbird beats its wings about 53 times a second.",
       "Ruby-throated hummingbirds use spider silk to hold their tiny nests together.",
     ],
-    actor: "colibri.png",
+    actor: "colibri.svg",
     tileColor: TILE_COLORS.deepTeal,
   },
   {
@@ -233,7 +233,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Bottlenose dolphins can work together to herd fish into a tight group.",
       "A bottlenose dolphin often swallows a fish headfirst so the spines do not snag.",
     ],
-    actor: "dolphin.png",
+    actor: "dolphin.svg",
     tileColor: TILE_COLORS.cyan,
   },
   {
@@ -245,7 +245,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "The pale tips on some grizzlies' fur give them their grizzled look.",
       "Grizzly bears can turn over rocks while looking for insects to eat.",
     ],
-    actor: "grizzly.png",
+    actor: "grizzly.svg",
     tileColor: TILE_COLORS.darkBrown,
   },
   {
@@ -256,7 +256,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Galápagos marine iguanas are strong swimmers.",
       "A green iguana can grow to about two meters long, including its tail.",
     ],
-    actor: "iguana.png",
+    actor: "iguana.svg",
     tileColor: TILE_COLORS.lime,
   },
   {
@@ -267,7 +267,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A kangaroo's muscular tail helps it balance and turn as it hops.",
       "A kangaroo can use its tail for support when it rests.",
     ],
-    actor: "kangaroo.png",
+    actor: "kangaroo.svg",
     tileColor: TILE_COLORS.coral,
   },
   {
@@ -278,7 +278,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Lions in a pride can take on different roles while hunting together.",
       "A pride can split into smaller groups that stay in touch by roaring.",
     ],
-    actor: "lion.png",
+    actor: "lion.svg",
     tileColor: TILE_COLORS.orange,
   },
   {
@@ -289,7 +289,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "An ostrich has the largest eyes of any bird, about five centimeters across.",
       "An average ostrich egg weighs about as much as two dozen chicken eggs.",
     ],
-    actor: "ostrich.png",
+    actor: "ostrich.svg",
     tileColor: TILE_COLORS.navy,
   },
   {
@@ -300,7 +300,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Newborn giant pandas are pink, nearly hairless, and unable to see.",
       "A giant panda's diet is made up almost entirely of bamboo.",
     ],
-    actor: "panda.png",
+    actor: "panda.svg",
     tileColor: TILE_COLORS.mint,
   },
   {
@@ -312,7 +312,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Newborn scorpions ride on their mother's back.",
       "Some scorpions hold each other's pincers during a courtship dance.",
     ],
-    actor: "scorpion.png",
+    actor: "scorpion.svg",
     tileColor: TILE_COLORS.plum,
   },
   {
@@ -324,7 +324,7 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "Galápagos giant tortoises spread seeds as they graze and travel.",
       "A Galápagos giant tortoise takes about 20 to 25 years to reach maturity.",
     ],
-    actor: "turtlegalapagos.png",
+    actor: "turtlegalapagos.svg",
     tileColor: TILE_COLORS.deepTeal,
   },
   {
@@ -336,8 +336,187 @@ const TRIPLES_ANIMAL_FAMILIES = [
       "A wolf can howl to help separated pack members find one another.",
       "Wolf packs leave scent marks to signal their territory to other wolves.",
     ],
-    actor: "wolf.png",
+    actor: "wolf.svg",
     tileColor: TILE_COLORS.navy,
+  },
+  {
+    id: "african-buffalo",
+    // https://animaldiversity.org/accounts/Syncerus_caffer/
+    // https://www.awf.org/wildlife-conservation/african-buffalo
+    facts: [
+      "On a mature male African buffalo, the thick bases of the horns can meet to form a shield called a boss.",
+      "African buffalo spend much of their feeding time grazing on grass.",
+      "African buffalo gather in herds, which can help protect them from predators.",
+    ],
+    actor: "africanbuffalo.svg",
+    tileColor: TILE_COLORS.mint,
+  },
+  {
+    id: "bison",
+    // https://www.nps.gov/subjects/bison/bison-facts.htm
+    // https://www.nps.gov/articles/bison-facts.htm
+    facts: [
+      "The American bison is the largest land mammal in North America.",
+      "Bison calves are born with reddish-brown coats.",
+      "Seeds can get caught in a bison's shaggy coat and fall off in a new place.",
+    ],
+    actor: "bison.svg",
+    tileColor: TILE_COLORS.cyan,
+  },
+  {
+    id: "bobcat",
+    // https://www.nps.gov/bith/learn/nature/bobcat.htm
+    facts: [
+      "The bobcat gets its name from its short, stubby tail.",
+      "A bobcat's spotted coat helps it blend into its surroundings.",
+      "Bobcats hunt small animals such as rabbits and rodents.",
+    ],
+    actor: "bobcat.svg",
+    tileColor: TILE_COLORS.olive,
+  },
+  {
+    id: "caiman",
+    // https://animaldiversity.org/accounts/Caiman_crocodilus/
+    facts: [
+      "The spectacled caiman has a bony ridge between its eyes that looks like the bridge of a pair of glasses.",
+      "A spectacled caiman lays her eggs in a mound of leaves and other plants.",
+      "Baby spectacled caimans make squeaky calls as they get ready to hatch.",
+    ],
+    actor: "caiman.svg",
+    tileColor: TILE_COLORS.lime,
+  },
+  {
+    id: "chimpanzee",
+    // https://animals.sandiegozoo.org/animals/chimpanzee
+    facts: [
+      "Chimpanzees can use thin sticks to fish for termites.",
+      "A chimpanzee often walks on its feet and the knuckles of its hands.",
+      "Chimpanzees can build sleeping nests from branches and leaves.",
+    ],
+    actor: "chimp.svg",
+    tileColor: TILE_COLORS.pink,
+  },
+  {
+    id: "cougar",
+    // https://home.nps.gov/redw/learn/nature/mountain-lion.htm
+    facts: [
+      "Cougar, puma, and mountain lion are all names for the same animal.",
+      "Cougar kittens are born with spots that fade as they grow.",
+      "Adult cougars usually travel alone.",
+    ],
+    actor: "cougar.svg",
+    tileColor: TILE_COLORS.deepTeal,
+  },
+  {
+    id: "gorilla",
+    // https://nationalzoo.si.edu/animals/western-lowland-gorilla
+    facts: [
+      "Gorillas are the largest of the great apes.",
+      "A mature male gorilla is called a silverback because of the silvery hair on his back.",
+      "Western lowland gorillas eat fruit, leaves, stems, and sometimes insects.",
+    ],
+    actor: "gorilla.svg",
+    tileColor: TILE_COLORS.lime,
+  },
+  {
+    id: "red-tailed-hawk",
+    // https://www.allaboutbirds.org/guide/Red-Tailed_Hawk/lifehistory
+    // https://www.allaboutbirds.org/news/bird-cams-faq-red-tailed-hawk-nest
+    facts: [
+      "A young red-tailed hawk grows its rusty-red tail feathers as it matures.",
+      "Red-tailed hawks can soar on rising warm air without flapping much.",
+      "A red-tailed hawk often watches for prey from a high perch.",
+    ],
+    actor: "hawk.svg",
+    tileColor: TILE_COLORS.blue,
+  },
+  {
+    id: "spotted-hyena",
+    // https://animals.sandiegozoo.org/animals/spotted-hyena
+    facts: [
+      "Spotted hyenas live in groups called clans.",
+      "A spotted hyena can make a call that sounds like a laugh.",
+      "Spotted hyenas use long calls called whoops to reach other hyenas far away.",
+    ],
+    actor: "hienna.svg",
+    tileColor: TILE_COLORS.gold,
+  },
+  {
+    id: "jaguar",
+    // https://animals.sandiegozoo.org/animals/jaguar
+    facts: [
+      "A jaguar's ring-shaped markings are called rosettes, and many have a dot in the middle.",
+      "Jaguars are strong swimmers and often live near rivers.",
+      "Jaguars can hunt both by day and at night.",
+    ],
+    actor: "jaguar.svg",
+    tileColor: TILE_COLORS.coral,
+  },
+  {
+    id: "orangutan",
+    // https://nationalzoo.si.edu/animals/news/are-orangutans-monkeys-and-other-orangutan-facts
+    facts: [
+      "Orangutans are native to the islands of Borneo and Sumatra.",
+      "An orangutan's long, strong arms help it travel through the treetops.",
+      "A young orangutan depends on its mother for at least six years.",
+    ],
+    actor: "orangutan.svg",
+    tileColor: TILE_COLORS.violet,
+  },
+  {
+    id: "great-horned-owl",
+    // https://www.allaboutbirds.org/guide/Great_Horned_Owl/lifehistory
+    facts: [
+      "Great horned owls usually hunt at night, especially around dusk and dawn.",
+      "Great horned owls often use an old nest built by a hawk, crow, or squirrel.",
+      "Great horned owls use deep hoots to defend their territory.",
+    ],
+    actor: "owl.svg",
+    tileColor: TILE_COLORS.navy,
+  },
+  {
+    id: "rhinoceros",
+    // https://animals.sandiegozoo.org/animals/rhinoceros
+    facts: [
+      "A rhino's horn is made of keratin, the same material as your fingernails.",
+      "Rhinos roll in mud to help protect their skin from sun and insects.",
+      "A rhino can swivel its ears in different directions to listen.",
+    ],
+    actor: "rhino.svg",
+    tileColor: TILE_COLORS.pink,
+  },
+  {
+    id: "tarantula",
+    // https://animals.sandiegozoo.org/animals/tarantula
+    facts: [
+      "A tarantula has eight walking legs.",
+      "Tarantulas shed their outer shell as they grow, a process called molting.",
+      "Many tarantulas hide in burrows and come out to hunt at night.",
+    ],
+    actor: "tarantula.svg",
+    tileColor: TILE_COLORS.orange,
+  },
+  {
+    id: "tiger",
+    // https://nationalzoo.si.edu/animals/tiger
+    facts: [
+      "Every tiger has its own pattern of stripes.",
+      "Tigers are strong swimmers and sometimes cool off in water.",
+      "A tiger's stripes help it blend into tall grass and shadows.",
+    ],
+    actor: "tiger.svg",
+    tileColor: TILE_COLORS.mint,
+  },
+  {
+    id: "zebra",
+    // https://animals.sandiegozoo.org/animals/zebra
+    facts: [
+      "Each zebra has its own stripe pattern.",
+      "Zebras have dark skin beneath their striped fur.",
+      "While some zebras rest, another may stand watch for danger.",
+    ],
+    actor: "zebra.svg",
+    tileColor: TILE_COLORS.plum,
   },
 ];
 

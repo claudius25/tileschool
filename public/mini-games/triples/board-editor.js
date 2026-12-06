@@ -79,12 +79,9 @@ if (!boardEditor) {
       // Use defaults when storage is unavailable.
     }
   }
-  if (canvasPlayground) {
-    canvasGame = mountCanvasGame(board);
-    if (canvasGame) document.body.classList.add('canvas-only-board');
-  }
-  if (!canvasGame) mountBoardEditorCanvas(board);
-  if (canvasPlayground) newBoard();
+  canvasGame = mountCanvasGame(board);
+  if (canvasGame) document.body.classList.add('canvas-only-board');
+  else mountBoardEditorCanvas(board);
 }
 
 if (boardEditor) {

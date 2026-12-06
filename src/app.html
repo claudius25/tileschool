@@ -6,7 +6,7 @@
         <span class="mark-tile mark-blue"></span>
         <span class="mark-tile mark-blue"></span>
         <span class="mark-tile mark-purple">
-          <img src="assets/triples/animals/jellyfish.png" alt="" width="68" height="68" />
+          <img src="assets/triples/animals/jellyfish.svg" alt="" width="68" height="68" />
         </span>
         <span class="mark-tile mark-black"><i></i><i></i></span>
       </div>
@@ -31,7 +31,7 @@
           }
         </span>
       </button>
-      <button class="instructions-link" type="button" (click)="instructions.showModal()">
+      <button class="instructions-link" type="button" (click)="openInstructions(instructions)">
         <span class="question-icon" aria-hidden="true">?</span>
         Instructions
       </button>
@@ -45,12 +45,25 @@
       </p>
     </div>
 
-    <dialog #instructions class="home-instructions" aria-labelledby="instructions-title">
+    <dialog #instructions class="home-instructions" aria-labelledby="instructions-title" aria-describedby="instructions-description">
       <h2 id="instructions-title">How to play</h2>
-      <p>Slide tiles into empty spaces. Each step costs one move.</p>
-      <p>Connect matching tiles edge to edge to merge them and reveal a fact. Merge every group before you run out of moves.</p>
-      <p>Move the black tile next to a gray tile to clear it and make room.</p>
+      <p id="instructions-description" hidden>
+        Slide tiles through empty spaces to connect matching tiles edge to edge. Each step costs one move.
+        The demo joins two jellyfish tiles, then adds a third to merge them into one gray tile and reveal a fact.
+        Sliding the black tile next to the gray tile clears it and makes room. Merge all groups before you run out of moves.
+      </p>
+      <div class="instructions-grid" [class.paused]="instructionsPaused()" aria-hidden="true">
+        <div class="demo-piece demo-first"><span class="demo-face"><img src="assets/triples/animals/jellyfish.svg" alt="" /></span></div>
+        <div class="demo-piece demo-second"><span class="demo-face"><img src="assets/triples/animals/jellyfish.svg" alt="" /></span></div>
+        <div class="demo-piece demo-third"><span class="demo-face"><img src="assets/triples/animals/jellyfish.svg" alt="" /></span></div>
+        <div class="demo-piece demo-gray"><span class="demo-face"></span></div>
+        <div class="demo-piece demo-black"><span class="demo-face mark-black"><i></i><i></i></span></div>
+        <span class="demo-piece demo-finger">👆</span>
+      </div>
       <form method="dialog">
+        <button class="demo-toggle" type="button" (click)="instructionsPaused.set(!instructionsPaused())">
+          {{ instructionsPaused() ? 'Play' : 'Pause' }}
+        </button>
         <button class="home-button new-game" type="submit" autofocus>Got it</button>
       </form>
     </dialog>

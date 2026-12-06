@@ -8,7 +8,10 @@ function mountCanvasGame(surface) {
   if (!context || !base) return null;
   canvas.className = 'board-editor-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  surface.append(canvas);
+  const focusStatus = document.createElement('span');
+  focusStatus.className = 'canvas-cell-status';
+  focusStatus.setAttribute('role', 'status');
+  surface.append(canvas, focusStatus);
   surface.tabIndex = 0;
 
   const images = new Map();
@@ -422,6 +425,23 @@ function mountCanvasGame(surface) {
     else if (black >= 0 && delay > 0) eyeTimer = setTimeout(invalidate, delay);
   }
 
+  function announceFocus() {
+    if (focusIndex === null || !cells?.length) return;
+    const tile = cells[focusIndex];
+    const destination = selected !== null && canSlideTo(selected, focusIndex) &&
+      moves + (rules.countDistance ? slideDistance(selected, focusIndex) : 1) <= moveLimit;
+    const partner = isMovable(tile) && tile !== 'black' && selected !== null &&
+      focusIndex !== selected && cells[selected] === tile;
+    const label = cellLabel(focusIndex, destination, partner);
+    if (focusStatus.textContent !== label) focusStatus.textContent = label;
+  }
+
+  surface.addEventListener('focus', () => {
+    if (!surface.matches(':focus-visible')) return;
+    focusIndex = selected ?? 0;
+    announceFocus();
+    invalidate();
+  });
   surface.addEventListener('keydown', event => {
     const index = focusIndex ?? selected ?? 0;
     const row = Math.floor(index / columns);
@@ -432,13 +452,19 @@ function mountCanvasGame(surface) {
     };
     if (Object.hasOwn(directions, event.key)) {
       focusIndex = index + directions[event.key];
+      announceFocus();
       invalidate();
     } else if (event.key === 'Enter' || event.key === ' ') {
+      focusIndex = index;
       play(index);
     } else return;
     event.preventDefault();
   });
-  surface.addEventListener('blur', () => { focusIndex = null; invalidate(); });
+  surface.addEventListener('blur', () => {
+    focusIndex = null;
+    focusStatus.textContent = '';
+    invalidate();
+  });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) motion?.finish();
     invalidate();
@@ -460,7 +486,8 @@ function mountCanvasGame(surface) {
         }
       }
       holes = next;
-      if (focusIndex >= columns * rows) focusIndex = null;
+      if (focusIndex >= columns * rows) focusIndex = 0;
+      announceFocus();
       invalidateBackground();
     },
     animateMove, refreshBounds, localPoint, cellRect, cellCenter, hitTest,

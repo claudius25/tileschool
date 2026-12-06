@@ -334,7 +334,7 @@ if (!playground) {
     restoreBestMoves(records);
     const freshBoard = appRefreshed || navigation?.type === 'reload';
     const restored = restoreTriplesRun(snapshot, freshBoard);
-    if (!restored) renderMoveCount();
+    if (!restored) newBoard();
     if (restored || skipIntro) {
       openGame(false);
       saveTriplesRun();
@@ -362,10 +362,6 @@ if (!playground) {
     } catch {
       // Play remains available without saved records.
     }
-    if (canvasPlayground) {
-      document.addEventListener('DOMContentLoaded', () => initializeRun(snapshot, false, records), { once: true });
-    } else {
-      initializeRun(snapshot, false, records);
-    }
+    initializeRun(snapshot, false, records);
   }
 }

@@ -957,6 +957,24 @@ function renderMoveCount() {
   moveCount.setAttribute('aria-label', moveRecord.title ? `${movesUsed}. ${moveRecord.title}` : movesUsed);
 }
 
+function cellLabel(index, destination, partner) {
+  const tile = cells[index];
+  const label = tileLabels.get(index);
+  const name = tile === 'fixed' ? copy.fixedTile
+    : tile === 'hole' ? copy.holeTile
+    : tile === 'black' ? (diamondCollected ? copy.poweredBlackTile : copy.blackTile)
+    : tile === null ? copy.emptyTile
+    : label?.type || format(copy.tile, { number: tiles[tile].symbol });
+  return [
+    name,
+    format(copy.position, { row: Math.floor(index / columns) + 1, column: (index % columns) + 1 }),
+    ...(index === diamondPosition ? [copy.diamondTile] : []),
+    ...(label?.requiredGroupSize ? [format(copy.groupRequirement, { count: label.requiredGroupSize })] : []),
+    ...(destination ? [copy.destination] : []),
+    ...(partner ? [copy.matching] : []),
+  ].join(', ');
+}
+
 function render(animateNewHoles = true) {
   renderBoardHeading();
   undoButton.hidden = lastMove === null;
@@ -994,25 +1012,7 @@ function render(animateNewHoles = true) {
     if (newHole && animateNewHoles && !reducedMotion.matches) {
       button.dispatchEvent(new Event('hole-open', { bubbles: true }));
     }
-    const label = tileLabels.get(index);
-    button.setAttribute(
-      'aria-label',
-      (tile === 'fixed'
-        ? copy.fixedTile
-        : tile === 'hole'
-          ? copy.holeTile
-          : tile === 'black'
-            ? diamondCollected ? copy.poweredBlackTile : copy.blackTile
-            : tile === null
-              ? copy.emptyTile
-              : label?.type || format(copy.tile, { number: style.symbol })) +
-        ', ' +
-        format(copy.position, { row: Math.floor(index / columns) + 1, column: (index % columns) + 1 }) +
-        (index === diamondPosition ? ', ' + copy.diamondTile : '') +
-        (label?.requiredGroupSize ? ', ' + format(copy.groupRequirement, { count: label.requiredGroupSize }) : '') +
-        (destination ? ', ' + copy.destination : '') +
-        (partner ? ', ' + copy.matching : ''),
-    );
+    button.setAttribute('aria-label', cellLabel(index, destination, partner));
     if (!isMovable(tile)) button.removeAttribute('aria-pressed');
     else button.setAttribute('aria-pressed', String(selected === index));
   });
@@ -1700,4 +1700,4 @@ if (playground) {
     reset.addEventListener('click', () => newBoard());
   }
 }
-if (!canvasPlayground) newBoard();
+if (boardEditor) newBoard();
