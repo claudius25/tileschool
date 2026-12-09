@@ -9,7 +9,7 @@ const boardEditor = playgroundMode === 'board-editor' || holePlayground || fourt
 const playground = boardEditor;
 const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [], startingHoles: 2 };
 
-const { rules, copy, specialTiles, families, carFamilies, fruitFamilies, difficulty, factFonts } = TRIPLES_SETTINGS;
+const { rules, copy, specialTiles, families, carFamilies, fruitFamilies, difficulty } = TRIPLES_SETTINGS;
 const familiesByDomain = { animals: families, cars: carFamilies, fruit: fruitFamilies };
 const familyEntries = Object.entries(familiesByDomain).flatMap(([domain, roster]) =>
   roster.map(family => ({ domain, family })),
@@ -1400,17 +1400,11 @@ board.addEventListener(
 const difficultyInput = document.querySelector('#difficulty');
 const domainInput = document.querySelector('#tile-domain');
 const difficultyCurrent = document.querySelector('#difficulty-current');
-const fontInput = document.querySelector('#fact-font');
-const fontPreview = document.querySelector('#fact-font-preview');
-const fontSizeInput = document.querySelector('#fact-font-size');
 const bestMoves = new Map();
 const bestMovesKey = canvasPlayground ? 'triples.bestMoves.v1.canvas2d' : 'triples.bestMoves.v1';
-const fontSizeValue = document.querySelector('#fact-font-size-value');
 const lastDifficultyIndex = difficulty.levels.length - 1;
 difficultyInput.max = lastDifficultyIndex;
 difficultyInput.value = difficulty.initialIndex;
-fontInput.max = factFonts.length - 1;
-fontInput.value = 0;
 
 function updateSlider(input, label) {
   input.setAttribute('aria-valuetext', label);
@@ -1462,20 +1456,6 @@ function recordBestMoves(id, count) {
   }
 }
 
-function showFactFont() {
-  const font = factFonts[fontInput.valueAsNumber];
-  updateSlider(fontInput, font);
-  main.style.setProperty('--fact-font', `"${font}"`);
-  fontPreview.textContent = font;
-}
-
-function showFactFontSize() {
-  const size = fontSizeInput.valueAsNumber;
-  updateSlider(fontSizeInput, `${size} pixels`);
-  main.style.setProperty('--fact-font-size', `${size}px`);
-  fontSizeValue.textContent = `${size} px`;
-}
-
 const triplesRunKey = canvasPlayground ? 'triples.activeRun.v1.canvas2d' : 'triples.activeRun.v1';
 
 function saveTriplesRun() {
@@ -1485,8 +1465,6 @@ function saveTriplesRun() {
     carRules: activeDomain === 'cars' ? 'shared' : undefined,
     difficulty: activeProfile.id,
     queuedDifficulty: difficultyProfiles[difficultyInput.valueAsNumber].id,
-    factFont: factFonts[fontInput.valueAsNumber],
-    factFontSize: fontSizeInput.valueAsNumber,
     columns, rows, moveLimit, groupSize, moves, merged, result, nextHole, cells,
     familyGroupSizes: activeProfile.groupSizes ? Object.fromEntries(familyGroupSizes) : undefined,
     diamondAt, diamondPosition, diamondCollected,
@@ -1596,10 +1574,6 @@ function restoreTriplesRun(snapshot, freshBoard = false, requestedDomain = null)
   const queuedIndex = savedProfileIndex(saved.queuedDifficulty);
   difficultyInput.value = queuedIndex >= 0 ? queuedIndex : profileIndex;
   showDifficulty();
-  fontInput.value = Math.max(0, factFonts.indexOf(saved.factFont));
-  showFactFont();
-  fontSizeInput.value = Number.isInteger(saved.factFontSize) ? saved.factFontSize : fontSizeInput.defaultValue;
-  showFactFontSize();
   if (freshBoard || legacyRegularBoard || upgradeCars) {
     const domain = requestedDomain ?? savedDomain;
     newBoard(difficultyProfiles[profileIndex], domain);
@@ -1639,16 +1613,6 @@ difficultyInput.addEventListener('input', () => {
   saveTriplesRun();
 });
 showDifficulty();
-fontInput.addEventListener('input', () => {
-  showFactFont();
-  saveTriplesRun();
-});
-showFactFont();
-fontSizeInput.addEventListener('input', () => {
-  showFactFontSize();
-  saveTriplesRun();
-});
-showFactFontSize();
 
 const settingsDialog = document.querySelector('#settings-dialog');
 const settingsOpen = document.querySelector('#settings-open');

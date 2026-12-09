@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Birthstone&family=Chango&family=Charis+SIL&family=Playwrite+AU+SA+Guides&family=Rationale&family=Roboto:ital,wght@0,100..900;1,100..900&family=Sigmar+One&family=Story+Script&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chango&family=Rationale&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
 
 :root {
   --page-background: #12141d;
@@ -22,10 +22,8 @@
   --board-radius: 16px;
   --ui-font-size: 1rem;
   --ui-line-height: 1.45;
-  --organ-font-weight: 400;
   --ui-font: "Roboto", system-ui, sans-serif;
   --tile-font-size: clamp(0.7rem, 3vw, 1.4rem);
-  --organ-font: "Sigmar One", "Arial Black", system-ui, sans-serif;
   --tile-font-weight: 650;
 }
 

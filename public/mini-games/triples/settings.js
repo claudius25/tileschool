@@ -82,13 +82,6 @@ const TRIPLES_SETTINGS = {
       },
     ],
   },
-  factFonts: [
-    "Charis SIL",
-    "Story Script",
-    "Birthstone",
-    "Playwrite AU SA Guides",
-    "Roboto",
-  ],
   specialTiles: TRIPLES_SPECIAL_TILES,
   families: TRIPLES_ANIMAL_FAMILIES,
   carFamilies: TRIPLES_CAR_FAMILIES,

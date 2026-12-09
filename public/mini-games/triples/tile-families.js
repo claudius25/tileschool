@@ -32,9 +32,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-1",
     // https://nationalzoo.si.edu/animals/news/why-are-flamingos-pink-and-other-flamingo-facts
     facts: [
-      "Flamingos get their pink feathers from pigments in algae and tiny shrimp.",
-      "A flamingo turns its head upside down to strain food from water.",
-      "Flamingos build mud mounds with a dip at the top for a single egg.",
+      "Flamingos get their pink feathers from <span class='important'>pigments</span> in algae and tiny shrimp.",
+      "A flamingo turns its head <span class='important'>upside down</span> to strain food from water.",
+      "Flamingos build <span class='important'>mud mounds</span> with a dip at the top for a single egg.",
     ],
     actor: "flamingo.svg",
     tileColor: TILE_COLORS.pink,
@@ -43,9 +43,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-2",
     // https://www.fisheries.noaa.gov/species/blue-whale
     facts: [
-      "The blue whale is the largest animal on Earth.",
-      "Blue whales strain tiny, shrimp-like krill from seawater through baleen plates.",
-      "In the right ocean conditions, a blue whale's call may travel up to 1,000 miles.",
+      "The blue whale is the <span class='important'>largest animal</span> on Earth.",
+      "Blue whales strain tiny, shrimp-like krill from seawater through <span class='important'>baleen plates</span>.",
+      "In the right ocean conditions, a blue whale's call may travel up to <span class='important'>1,000 miles</span>.",
     ],
     actor: "bluewhale.svg",
     tileColor: TILE_COLORS.cyan,
@@ -54,9 +54,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-3",
     // https://animals.sandiegozoo.org/animals/hippo
     facts: [
-      "A hippo moves underwater by walking or pushing off the riverbed.",
-      "An adult hippo can hold its breath for five minutes or more.",
-      "A reddish skin secretion helps protect hippos from sunburn.",
+      "A hippo moves underwater by walking or <span class='important'>pushing off the riverbed</span>.",
+      "An adult hippo can hold its breath for <span class='important'>five minutes or more</span>.",
+      "A <span class='important'>reddish skin secretion</span> helps protect hippos from sunburn.",
     ],
     actor: "hippo.svg",
     tileColor: TILE_COLORS.plum,
@@ -66,9 +66,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://qrius.si.edu/taxonomy/term/11865
     // https://gardens.si.edu/exhibitions/traveling/habitat/where-do-insects-live/
     facts: [
-      "A praying mantis can turn its head as far as 180 degrees to spot prey.",
-      "Spines on a mantis's front legs help it catch and hold prey.",
-      "A praying mantis lays its eggs in a protective case called an ootheca.",
+      "A praying mantis can turn its head as far as <span class='important'>180 degrees</span> to spot prey.",
+      "<span class='important'>Spines</span> on a mantis's front legs help it catch and hold prey.",
+      "A praying mantis lays its eggs in a protective case called an <span class='important'>ootheca</span>.",
     ],
     actor: "praingmantis.svg",
     tileColor: TILE_COLORS.lime,
@@ -78,9 +78,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-5",
     // https://nationalzoo.si.edu/animals/cheetah
     facts: [
-      "At full speed, a cheetah can cover about seven meters in a single stride.",
-      "A cheetah swings its long tail to help it turn sharply at speed.",
-      "Researchers can identify individual cheetahs by their unique spots and tail rings.",
+      "At full speed, a cheetah can cover about <span class='important'>seven meters</span> in a single stride.",
+      "A cheetah swings its <span class='important'>long tail</span> to help it turn sharply at speed.",
+      "Researchers can identify individual cheetahs by their <span class='important'>unique spots and tail rings</span>.",
     ],
     actor: "cheetah.svg",
     tileColor: TILE_COLORS.gold,
@@ -89,9 +89,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-6",
     // https://ocean.si.edu/ocean-life/sharks-rays/sharks
     facts: [
-      "A shark's skeleton is made of cartilage, the flexible material in your ears.",
-      "A shark can replace thousands of teeth over its lifetime.",
-      "Tiny pores on a shark's head detect faint electric signals from nearby animals.",
+      "A shark's skeleton is made of <span class='important'>cartilage</span>, the flexible material in your ears.",
+      "A shark can replace <span class='important'>thousands of teeth</span> over its lifetime.",
+      "Tiny pores on a shark's head detect faint <span class='important'>electric signals</span> from nearby animals.",
     ],
     actor: "shark.svg",
     tileColor: TILE_COLORS.blue,
@@ -101,9 +101,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-7",
     // https://animals.sandiegozoo.org/animals/crocodilian
     facts: [
-      "A crocodile's eyes sit high on its head so it can see while nearly submerged.",
-      "Crocodiles grow replacement teeth as old ones wear out or break.",
-      "A mother crocodile can carry her hatchlings to water in her mouth.",
+      "A crocodile's eyes sit high on its head so it can see while <span class='important'>nearly submerged</span>.",
+      "Crocodiles grow <span class='important'>replacement teeth</span> as old ones wear out or break.",
+      "A mother crocodile can carry her hatchlings to water <span class='important'>in her mouth</span>.",
     ],
     actor: "croco.svg",
     tileColor: TILE_COLORS.deepTeal,
@@ -113,9 +113,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-8",
     // https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/jellies
     facts: [
-      "A jellyfish has no brain or bones.",
-      "A jellyfish's body is more than 95 percent water.",
-      "A jellyfish's stinging cells can fire tiny barbs to catch prey.",
+      "A jellyfish has <span class='important'>no brain or bones</span>.",
+      "A jellyfish's body is more than <span class='important'>95 percent water</span>.",
+      "A jellyfish's <span class='important'>stinging cells</span> can fire tiny barbs to catch prey.",
     ],
     actor: "jellyfish.svg",
     tileColor: TILE_COLORS.violet,
@@ -126,9 +126,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://legacy.bas.ac.uk/about_antarctica/wildlife/birds/penguins/emperor.php
     // https://legacy.bas.ac.uk/about_antarctica/wildlife/birds/penguins/index.php
     facts: [
-      "A male emperor penguin keeps its egg warm on its feet under a fold of skin.",
-      "Emperor penguins shuffle around in a huddle so each bird takes a turn at the cold edge.",
-      "Scientists recorded a female emperor penguin diving deeper than 500 meters.",
+      "A male emperor penguin keeps its egg warm <span class='important'>on its feet</span> under a fold of skin.",
+      "Emperor penguins shuffle around in a <span class='important'>huddle</span> so each bird takes a turn at the cold edge.",
+      "Scientists recorded a female emperor penguin diving <span class='important'>deeper than 500 meters</span>.",
     ],
     actor: "imperialpenguin.svg",
     tileColor: TILE_COLORS.navy,
@@ -137,9 +137,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "group-10",
     // https://www.nps.gov/articles/red-fox.htm
     facts: [
-      "A red fox can hear a mouse moving under snow and pounce on the sound.",
-      "Red foxes can have red, silver, or black fur and still have a white tail tip.",
-      "Red foxes raise their pups in underground dens that can have several entrances.",
+      "A red fox can <span class='important'>hear a mouse moving under snow</span> and pounce on the sound.",
+      "Red foxes can have red, silver, or black fur and still have a <span class='important'>white tail tip</span>.",
+      "Red foxes raise their pups in <span class='important'>underground dens</span> that can have several entrances.",
     ],
     actor: "fox.svg",
     tileColor: TILE_COLORS.coral,
@@ -149,9 +149,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.fws.gov/media/polar-bear
     // https://www.fws.gov/story/weathering-cold
     facts: [
-      "Polar bear fur looks white, but the individual hairs are clear.",
-      "Polar bears use their broad front paws like paddles when swimming.",
-      "Polar bears hunt seals from Arctic sea ice.",
+      "Polar bear fur looks white, but the <span class='important'>individual hairs are clear</span>.",
+      "Polar bears use their <span class='important'>broad front paws</span> like paddles when swimming.",
+      "Polar bears hunt seals from <span class='important'>Arctic sea ice</span>.",
     ],
     actor: "polarbear.svg",
     tileColor: TILE_COLORS.white,
@@ -160,9 +160,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "bald-eagle",
     // https://www.fws.gov/eagle-fun-facts-for-educators
     facts: [
-      "A bald eagle grows its white head and tail feathers at about four or five years old.",
-      "Bald eagles may return to the same nest year after year, adding more sticks each season.",
-      "A bald eagle can have a wingspan of about two meters or more.",
+      "A bald eagle grows its <span class='important'>white head and tail feathers</span> at about four or five years old.",
+      "Bald eagles may return to the <span class='important'>same nest</span> year after year, adding more sticks each season.",
+      "A bald eagle can have a <span class='important'>wingspan</span> of about two meters or more.",
     ],
     actor: "americaneagle.svg",
     tileColor: TILE_COLORS.brown,
@@ -171,9 +171,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "anaconda",
     // https://nationalzoo.si.edu/animals/green-anaconda
     facts: [
-      "A green anaconda can see and breathe with most of its body underwater.",
-      "Green anacondas are among the largest snakes in the world.",
-      "A green anaconda gives birth to live young and can have 20 to 40 at once.",
+      "A green anaconda can <span class='important'>see and breathe</span> with most of its body underwater.",
+      "Green anacondas are among the <span class='important'>largest snakes</span> in the world.",
+      "A green anaconda gives birth to <span class='important'>live young</span> and can have 20 to 40 at once.",
     ],
     actor: "anaconda.svg",
     tileColor: TILE_COLORS.olive,
@@ -183,9 +183,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://stri.si.edu/story/blind-spots
     // https://biogenomics.si.edu/research/research-action/mutual-attraction-evolution-agriculture-ants
     facts: [
-      "Leafcutter ants use their antennae to follow chemical trails left by other ants.",
-      "Leafcutter ants bring leaves underground to feed the fungus they grow for food.",
-      "When a young leafcutter queen starts a colony, she takes a bit of fungus with her.",
+      "Leafcutter ants use their antennae to follow <span class='important'>chemical trails</span> left by other ants.",
+      "Leafcutter ants bring leaves underground to feed the <span class='important'>fungus</span> they grow for food.",
+      "When a young leafcutter queen starts a colony, she takes a bit of <span class='important'>fungus</span> with her.",
     ],
     actor: "ant.svg",
     tileColor: TILE_COLORS.red,
@@ -195,9 +195,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.si.edu/object/10-incredible-facts-about-honeybees%3Ayt_3cfNbbrXOAc
     // https://www.fsa.usda.gov/Internet/FSA_File/pollinator_activity_book.pdf#page=6
     facts: [
-      "A honeybee uses a waggle dance to tell its hive mates how far and where to fly for food.",
-      "Worker honeybees carry pollen in baskets on their hind legs.",
-      "Honeybees build six-sided wax cells to store food and raise their young.",
+      "A honeybee uses a <span class='important'>waggle dance</span> to tell its hive mates how far and where to fly for food.",
+      "Worker honeybees carry <span class='important'>pollen</span> in baskets on their hind legs.",
+      "Honeybees build <span class='important'>six-sided wax cells</span> to store food and raise their young.",
     ],
     actor: "bee.svg",
     tileColor: TILE_COLORS.gold,
@@ -206,9 +206,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "cobra",
     // https://nationalzoo.si.edu/animals/king-cobra
     facts: [
-      "A king cobra spreads the ribs in its neck to open its hood.",
-      "King cobras often hunt other snakes.",
-      "A female king cobra builds a nest and guards her eggs.",
+      "A king cobra spreads the <span class='important'>ribs in its neck</span> to open its hood.",
+      "King cobras often hunt <span class='important'>other snakes</span>.",
+      "A female king cobra builds a nest and <span class='important'>guards her eggs</span>.",
     ],
     actor: "cobra.svg",
     tileColor: TILE_COLORS.gold,
@@ -218,9 +218,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.allaboutbirds.org/guide/Ruby-Throated_Hummingbird/
     // https://www.allaboutbirds.org/guide/Ruby-throated_Hummingbird/lifehistory
     facts: [
-      "A hummingbird can hover, fly sideways, and even fly backward.",
-      "A ruby-throated hummingbird beats its wings about 53 times a second.",
-      "Ruby-throated hummingbirds use spider silk to hold their tiny nests together.",
+      "A hummingbird can hover, fly sideways, and even <span class='important'>fly backward</span>.",
+      "A ruby-throated hummingbird beats its wings about <span class='important'>53 times a second</span>.",
+      "Ruby-throated hummingbirds use <span class='important'>spider silk</span> to hold their tiny nests together.",
     ],
     actor: "colibri.svg",
     tileColor: TILE_COLORS.deepTeal,
@@ -229,9 +229,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "dolphin",
     // https://www.fisheries.noaa.gov/species/common-bottlenose-dolphin
     facts: [
-      "Bottlenose dolphins use echoes from their clicks to locate prey.",
-      "Bottlenose dolphins can work together to herd fish into a tight group.",
-      "A bottlenose dolphin often swallows a fish headfirst so the spines do not snag.",
+      "Bottlenose dolphins use <span class='important'>echoes from their clicks</span> to locate prey.",
+      "Bottlenose dolphins can work together to <span class='important'>herd fish</span> into a tight group.",
+      "A bottlenose dolphin often swallows a fish <span class='important'>headfirst</span> so the spines do not snag.",
     ],
     actor: "dolphin.svg",
     tileColor: TILE_COLORS.cyan,
@@ -241,9 +241,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.nps.gov/noca/learn/nature/grizzly-bears.htm
     // https://www.nps.gov/teachers/classrooms/it-s-not-easy-being-grizz.htm
     facts: [
-      "A grizzly bear's shoulder hump is made of muscles that help it dig.",
-      "The pale tips on some grizzlies' fur give them their grizzled look.",
-      "Grizzly bears can turn over rocks while looking for insects to eat.",
+      "A grizzly bear's <span class='important'>shoulder hump</span> is made of muscles that help it dig.",
+      "The <span class='important'>pale tips</span> on some grizzlies' fur give them their grizzled look.",
+      "Grizzly bears can <span class='important'>turn over rocks</span> while looking for insects to eat.",
     ],
     actor: "grizzly.svg",
     tileColor: TILE_COLORS.darkBrown,
@@ -252,9 +252,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "iguana",
     // https://animals.sandiegozoo.org/animals/iguana
     facts: [
-      "Green iguanas spend much of their time high in rainforest trees.",
-      "Galápagos marine iguanas are strong swimmers.",
-      "A green iguana can grow to about two meters long, including its tail.",
+      "Green iguanas spend much of their time high in <span class='important'>rainforest trees</span>.",
+      "Galápagos marine iguanas are <span class='important'>strong swimmers</span>.",
+      "A green iguana can grow to about <span class='important'>two meters long</span>, including its tail.",
     ],
     actor: "iguana.svg",
     tileColor: TILE_COLORS.lime,
@@ -263,9 +263,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "kangaroo",
     // https://animals.sandiegozoo.org/animals/kangaroo-and-wallaby
     facts: [
-      "A baby kangaroo is called a joey and grows in its mother's pouch.",
-      "A kangaroo's muscular tail helps it balance and turn as it hops.",
-      "A kangaroo can use its tail for support when it rests.",
+      "A baby kangaroo is called a <span class='important'>joey</span> and grows in its mother's pouch.",
+      "A kangaroo's <span class='important'>muscular tail</span> helps it balance and turn as it hops.",
+      "A kangaroo can use its tail for <span class='important'>support</span> when it rests.",
     ],
     actor: "kangaroo.svg",
     tileColor: TILE_COLORS.coral,
@@ -274,9 +274,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "lion",
     // https://nationalzoo.si.edu/animals/news/do-lions-actually-purr-and-other-questions-answered
     facts: [
-      "On the open savanna, a lion's roar can carry more than eight kilometers.",
-      "Lions in a pride can take on different roles while hunting together.",
-      "A pride can split into smaller groups that stay in touch by roaring.",
+      "On the open savanna, a lion's roar can carry more than <span class='important'>eight kilometers</span>.",
+      "Lions in a pride can take on different roles while <span class='important'>hunting together</span>.",
+      "A pride can split into smaller groups that stay in touch by <span class='important'>roaring</span>.",
     ],
     actor: "lion.svg",
     tileColor: TILE_COLORS.orange,
@@ -285,9 +285,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "ostrich",
     // https://nationalzoo.si.edu/animals/ostrich
     facts: [
-      "An ostrich can sprint at almost 70 kilometers per hour.",
-      "An ostrich has the largest eyes of any bird, about five centimeters across.",
-      "An average ostrich egg weighs about as much as two dozen chicken eggs.",
+      "An ostrich can sprint at almost <span class='important'>70 kilometers per hour</span>.",
+      "An ostrich has the <span class='important'>largest eyes</span> of any bird, about five centimeters across.",
+      "An average ostrich egg weighs about as much as <span class='important'>two dozen chicken eggs</span>.",
     ],
     actor: "ostrich.svg",
     tileColor: TILE_COLORS.navy,
@@ -296,9 +296,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "panda",
     // https://nationalzoo.si.edu/animals/giant-panda
     facts: [
-      "A giant panda grips bamboo using an enlarged wrist bone that works like a thumb.",
-      "Newborn giant pandas are pink, nearly hairless, and unable to see.",
-      "A giant panda's diet is made up almost entirely of bamboo.",
+      "A giant panda grips bamboo using an <span class='important'>enlarged wrist bone</span> that works like a thumb.",
+      "Newborn giant pandas are pink, <span class='important'>nearly hairless</span>, and unable to see.",
+      "A giant panda's diet is made up almost entirely of <span class='important'>bamboo</span>.",
     ],
     actor: "panda.svg",
     tileColor: TILE_COLORS.mint,
@@ -308,9 +308,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://animals.sandiegozoo.org/animals/scorpion
     // https://entomology.mgcafe.uky.edu/content/emperor-scorpion
     facts: [
-      "A scorpion's outer shell glows blue-green under ultraviolet light.",
-      "Newborn scorpions ride on their mother's back.",
-      "Some scorpions hold each other's pincers during a courtship dance.",
+      "A scorpion's outer shell glows blue-green under <span class='important'>ultraviolet light</span>.",
+      "Newborn scorpions ride on their <span class='important'>mother's back</span>.",
+      "Some scorpions hold each other's pincers during a <span class='important'>courtship dance</span>.",
     ],
     actor: "scorpion.svg",
     tileColor: TILE_COLORS.plum,
@@ -320,9 +320,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise?campaign=affiliatesection
     // https://impact.galapagos.org/
     facts: [
-      "A saddle-shaped shell lets some Galápagos tortoises reach higher plants.",
-      "Galápagos giant tortoises spread seeds as they graze and travel.",
-      "A Galápagos giant tortoise takes about 20 to 25 years to reach maturity.",
+      "A <span class='important'>saddle-shaped shell</span> lets some Galápagos tortoises reach higher plants.",
+      "Galápagos giant tortoises <span class='important'>spread seeds</span> as they graze and travel.",
+      "A Galápagos giant tortoise takes about <span class='important'>20 to 25 years</span> to reach maturity.",
     ],
     actor: "turtlegalapagos.svg",
     tileColor: TILE_COLORS.deepTeal,
@@ -332,9 +332,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.nps.gov/articles/life-of-a-wolf.htm
     // https://home.nps.gov/yell/learn/nature/wolf.htm
     facts: [
-      "A wild wolf pack is usually a family made up of parents and their offspring.",
-      "A wolf can howl to help separated pack members find one another.",
-      "Wolf packs leave scent marks to signal their territory to other wolves.",
+      "A wild wolf pack is usually a family made up of <span class='important'>parents and their offspring</span>.",
+      "A wolf can <span class='important'>howl</span> to help separated pack members find one another.",
+      "Wolf packs leave <span class='important'>scent marks</span> to signal their territory to other wolves.",
     ],
     actor: "wolf.svg",
     tileColor: TILE_COLORS.navy,
@@ -344,9 +344,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://animaldiversity.org/accounts/Syncerus_caffer/
     // https://www.awf.org/wildlife-conservation/african-buffalo
     facts: [
-      "On a mature male African buffalo, the thick bases of the horns can meet to form a shield called a boss.",
-      "African buffalo spend much of their feeding time grazing on grass.",
-      "African buffalo gather in herds, which can help protect them from predators.",
+      "On a mature male African buffalo, the thick bases of the horns can meet to form a shield called a <span class='important'>boss</span>.",
+      "African buffalo spend much of their feeding time <span class='important'>grazing on grass</span>.",
+      "African buffalo gather in <span class='important'>herds</span>, which can help protect them from predators.",
     ],
     actor: "africanbuffalo.svg",
     tileColor: TILE_COLORS.mint,
@@ -356,9 +356,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.nps.gov/subjects/bison/bison-facts.htm
     // https://www.nps.gov/articles/bison-facts.htm
     facts: [
-      "The American bison is the largest land mammal in North America.",
-      "Bison calves are born with reddish-brown coats.",
-      "Seeds can get caught in a bison's shaggy coat and fall off in a new place.",
+      "The American bison is the <span class='important'>largest land mammal</span> in North America.",
+      "Bison calves are born with <span class='important'>reddish-brown coats</span>.",
+      "Seeds can get caught in a bison's <span class='important'>shaggy coat</span> and fall off in a new place.",
     ],
     actor: "bison.svg",
     tileColor: TILE_COLORS.cyan,
@@ -367,9 +367,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "bobcat",
     // https://www.nps.gov/bith/learn/nature/bobcat.htm
     facts: [
-      "The bobcat gets its name from its short, stubby tail.",
-      "A bobcat's spotted coat helps it blend into its surroundings.",
-      "Bobcats hunt small animals such as rabbits and rodents.",
+      "The bobcat gets its name from its <span class='important'>short, stubby tail</span>.",
+      "A bobcat's <span class='important'>spotted coat</span> helps it blend into its surroundings.",
+      "Bobcats hunt small animals such as <span class='important'>rabbits and rodents</span>.",
     ],
     actor: "bobcat.svg",
     tileColor: TILE_COLORS.olive,
@@ -378,9 +378,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "caiman",
     // https://animaldiversity.org/accounts/Caiman_crocodilus/
     facts: [
-      "The spectacled caiman has a bony ridge between its eyes that looks like the bridge of a pair of glasses.",
-      "A spectacled caiman lays her eggs in a mound of leaves and other plants.",
-      "Baby spectacled caimans make squeaky calls as they get ready to hatch.",
+      "The spectacled caiman has a <span class='important'>bony ridge</span> between its eyes that looks like the bridge of a pair of glasses.",
+      "A spectacled caiman lays her eggs in a <span class='important'>mound of leaves</span> and other plants.",
+      "Baby spectacled caimans make <span class='important'>squeaky calls</span> as they get ready to hatch.",
     ],
     actor: "caiman.svg",
     tileColor: TILE_COLORS.lime,
@@ -389,9 +389,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "chimpanzee",
     // https://animals.sandiegozoo.org/animals/chimpanzee
     facts: [
-      "Chimpanzees can use thin sticks to fish for termites.",
-      "A chimpanzee often walks on its feet and the knuckles of its hands.",
-      "Chimpanzees can build sleeping nests from branches and leaves.",
+      "Chimpanzees can use thin sticks to fish for <span class='important'>termites</span>.",
+      "A chimpanzee often walks on its feet and the <span class='important'>knuckles</span> of its hands.",
+      "Chimpanzees can build <span class='important'>sleeping nests</span> from branches and leaves.",
     ],
     actor: "chimp.svg",
     tileColor: TILE_COLORS.pink,
@@ -400,9 +400,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "cougar",
     // https://home.nps.gov/redw/learn/nature/mountain-lion.htm
     facts: [
-      "Cougar, puma, and mountain lion are all names for the same animal.",
-      "Cougar kittens are born with spots that fade as they grow.",
-      "Adult cougars usually travel alone.",
+      "<span class='important'>Cougar, puma, and mountain lion</span> are all names for the same animal.",
+      "Cougar kittens are born with <span class='important'>spots that fade</span> as they grow.",
+      "Adult cougars usually <span class='important'>travel alone</span>.",
     ],
     actor: "cougar.svg",
     tileColor: TILE_COLORS.deepTeal,
@@ -411,9 +411,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "gorilla",
     // https://nationalzoo.si.edu/animals/western-lowland-gorilla
     facts: [
-      "Gorillas are the largest of the great apes.",
-      "A mature male gorilla is called a silverback because of the silvery hair on his back.",
-      "Western lowland gorillas eat fruit, leaves, stems, and sometimes insects.",
+      "Gorillas are the largest of the <span class='important'>great apes</span>.",
+      "A mature male gorilla is called a <span class='important'>silverback</span> because of the silvery hair on his back.",
+      "Western lowland gorillas eat <span class='important'>fruit, leaves, stems</span>, and sometimes insects.",
     ],
     actor: "gorilla.svg",
     tileColor: TILE_COLORS.lime,
@@ -423,9 +423,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     // https://www.allaboutbirds.org/guide/Red-Tailed_Hawk/lifehistory
     // https://www.allaboutbirds.org/news/bird-cams-faq-red-tailed-hawk-nest
     facts: [
-      "A young red-tailed hawk grows its rusty-red tail feathers as it matures.",
-      "Red-tailed hawks can soar on rising warm air without flapping much.",
-      "A red-tailed hawk often watches for prey from a high perch.",
+      "A young red-tailed hawk grows its <span class='important'>rusty-red tail feathers</span> as it matures.",
+      "Red-tailed hawks can soar on <span class='important'>rising warm air</span> without flapping much.",
+      "A red-tailed hawk often watches for prey from a <span class='important'>high perch</span>.",
     ],
     actor: "hawk.svg",
     tileColor: TILE_COLORS.blue,
@@ -434,9 +434,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "spotted-hyena",
     // https://animals.sandiegozoo.org/animals/spotted-hyena
     facts: [
-      "Spotted hyenas live in groups called clans.",
-      "A spotted hyena can make a call that sounds like a laugh.",
-      "Spotted hyenas use long calls called whoops to reach other hyenas far away.",
+      "Spotted hyenas live in groups called <span class='important'>clans</span>.",
+      "A spotted hyena can make a call that <span class='important'>sounds like a laugh</span>.",
+      "Spotted hyenas use long calls called <span class='important'>whoops</span> to reach other hyenas far away.",
     ],
     actor: "hienna.svg",
     tileColor: TILE_COLORS.gold,
@@ -445,9 +445,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "jaguar",
     // https://animals.sandiegozoo.org/animals/jaguar
     facts: [
-      "A jaguar's ring-shaped markings are called rosettes, and many have a dot in the middle.",
-      "Jaguars are strong swimmers and often live near rivers.",
-      "Jaguars can hunt both by day and at night.",
+      "A jaguar's ring-shaped markings are called <span class='important'>rosettes</span>, and many have a dot in the middle.",
+      "Jaguars are <span class='important'>strong swimmers</span> and often live near rivers.",
+      "Jaguars can hunt both <span class='important'>by day and at night</span>.",
     ],
     actor: "jaguar.svg",
     tileColor: TILE_COLORS.coral,
@@ -456,9 +456,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "orangutan",
     // https://nationalzoo.si.edu/animals/news/are-orangutans-monkeys-and-other-orangutan-facts
     facts: [
-      "Orangutans are native to the islands of Borneo and Sumatra.",
-      "An orangutan's long, strong arms help it travel through the treetops.",
-      "A young orangutan depends on its mother for at least six years.",
+      "Orangutans are native to the islands of <span class='important'>Borneo and Sumatra</span>.",
+      "An orangutan's <span class='important'>long, strong arms</span> help it travel through the treetops.",
+      "A young orangutan depends on its mother for <span class='important'>at least six years</span>.",
     ],
     actor: "orangutan.svg",
     tileColor: TILE_COLORS.violet,
@@ -467,9 +467,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "great-horned-owl",
     // https://www.allaboutbirds.org/guide/Great_Horned_Owl/lifehistory
     facts: [
-      "Great horned owls usually hunt at night, especially around dusk and dawn.",
-      "Great horned owls often use an old nest built by a hawk, crow, or squirrel.",
-      "Great horned owls use deep hoots to defend their territory.",
+      "Great horned owls usually hunt at night, especially around <span class='important'>dusk and dawn</span>.",
+      "Great horned owls often use an <span class='important'>old nest</span> built by a hawk, crow, or squirrel.",
+      "Great horned owls use <span class='important'>deep hoots</span> to defend their territory.",
     ],
     actor: "owl.svg",
     tileColor: TILE_COLORS.navy,
@@ -478,9 +478,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "rhinoceros",
     // https://animals.sandiegozoo.org/animals/rhinoceros
     facts: [
-      "A rhino's horn is made of keratin, the same material as your fingernails.",
-      "Rhinos roll in mud to help protect their skin from sun and insects.",
-      "A rhino can swivel its ears in different directions to listen.",
+      "A rhino's horn is made of <span class='important'>keratin</span>, the same material as your fingernails.",
+      "Rhinos <span class='important'>roll in mud</span> to help protect their skin from sun and insects.",
+      "A rhino can <span class='important'>swivel its ears</span> in different directions to listen.",
     ],
     actor: "rhino.svg",
     tileColor: TILE_COLORS.pink,
@@ -489,9 +489,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "tarantula",
     // https://animals.sandiegozoo.org/animals/tarantula
     facts: [
-      "A tarantula has eight walking legs.",
-      "Tarantulas shed their outer shell as they grow, a process called molting.",
-      "Many tarantulas hide in burrows and come out to hunt at night.",
+      "A tarantula has <span class='important'>eight walking legs</span>.",
+      "Tarantulas shed their outer shell as they grow, a process called <span class='important'>molting</span>.",
+      "Many tarantulas hide in <span class='important'>burrows</span> and come out to hunt at night.",
     ],
     actor: "tarantula.svg",
     tileColor: TILE_COLORS.orange,
@@ -500,9 +500,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "tiger",
     // https://nationalzoo.si.edu/animals/tiger
     facts: [
-      "Every tiger has its own pattern of stripes.",
-      "Tigers are strong swimmers and sometimes cool off in water.",
-      "A tiger's stripes help it blend into tall grass and shadows.",
+      "Every tiger has its own <span class='important'>pattern of stripes</span>.",
+      "Tigers are <span class='important'>strong swimmers</span> and sometimes cool off in water.",
+      "A tiger's stripes help it <span class='important'>blend into tall grass and shadows</span>.",
     ],
     actor: "tiger.svg",
     tileColor: TILE_COLORS.mint,
@@ -511,9 +511,9 @@ const TRIPLES_ANIMAL_FAMILIES = [
     id: "zebra",
     // https://animals.sandiegozoo.org/animals/zebra
     facts: [
-      "Each zebra has its own stripe pattern.",
-      "Zebras have dark skin beneath their striped fur.",
-      "While some zebras rest, another may stand watch for danger.",
+      "Each zebra has its own <span class='important'>stripe pattern</span>.",
+      "Zebras have <span class='important'>dark skin</span> beneath their striped fur.",
+      "While some zebras rest, another may <span class='important'>stand watch</span> for danger.",
     ],
     actor: "zebra.svg",
     tileColor: TILE_COLORS.plum,

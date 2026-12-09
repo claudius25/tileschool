@@ -37,7 +37,7 @@
       [disabled]="savedMoves() === null"
       (click)="resumeGame()"
     >
-      <span class="resume-icon" aria-hidden="true">↶</span>
+      <span class="resume-icon" aria-hidden="true"></span>
       Resume game
       <span class="resume-detail">
         @if (savedMoves() === null) { No saved game } @else { {{ savedMoves() }}
@@ -75,8 +75,8 @@
         <img
           src="assets/triples/animals/jellyfish.svg"
           alt=""
-          width="44"
-          height="44"
+          width="64"
+          height="64"
         />
         Animals
       </button>
@@ -88,7 +88,7 @@
         <img
           src="assets/triples/cars/ferrari.svg"
           alt=""
-          width="64"
+          width="74"
           height="64"
         />
         Cars
@@ -99,12 +99,12 @@
         (click)="startNewGame('fruit', domainPicker)"
       >
         <img
-          src="assets/triples/fruit/apple.webp"
+          src="assets/triples/fruit/pineapple.webp"
           alt=""
-          width="44"
-          height="44"
+          width="64"
+          height="64"
         />
-        Fruit
+        Fruits
       </button>
     </div>
   </dialog>
@@ -116,12 +116,9 @@
     aria-describedby="instructions-description"
   >
     <h2 id="instructions-title">How to play</h2>
-    <p id="instructions-description" hidden>
-      Slide tiles through empty spaces to connect matching tiles edge to edge.
-      Each step costs one move. The demo joins two jellyfish tiles, then adds a
-      third to merge them into one gray tile and reveal a fact. Sliding the
-      black tile next to the gray tile clears it and makes room. Merge all
-      groups before you run out of moves.
+    <p id="instructions-description">
+      Slide matching tiles together to merge them. Use the black tile to clear
+      gray tiles. Merge every group before you run out of moves.
     </p>
     <div class="instructions-grid" aria-hidden="true">
       <div class="demo-piece demo-first">

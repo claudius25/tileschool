@@ -149,9 +149,6 @@ main::after {
   overflow: auto;
   padding: 8px 48px;
   color: var(--text-light);
-  font-family: var(--fact-font, 'Charis SIL'), var(--ui-font);
-  font-size: var(--fact-font-size, 18px);
-  line-height: 1.35;
   text-align: center;
 }
 #organ-fact.game-result {
@@ -223,23 +220,6 @@ main::after {
   border-radius: 50%;
   background: var(--difficulty-accent);
   box-shadow: 0 0 0 2px var(--difficulty-accent);
-}
-.font-setting {
-  margin-block: 12px;
-}
-.font-setting-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-#fact-font-preview {
-  font-family: var(--fact-font, 'Charis SIL'), var(--ui-font);
-  font-size: var(--fact-font-size, 18px);
-}
-#fact-font-size-value {
-  font-variant-numeric: tabular-nums;
 }
 p {
   margin: 6px 0 18px;

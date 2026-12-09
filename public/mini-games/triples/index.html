@@ -6,8 +6,8 @@
     <title>Slide &amp; Match: Triples</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&amp;display=swap" />
-    <link rel="stylesheet" href="theme.css?v=intro-rationale" />
-    <link rel="stylesheet" href="game.css?v=settings-actions" />
+    <link rel="stylesheet" href="theme.css?v=fact-font-cleanup" />
+    <link rel="stylesheet" href="game.css?v=fact-font-cleanup" />
     <link rel="stylesheet" href="board-editor.css?v=responsive-impossible" />
   </head>
   <body>
@@ -44,20 +44,6 @@
           </div>
           <input class="settings-range" id="difficulty" type="range" min="0" step="1" aria-label="Difficulty" />
         </div>
-        <div class="settings-slider font-setting" hidden>
-          <div class="font-setting-header">
-            <label for="fact-font">Fact font</label>
-            <span id="fact-font-preview" aria-hidden="true"></span>
-          </div>
-          <input class="settings-range" id="fact-font" type="range" min="0" step="1" />
-        </div>
-        <div class="settings-slider font-setting" hidden>
-          <div class="font-setting-header">
-            <label for="fact-font-size">Fact text size</label>
-            <span id="fact-font-size-value" aria-hidden="true"></span>
-          </div>
-          <input class="settings-range" id="fact-font-size" type="range" min="14" max="36" value="18" step="1" />
-        </div>
         <label for="group-size" hidden>Group size</label>
         <select id="group-size" hidden>
           <option value="3">3 tiles</option>
@@ -90,11 +76,11 @@
       <div id="board" role="group"></div>
       <p id="status" role="status"></p>
     </main>
-    <script src="tile-families.js?v=expanded-animal-roster"></script>
-    <script src="car-families.js?v=shared-theme-rules"></script>
+    <script src="tile-families.js?v=highlighted-facts"></script>
+    <script src="car-families.js?v=highlighted-facts"></script>
     <script src="fruit-families.js"></script>
-    <script src="settings.js?v=responsive-impossible"></script>
-    <script src="game.js?v=shared-best-moves"></script>
+    <script src="settings.js?v=fact-font-cleanup"></script>
+    <script src="game.js?v=fact-font-cleanup"></script>
     <script src="black-tile-eyes.js"></script>
     <script src="board-editor-canvas.js?v=shared-theme-rules"></script>
     <script src="canvas-game.js?v=shared-theme-rules"></script>
