@@ -33,6 +33,9 @@ const difficultyProfiles = difficulty.levels.map((level) => ({
   holeMilestones: level.holeMilestones ?? [],
   diamondWindow: level.diamondWindow,
 }));
+const impossibleProfile = difficultyProfiles.find(profile => profile.id === 'impossible-mixed');
+const narrowImpossibleProfile = { ...impossibleProfile, columns: 7, rows: 9 };
+const narrowBoardViewport = window.matchMedia('(width < 375px)');
 let activeDomain = 'animals';
 let activeProfile = difficultyProfiles[difficulty.initialIndex];
 let { columns, rows, moveLimit } = activeProfile;
@@ -49,7 +52,7 @@ function countGroups(groupSize, board = activeProfile, domain = activeDomain) {
 }
 
 if (
-  domains.some(domain => difficultyProfiles.some((profile) => {
+  domains.some(domain => [...difficultyProfiles, narrowImpossibleProfile].some((profile) => {
     const { columns, rows, moveLimit, groupSize = 3 } = profile;
     const [triples, quadruples] = profile.groupSizes ?? [0, 0];
     return !Number.isInteger(columns) || columns < 2 || !Number.isInteger(rows) || rows < 2 ||
@@ -84,6 +87,7 @@ const matchFactText = document.querySelector('#match-fact-text');
 let currentMatchFact = null;
 let matchFactFade;
 const matchFactLine = matchFactContent.parentElement;
+if (!playground) matchFactLine.append(organFact);
 const tileLabels = new Map();
 
 function rgb(hex) {
@@ -347,6 +351,9 @@ function holePreviewBoard() {
 
 function newBoard(profile = activeProfile, domain = activeDomain) {
   activeDomain = domain;
+  if (profile.id === impossibleProfile.id) {
+    profile = narrowBoardViewport.matches ? narrowImpossibleProfile : impossibleProfile;
+  }
   prepareBoard(playground ? playgroundProfile : profile);
   diamondAt = rollDiamondMove(activeProfile.diamondWindow);
   diamondPosition = null;
@@ -436,6 +443,7 @@ function slideDistance(source, target) {
 
 function renderBoardHeading() {
   organFact.hidden = !result;
+  matchFactContent.hidden = Boolean(result);
   organFact.classList.toggle('game-result', Boolean(result));
   const text = result ? copy[result === 'win' ? 'winTitle' : 'lossTitle'] : '';
   if (organFact.textContent !== text) organFact.textContent = text;
@@ -474,7 +482,14 @@ function showMatchFact(fact, animate = true) {
   matchFactFade = undefined;
   const useFade = animate && !reducedMotion.matches;
   const swap = () => {
-    matchFactText.textContent = fact ?? '';
+    const parts = (fact ?? '').split(/<span class='important'>([^<]+)<\/span>/);
+    matchFactText.replaceChildren(...parts.map((part, index) => {
+      if (index % 2 === 0) return part;
+      const span = document.createElement('span');
+      span.className = 'important';
+      span.textContent = part;
+      return span;
+    }));
     fitMatchFactText();
     if (useFade && fact) {
       matchFactFade = matchFactContent.animate([{ opacity: 0 }, { opacity: 1 }], 100);
@@ -961,7 +976,7 @@ function animateEditorAbsorption(destination, captured, formationDelay, travelDu
 }
 
 function renderMoveCount() {
-  const record = bestMoves.get(bestMovesId(activeProfile.id, activeDomain));
+  const record = bestMoves.get(activeProfile.id);
   moveCount.classList.toggle('labels-hidden', moves > 0);
   moveTotal.textContent = moves;
   moveLimitDisplay.textContent = moveLimit;
@@ -1418,27 +1433,25 @@ function restoreBestMoves(snapshot) {
   } catch {
     return;
   }
-  for (const domain of domains) {
-    for (const profile of difficultyProfiles) {
-      const key = bestMovesId(profile.id, domain);
-      const record = saved?.[key];
-      if (Number.isInteger(record) && record >= 2 && record <= profile.moveLimit) {
-        bestMoves.set(key, Math.min(record, bestMoves.get(key) ?? Infinity));
+  for (const { id, moveLimit } of difficultyProfiles) {
+    const previousIds = id === impossibleProfile.id ? [id, 'insane'] : [id];
+    for (const previousId of previousIds) {
+      const keys = [previousId, ...domains.map(domain => `${domain}-${previousId}`)];
+      for (const key of keys) {
+        const record = saved?.[key];
+        if (Number.isInteger(record) && record >= 2 && record <= moveLimit) {
+          bestMoves.set(id, Math.min(record, bestMoves.get(id) ?? Infinity));
+        }
       }
     }
   }
 }
 
-function bestMovesId(id, domain) {
-  return domain === 'animals' ? id : `${domain}-${id}`;
-}
-
-function recordBestMoves(id, count, domain = activeDomain) {
-  const key = bestMovesId(id, domain);
-  if (!Number.isInteger(count) || count < 2 || count >= (bestMoves.get(key) ?? Infinity)) return;
-  bestMoves.set(key, count);
+function recordBestMoves(id, count) {
+  if (!Number.isInteger(count) || count < 2 || count >= (bestMoves.get(id) ?? Infinity)) return;
+  bestMoves.set(id, count);
   if (window.parent !== window) {
-    window.parent.postMessage({ type: 'triples:record-best-moves', difficulty: key, moves: count }, '*');
+    window.parent.postMessage({ type: 'triples:record-best-moves', difficulty: id, moves: count }, '*');
   } else {
     try {
       restoreBestMoves(localStorage.getItem(bestMovesKey));
@@ -1496,7 +1509,8 @@ const legacyDifficultyIds = ['easy', 'normal', 'hard', 'harder', 'impossible'];
 
 function savedProfileIndex(value) {
   const id = Number.isInteger(value) ? legacyDifficultyIds[value] : value;
-  return difficultyProfiles.findIndex((profile) => profile.id === (id === 'impossible' ? 'impossible-mixed' : id));
+  const difficultyId = id === 'impossible' || id === 'insane' ? impossibleProfile.id : id;
+  return difficultyProfiles.findIndex(profile => profile.id === difficultyId);
 }
 
 function validMixedGroups(profile, saved, colors) {
@@ -1532,7 +1546,12 @@ function restoreTriplesRun(snapshot, freshBoard = false, requestedDomain = null)
   if (!profile) return false;
   const upgradeCars = savedDomain === 'cars' && saved.carRules !== 'shared';
   const legacyRegularBoard = savedDomain === 'animals' && profile.id === 'regular' && saved.columns === 7 && saved.rows === 5;
-  const savedProfile = legacyRegularBoard ? { ...profile, columns: 7 } : profile;
+  let savedProfile = profile;
+  if (legacyRegularBoard) savedProfile = { ...profile, columns: 7 };
+  if (profile === impossibleProfile && saved.columns === narrowImpossibleProfile.columns &&
+      saved.rows === narrowImpossibleProfile.rows) {
+    savedProfile = narrowImpossibleProfile;
+  }
   // Accept older challenge saves before restoring the difficulty's standard budget.
   const savedBest = saved?.bestToBeat ?? null;
   const savedLimit = savedBest === null ? profile?.moveLimit : savedBest - 1;
@@ -1571,7 +1590,7 @@ function restoreTriplesRun(snapshot, freshBoard = false, requestedDomain = null)
   )) return false;
 
   if (!upgradeCars && !legacyRegularBoard && saved.result === 'win' && saved.merged === countGroups(saved.groupSize, savedProfile, savedDomain)) {
-    recordBestMoves(profile.id, saved.moves, savedDomain);
+    recordBestMoves(profile.id, saved.moves);
   }
   if (profile.groupSize === undefined) groupSizeControl.value = !upgradeCars && saved.groupSize === 4 ? '4' : '3';
   const queuedIndex = savedProfileIndex(saved.queuedDifficulty);

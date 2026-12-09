@@ -275,12 +275,27 @@ button {
   display: flex;
   justify-content: center;
 }
+.match-fact-content[hidden] {
+  display: none;
+}
+.match-fact > #organ-fact {
+  padding: 0;
+  overflow: visible;
+}
 #match-fact-text {
   min-width: 0;
   overflow-wrap: anywhere;
   color: #231815;
-  font: 600 27px/1.1 'Caveat', cursive;
+  font: 600 27px/1.1 'Fredoka', sans-serif;
   text-align: left;
+}
+#match-fact-text .important {
+  background-color: #892438;
+  color: #fff;
+  border-radius: 0.25em;
+  padding-inline: 0.25em;
+  font-weight: 700;
+  box-decoration-break: clone;
 }
 .move-counter {
   grid-area: 1 / 2;
@@ -408,12 +423,19 @@ body:not(.main-canvas-board) .move-count {
   font-size: 1.35rem;
   line-height: 1;
 }
+.settings-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.settings-actions > button {
+  min-height: 44px;
+}
 #shuffle {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 8px 0 0 auto;
-  min-height: 44px;
+  margin-inline-start: auto;
 }
 #shuffle::before {
   content: '';

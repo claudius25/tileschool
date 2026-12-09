@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slide &amp; Match: Triples</title>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&amp;display=swap" />
     <link rel="stylesheet" href="theme.css?v=intro-rationale" />
-    <link rel="stylesheet" href="game.css?v=shared-theme-rules" />
-    <link rel="stylesheet" href="board-editor.css?v=shared-theme-rules" />
+    <link rel="stylesheet" href="game.css?v=settings-actions" />
+    <link rel="stylesheet" href="board-editor.css?v=responsive-impossible" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
@@ -63,8 +63,10 @@
           <option value="3">3 tiles</option>
           <option value="4">4 tiles</option>
         </select>
-        <button id="shuffle" type="button"><span>Play</span></button>
-        <button id="game-home" type="button" hidden>Home</button>
+        <div class="settings-actions">
+          <button id="game-home" type="button" hidden>Home</button>
+          <button id="shuffle" type="button"><span>Play</span></button>
+        </div>
       </dialog>
       <div class="toolbar">
         <button id="undo-move" type="button" aria-label="Undo last move" title="Undo last move" hidden>↶</button>
@@ -91,8 +93,8 @@
     <script src="tile-families.js?v=expanded-animal-roster"></script>
     <script src="car-families.js?v=shared-theme-rules"></script>
     <script src="fruit-families.js"></script>
-    <script src="settings.js?v=fruit-theme"></script>
-    <script src="game.js?v=fruit-theme"></script>
+    <script src="settings.js?v=responsive-impossible"></script>
+    <script src="game.js?v=shared-best-moves"></script>
     <script src="black-tile-eyes.js"></script>
     <script src="board-editor-canvas.js?v=shared-theme-rules"></script>
     <script src="canvas-game.js?v=shared-theme-rules"></script>

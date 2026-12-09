@@ -189,7 +189,7 @@
       + var(--main-board-cell-width) * 80 / 56 * var(--main-board-bottom-overhang));
     --main-board-cell-width: min(var(--main-board-fit-width), var(--main-board-height-limited-width));
   }
-  .main-canvas-board main:is([data-difficulty='impossible-mixed'], [data-difficulty='insane']) {
+  .main-canvas-board main[data-difficulty='impossible-mixed'] {
     --main-board-top-clearance: var(--main-board-bottom-clearance);
     --main-board-top-overhang: var(--main-board-bottom-overhang);
   }
@@ -200,7 +200,7 @@
     overflow: clip;
     padding-block-end: var(--main-board-bottom-padding);
   }
-  .main-canvas-board main:is([data-difficulty='impossible-mixed'], [data-difficulty='insane']) .board-editor-viewport {
+  .main-canvas-board main[data-difficulty='impossible-mixed'] .board-editor-viewport {
     padding-block-start: var(--main-board-bottom-padding);
   }
   .main-canvas-board #organ-fact {
@@ -234,7 +234,7 @@
     flex-basis: var(--toolbar-space);
   }
   .main-canvas-board .board-editor-viewport,
-  .main-canvas-board main:is([data-difficulty='impossible-mixed'], [data-difficulty='insane']) .board-editor-viewport {
+  .main-canvas-board main[data-difficulty='impossible-mixed'] .board-editor-viewport {
     flex: none;
     padding-block: calc(var(--portrait-board-clearance)
       + var(--main-board-cell-width) * 80 / 56 * var(--portrait-board-overhang) / 2);
