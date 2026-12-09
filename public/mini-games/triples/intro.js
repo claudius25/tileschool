@@ -330,11 +330,15 @@ if (!playground) {
   }
 
   const navigation = performance.getEntriesByType('navigation')[0];
-  function initializeRun(snapshot, appRefreshed = false, records = null) {
+  function initializeRun(snapshot, appRefreshed = false, records = null, domain = null) {
     restoreBestMoves(records);
     const freshBoard = appRefreshed || navigation?.type === 'reload';
-    const restored = restoreTriplesRun(snapshot, freshBoard);
-    if (!restored) newBoard();
+    const requestedDomain = freshBoard && Object.hasOwn(colorsByDomain, domain) ? domain : null;
+    const restored = restoreTriplesRun(snapshot, freshBoard, requestedDomain);
+    if (!restored) {
+      const startDomain = requestedDomain ?? 'animals';
+      newBoard(difficultyProfiles[difficulty.initialIndex], startDomain);
+    }
     if (restored || skipIntro) {
       openGame(false);
       saveTriplesRun();
@@ -347,8 +351,9 @@ if (!playground) {
   if (window.parent !== window) {
     window.addEventListener('message', (event) => {
       if (event.source !== window.parent || event.data?.type !== 'triples:restore-run') return;
-      initializeRun(event.data.snapshot, event.data.freshBoard === true, event.data.bestMoves);
+      initializeRun(event.data.snapshot, event.data.freshBoard === true, event.data.bestMoves, event.data.domain);
     });
+    window.parent.postMessage('triples:ready', '*');
   } else {
     let snapshot = null;
     let records = null;

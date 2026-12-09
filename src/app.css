@@ -224,25 +224,29 @@ iframe {
   font-size: 22px;
 }
 
-.home-instructions form {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px;
-}
-
-.demo-toggle {
-  min-width: 64px;
-  min-height: 44px;
-  border: 1px solid currentColor;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
 .home-instructions .home-button {
   width: 100%;
+}
+
+.home-domain-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 14px;
+}
+
+.home-domain-options .home-button {
+  flex-direction: column;
+  gap: 3px;
+  background: #e3d6bd;
+}
+
+.home-domain-options img {
+  object-fit: contain;
+}
+
+.home-domain-options img[src$='.png'] {
+  transform: scale(1.65) translateY(8%);
 }
 
 .instructions-grid {
@@ -312,7 +316,6 @@ iframe {
 .home-instructions[open] .demo-gray { animation-name: demo-gray; }
 .home-instructions[open] .demo-black { animation-name: demo-black; }
 .home-instructions[open] .demo-finger { animation-name: demo-finger; }
-.instructions-grid.paused .demo-piece { animation-play-state: paused; }
 
 /* Join two tiles, add the third, then bring the black tile next to the merged tile. */
 @keyframes demo-first {
@@ -358,5 +361,5 @@ iframe {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demo-piece { animation-timing-function: steps(1, end); }
+  .demo-piece { animation-play-state: paused; }
 }

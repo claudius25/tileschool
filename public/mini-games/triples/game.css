@@ -164,6 +164,22 @@ main::after {
   padding-inline: 26px;
   color: var(--difficulty-accent);
 }
+.domain-setting:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 26px 12px;
+}
+#tile-domain {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--empty-tile-border);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--empty-tile);
+}
 .difficulty-selection {
   position: relative;
   height: 1.45em;

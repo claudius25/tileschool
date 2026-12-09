@@ -7,6 +7,7 @@ TileSchool opens Triples directly. The Angular shell loads this game in a sandbo
 | `settings.js` → `rules` | Board size, move budget, minimum starting empty spaces, distance-based scoring, the black tile's gray-tile rule, shuffle sampling, color spacing, and drag threshold. |
 | `settings.js` → `copy` | Title, interface labels, accessibility labels, and status messages. Keep any named placeholders such as `{limit}` and `{groups}` where you want their values inserted. |
 | `tile-families.js` | Define six-digit hex swatches in `TILE_COLORS`. Set each family's `tileColor` to a swatch, and edit its `actor` filename and `facts` in the same entry. A generated level uses at most one family per color. Put animal images in `public/assets/triples/animals/` and use a unique ID for each new family. |
+| `car-families.js` | Define the Cars theme using the shared swatches and artwork from `public/assets/triples/cars/`. Cars and Animals share the same difficulty settings, and each tile in a family shows its main artwork. |
 | `theme.css` | Font import and families, font sizes, weights, gaps, margins, board width, colors, corners, active scale, and animation timings. |
 | `game.js`, `game.css`, `index.html` | Game rules, presentation selectors, and page structure. |
 

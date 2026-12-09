@@ -146,12 +146,12 @@ function mountCanvasGame(surface) {
       ctx.stroke();
     }
     ctx.clip();
-    if (style.actor) drawImage(ctx, 'triples/animals/' + style.actor, width, height);
-    const merged = tile === 'fixed' && tiles[label?.mergedFamily]?.actor;
+    if (style.actorPath) drawImage(ctx, style.actorPath, width, height);
+    const merged = tile === 'fixed' && tiles[label?.mergedFamily]?.actorPath;
     if (merged) {
       ctx.filter = 'grayscale(1)';
       ctx.globalAlpha *= .7;
-      drawImage(ctx, 'triples/animals/' + merged, width / 2, height / 2);
+      drawImage(ctx, merged, width / 2, height / 2);
     }
     if (tile === 'black') {
       const r = Math.min(width, height) * .12;
@@ -176,7 +176,7 @@ function mountCanvasGame(surface) {
 
   function tileHighlight(tile) {
     if (tile === 'black') return '#fff';
-    return families.find(family => family.id === tile)?.canvasHighlight ?? '#202432';
+    return tiles[tile]?.family?.canvasHighlight ?? '#202432';
   }
 
   function drawHole(ctx, index, depth = 1) {

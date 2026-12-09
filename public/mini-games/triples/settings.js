@@ -99,4 +99,5 @@ const TRIPLES_SETTINGS = {
   ],
   specialTiles: TRIPLES_SPECIAL_TILES,
   families: TRIPLES_ANIMAL_FAMILIES,
+  carFamilies: TRIPLES_CAR_FAMILIES,
 };

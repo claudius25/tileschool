@@ -4,13 +4,20 @@ const playgroundMode = new URLSearchParams(window.location.search).get('playgrou
 const canvasPlayground = playgroundMode === 'canvas2d';
 let canvasGame;
 const holePlayground = playgroundMode === 'holes';
-const boardEditor = playgroundMode === 'board-editor' || holePlayground;
+const fourthPlayground = playgroundMode === 'board-editor-4' || playgroundMode === 'outlined-board';
+const boardEditor = playgroundMode === 'board-editor' || holePlayground || fourthPlayground;
 const playground = boardEditor;
 const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [], startingHoles: 2 };
 
-const { rules, copy, specialTiles, families, difficulty, factFonts } = TRIPLES_SETTINGS;
+const { rules, copy, specialTiles, families, carFamilies, difficulty, factFonts } = TRIPLES_SETTINGS;
+const familiesByDomain = { animals: families, cars: carFamilies };
+const allFamilies = [...families, ...carFamilies];
+const domains = Object.keys(familiesByDomain);
+const colorsByDomain = Object.fromEntries(domains.map(domain =>
+  [domain, familiesByDomain[domain].map(family => family.id)]));
 const familyPaletteColor = ({ tileColor }) => tileColor.toLowerCase();
-const paletteSize = new Set(families.map(familyPaletteColor)).size;
+const paletteSizes = Object.fromEntries(domains.map(domain =>
+  [domain, new Set(familiesByDomain[domain].map(familyPaletteColor)).size]));
 const editorPairFamily = boardEditor ? 'group-1' : null;
 const editorBondingFamily = boardEditor ? 'group-8' : null;
 const difficultyProfiles = difficulty.levels.map((level) => ({
@@ -23,33 +30,33 @@ const difficultyProfiles = difficulty.levels.map((level) => ({
   holeMilestones: level.holeMilestones ?? [],
   diamondWindow: level.diamondWindow,
 }));
+let activeDomain = 'animals';
 let activeProfile = difficultyProfiles[difficulty.initialIndex];
 let { columns, rows, moveLimit } = activeProfile;
 let nextHole = 0;
 let diamondAt = null;
 let diamondPosition = null;
 let diamondCollected = false;
-function countGroups(groupSize, board = activeProfile) {
+function countGroups(groupSize, board = activeProfile, domain = activeDomain) {
   if (board.groupSizes) return board.groupSizes.reduce((sum, count) => sum + count, 0);
   return Math.min(
-    paletteSize,
+    paletteSizes[domain],
     Math.floor((board.columns * board.rows - 1 - rules.minimumEmptyTiles - (board.startingHoles ?? 0)) / groupSize),
   );
 }
 
 if (
-  difficultyProfiles.some((profile) => {
+  domains.some(domain => difficultyProfiles.some((profile) => {
     const { columns, rows, moveLimit, groupSize = 3 } = profile;
     const [triples, quadruples] = profile.groupSizes ?? [0, 0];
     return !Number.isInteger(columns) || columns < 2 || !Number.isInteger(rows) || rows < 2 ||
-      ![3, 4].includes(groupSize) || countGroups(groupSize, profile) < 1 ||
+      ![3, 4].includes(groupSize) || countGroups(groupSize, profile, domain) < 1 ||
       (profile.groupSizes && (!Number.isInteger(triples) || triples < 1 ||
         !Number.isInteger(quadruples) || quadruples < 1 ||
-        triples + quadruples > paletteSize ||
+        triples + quadruples > paletteSizes[domain] ||
         triples * 3 + quadruples * 4 > columns * rows - 1 - rules.minimumEmptyTiles)) ||
       !Number.isInteger(moveLimit) || moveLimit < 1;
-  },
-  ) ||
+  })) ||
   !Number.isInteger(rules.moveLimit) ||
   rules.moveLimit < 1 ||
   !Number.isInteger(rules.minimumEmptyTiles) ||
@@ -75,7 +82,6 @@ let currentMatchFact = null;
 let matchFactFade;
 const matchFactLine = matchFactContent.parentElement;
 const tileLabels = new Map();
-const colors = families.map((family) => family.id);
 
 function rgb(hex) {
   return hex
@@ -105,14 +111,15 @@ function toOklab(channels) {
 }
 
 const tiles = Object.fromEntries(
-  families.map((family, index) => {
+  allFamilies.map((family, index) => {
     const { id, tileColor: color, actor } = family;
     const paletteColor = familyPaletteColor(family);
     return [
       id,
       {
         color,
-        actor,
+        actorPath: actor && `triples/${index < families.length ? 'animals' : 'cars'}/${actor}`,
+        family,
         paletteColor,
         lab: toOklab(rgb(paletteColor)),
         symbol: String(index + 1),
@@ -186,7 +193,7 @@ function chooseBoardColors() {
   };
   const chosen = preferred.filter(hasUniqueSwatch);
   // Shuffle before picking a representative so animals sharing a swatch can all appear.
-  const remaining = shuffleInPlace(colors.slice()).filter(hasUniqueSwatch);
+  const remaining = shuffleInPlace(colorsByDomain[activeDomain].slice()).filter(hasUniqueSwatch);
   if (chosen.length < groupCount) chosen.push(remaining.pop());
   while (chosen.length < groupCount) {
     let best = 0;
@@ -238,6 +245,7 @@ function prepareBoard(profile) {
   finishDrag();
   for (const finish of activeEffects) finish();
   activeProfile = profile;
+  main.dataset.domain = activeDomain;
   main.dataset.difficulty = profile.id;
   ({ columns, rows, moveLimit } = activeProfile);
   nextHole = 0;
@@ -254,16 +262,17 @@ function prepareBoard(profile) {
   familyGroupSizes.clear();
 }
 
-function familyDisplayName(index) {
-  const name = families[index]?.actor?.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+function familyDisplayName(family, index) {
+  const name = family.maker && family.model ? `${family.maker} ${family.model}`
+    : family.actor?.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
   return name ? name[0].toUpperCase() + name.slice(1) : `Family ${index + 1}`;
 }
 
-function setTileLabel(position, familyIndex, role) {
-  const family = families[familyIndex];
+function setTileLabel(position, tile, role) {
+  const { family, symbol } = tiles[tile];
   tileLabels.set(position, {
     role,
-    type: familyDisplayName(familyIndex),
+    type: familyDisplayName(family, symbol - 1),
     fact: family.facts[role] ?? family.facts[0],
     requiredGroupSize: familyGroupSizes.get(family.id),
   });
@@ -327,21 +336,22 @@ function holePreviewBoard() {
   const layout = Array(columns * rows).fill(null);
   for (const index of [0, 2, 3, 5, 11, 12, 13, 14, 24, 25, 28, 29, 30, 34, 35]) layout[index] = 'hole';
   [6, 9, 17, 26, 33].forEach((index, family) => {
-    layout[index] = colors[family];
+    layout[index] = colorsByDomain.animals[family];
   });
   return layout;
 }
 
-function newBoard(profile = activeProfile) {
+function newBoard(profile = activeProfile, domain = activeDomain) {
+  activeDomain = domain;
   prepareBoard(playground ? playgroundProfile : profile);
   diamondAt = rollDiamondMove(activeProfile.diamondWindow);
   diamondPosition = null;
   diamondCollected = false;
   cells = holePlayground ? holePreviewBoard() : shuffledBoard();
   tileLabels.clear();
-  colors.forEach((color, index) => {
+  colorsByDomain[activeDomain].forEach(color => {
     const positions = cells.flatMap((tile, position) => (tile === color ? [position] : []));
-    shuffleInPlace(positions).forEach((position, role) => setTileLabel(position, index, role));
+    shuffleInPlace(positions).forEach((position, role) => setTileLabel(position, color, role));
   });
   selected = null;
   moves = 0;
@@ -721,12 +731,12 @@ function showTileFace(element, tile, { shape, mergedFamily, solid = false } = {}
 
   const mergedTile = tile === tiles.fixed ? tiles[mergedFamily] : undefined;
   top.classList.toggle('editor-merged-tile', Boolean(mergedTile));
-  const picture = (mergedTile ?? tile).actor;
+  const picture = (mergedTile ?? tile).actorPath;
   if (picture) {
     const image = document.createElement('img');
     image.className = 'editor-tile-picture';
     image.alt = '';
-    image.src = '../../assets/triples/animals/' + picture;
+    image.src = '../../assets/' + picture;
     top.append(image);
   }
 }
@@ -947,7 +957,7 @@ function animateEditorAbsorption(destination, captured, formationDelay, travelDu
 }
 
 function renderMoveCount() {
-  const record = bestMoves.get(activeProfile.id);
+  const record = bestMoves.get(bestMovesId(activeProfile.id, activeDomain));
   moveCount.classList.toggle('labels-hidden', moves > 0);
   moveTotal.textContent = moves;
   moveLimitDisplay.textContent = moveLimit;
@@ -1369,6 +1379,7 @@ board.addEventListener(
 );
 
 const difficultyInput = document.querySelector('#difficulty');
+const domainInput = document.querySelector('#tile-domain');
 const difficultyCurrent = document.querySelector('#difficulty-current');
 const fontInput = document.querySelector('#fact-font');
 const fontPreview = document.querySelector('#fact-font-preview');
@@ -1403,19 +1414,27 @@ function restoreBestMoves(snapshot) {
   } catch {
     return;
   }
-  for (const profile of difficultyProfiles) {
-    const record = saved?.[profile.id];
-    if (Number.isInteger(record) && record >= 2 && record <= profile.moveLimit) {
-      bestMoves.set(profile.id, Math.min(record, bestMoves.get(profile.id) ?? Infinity));
+  for (const domain of domains) {
+    for (const profile of difficultyProfiles) {
+      const key = bestMovesId(profile.id, domain);
+      const record = saved?.[key];
+      if (Number.isInteger(record) && record >= 2 && record <= profile.moveLimit) {
+        bestMoves.set(key, Math.min(record, bestMoves.get(key) ?? Infinity));
+      }
     }
   }
 }
 
-function recordBestMoves(id, count) {
-  if (!Number.isInteger(count) || count < 2 || count >= (bestMoves.get(id) ?? Infinity)) return;
-  bestMoves.set(id, count);
+function bestMovesId(id, domain) {
+  return domain === 'cars' ? `cars-${id}` : id;
+}
+
+function recordBestMoves(id, count, domain = activeDomain) {
+  const key = bestMovesId(id, domain);
+  if (!Number.isInteger(count) || count < 2 || count >= (bestMoves.get(key) ?? Infinity)) return;
+  bestMoves.set(key, count);
   if (window.parent !== window) {
-    window.parent.postMessage({ type: 'triples:record-best-moves', difficulty: id, moves: count }, '*');
+    window.parent.postMessage({ type: 'triples:record-best-moves', difficulty: key, moves: count }, '*');
   } else {
     try {
       restoreBestMoves(localStorage.getItem(bestMovesKey));
@@ -1445,6 +1464,8 @@ const triplesRunKey = canvasPlayground ? 'triples.activeRun.v1.canvas2d' : 'trip
 function saveTriplesRun() {
   if (playground || main.hidden) return;
   const snapshot = JSON.stringify({
+    domain: activeDomain,
+    carRules: activeDomain === 'cars' ? 'shared' : undefined,
     difficulty: activeProfile.id,
     queuedDifficulty: difficultyProfiles[difficultyInput.valueAsNumber].id,
     factFont: factFonts[fontInput.valueAsNumber],
@@ -1474,7 +1495,7 @@ function savedProfileIndex(value) {
   return difficultyProfiles.findIndex((profile) => profile.id === (id === 'impossible' ? 'impossible-mixed' : id));
 }
 
-function validMixedGroups(profile, saved) {
+function validMixedGroups(profile, saved, colors) {
   if (!profile.groupSizes) return true;
   const assignments = Object.entries(saved.familyGroupSizes ?? {});
   const [triples, quadruples] = profile.groupSizes;
@@ -1492,16 +1513,21 @@ function validMixedGroups(profile, saved) {
     [...remaining.keys()].every((family) => Object.hasOwn(saved.familyGroupSizes, family));
 }
 
-function restoreTriplesRun(snapshot, freshBoard = false) {
+function restoreTriplesRun(snapshot, freshBoard = false, requestedDomain = null) {
   let saved;
   try {
     saved = JSON.parse(snapshot);
   } catch {
     return false;
   }
+  const savedDomain = saved?.domain ?? 'animals';
+  if (!Object.hasOwn(colorsByDomain, savedDomain)) return false;
+  const colors = colorsByDomain[savedDomain];
   const profileIndex = savedProfileIndex(saved?.difficulty);
   const profile = difficultyProfiles[profileIndex];
-  const legacyRegularBoard = profile?.id === 'regular' && saved.columns === 7 && saved.rows === 5;
+  if (!profile) return false;
+  const upgradeCars = savedDomain === 'cars' && saved.carRules !== 'shared';
+  const legacyRegularBoard = savedDomain === 'animals' && profile.id === 'regular' && saved.columns === 7 && saved.rows === 5;
   const savedProfile = legacyRegularBoard ? { ...profile, columns: 7 } : profile;
   // Accept older challenge saves before restoring the difficulty's standard budget.
   const savedBest = saved?.bestToBeat ?? null;
@@ -1513,20 +1539,20 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
       saved.diamondPosition = oldPosition;
     }
   }
-  if (
-    !profile || (saved.columns ?? saved.size) !== savedProfile.columns || (saved.rows ?? saved.size) !== savedProfile.rows ||
+  if (!upgradeCars && (
+    (saved.columns ?? saved.size) !== savedProfile.columns || (saved.rows ?? saved.size) !== savedProfile.rows ||
     (savedBest !== null && (!Number.isInteger(savedBest) || savedBest < 2 || savedBest > profile.moveLimit)) ||
     saved.moveLimit !== savedLimit ||
-    ![3, 4].includes(saved.groupSize) || countGroups(saved.groupSize, profile) < 1 ||
+    ![3, 4].includes(saved.groupSize) || countGroups(saved.groupSize, profile, savedDomain) < 1 ||
     (profile.groupSize !== undefined && saved.groupSize !== profile.groupSize) ||
     !Number.isInteger(saved.moves) || saved.moves < 0 || saved.moves > savedLimit ||
     !Number.isInteger(saved.merged) || saved.merged < 0 ||
-    saved.merged > countGroups(saved.groupSize, savedProfile) ||
+    saved.merged > countGroups(saved.groupSize, savedProfile, savedDomain) ||
     ![null, 'win', 'loss'].includes(saved.result) ||
     !Number.isInteger(saved.nextHole) || saved.nextHole < 0 ||
     saved.nextHole > profile.holeMilestones.length ||
     !Array.isArray(saved.cells) || saved.cells.length !== savedProfile.columns * savedProfile.rows ||
-    !validMixedGroups(profile, saved) ||
+    !validMixedGroups(profile, saved, colors) ||
     (saved.diamondPosition != null && (!profile.diamondWindow ||
       !Number.isInteger(saved.diamondPosition) || saved.diamondPosition < 0 ||
       saved.diamondPosition >= saved.cells.length || saved.cells[saved.diamondPosition] === 'hole')) ||
@@ -1538,12 +1564,12 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
             ? saved.familyGroupSizes[tile] : saved.groupSize)
         : ![null, 'fixed', 'hole', 'black'].includes(tile),
     )
-  ) return false;
+  )) return false;
 
-  if (!legacyRegularBoard && saved.result === 'win' && saved.merged === countGroups(saved.groupSize, profile)) {
-    recordBestMoves(profile.id, saved.moves);
+  if (!upgradeCars && !legacyRegularBoard && saved.result === 'win' && saved.merged === countGroups(saved.groupSize, savedProfile, savedDomain)) {
+    recordBestMoves(profile.id, saved.moves, savedDomain);
   }
-  if (profile.groupSize === undefined) groupSizeControl.value = String(saved.groupSize);
+  if (profile.groupSize === undefined) groupSizeControl.value = !upgradeCars && saved.groupSize === 4 ? '4' : '3';
   const queuedIndex = savedProfileIndex(saved.queuedDifficulty);
   difficultyInput.value = queuedIndex >= 0 ? queuedIndex : profileIndex;
   showDifficulty();
@@ -1551,12 +1577,14 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   showFactFont();
   fontSizeInput.value = Number.isInteger(saved.factFontSize) ? saved.factFontSize : fontSizeInput.defaultValue;
   showFactFontSize();
-  if (freshBoard || legacyRegularBoard) {
-    newBoard(profile);
+  if (freshBoard || legacyRegularBoard || upgradeCars) {
+    const domain = requestedDomain ?? savedDomain;
+    newBoard(difficultyProfiles[profileIndex], domain);
     return true;
   }
 
-  prepareBoard(profile);
+  activeDomain = savedDomain;
+  prepareBoard(savedProfile);
   if (profile.groupSizes) familyGroupSizes = new Map(Object.entries(saved.familyGroupSizes));
   ({ cells, moves, merged, result, nextHole } = saved);
   diamondCollected = Boolean(profile.diamondWindow && saved.diamondCollected === true);
@@ -1573,7 +1601,7 @@ function restoreTriplesRun(snapshot, freshBoard = false) {
   selected = null;
   tileLabels.clear();
   cells.forEach((tile, index) => {
-    if (isMovable(tile) && tile !== 'black') setTileLabel(index, colors.indexOf(tile), saved.roles[index]);
+    if (isMovable(tile) && tile !== 'black') setTileLabel(index, tile, saved.roles[index]);
     if (tile === 'fixed' && Array.isArray(saved.mergedFamilies) && colors.includes(saved.mergedFamilies[index])) {
       tileLabels.set(index, { mergedFamily: saved.mergedFamilies[index], type: copy.fixedTile });
     }
@@ -1634,6 +1662,7 @@ let settingsClosing = false;
 
 settingsOpen.addEventListener('click', () => {
   if (settingsDialog.open) return;
+  domainInput.value = activeDomain;
   settingsDialog.showModal();
   if (!reducedMotion.matches) {
     settingsEntrance = settingsDialog.animate(
@@ -1671,7 +1700,8 @@ settingsDialog.addEventListener('cancel', (event) => {
 });
 shuffle.addEventListener('click', () => {
   if (settingsClosing) return;
-  newBoard(difficultyProfiles[difficultyInput.valueAsNumber]);
+  const domain = playground ? activeDomain : domainInput.value;
+  newBoard(difficultyProfiles[difficultyInput.valueAsNumber], domain);
   closeSettings();
 });
 groupSizeControl.addEventListener('change', () => newBoard());
@@ -1686,6 +1716,7 @@ if (playground) {
   main.hidden = false;
   document.querySelector('.move-counter').hidden = true;
   difficultyInput.closest('.settings-slider').hidden = true;
+  domainInput.closest('label').hidden = true;
   shuffle.querySelector('span').textContent = 'Reset board';
   shuffle.title = 'Reset board';
   const reset = document.querySelector('#playground-reset');

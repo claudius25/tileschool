@@ -7,6 +7,7 @@ const RUN_KEY = 'triples.activeRun.v1';
 const BEST_MOVES_KEY = 'triples.bestMoves.v1';
 const EDITOR_KEY = 'triples.boardEditor.v1';
 const HOLE_EDITOR_KEY = EDITOR_KEY + '.holes';
+type TileDomain = 'animals' | 'cars';
 let initialFrameLoad = true;
 
 @Component({
@@ -22,14 +23,16 @@ export class TriplesPage {
   protected readonly homeVisible = signal(this.hasHome);
   protected readonly savedMoves = signal<number | null>(null);
   protected readonly bestMoves = signal<number | null>(null);
-  protected readonly instructionsPaused = signal(false);
   private startMode: 'new' | 'resume' | null = null;
+  private startDomain: TileDomain | null = null;
   private readonly holePlayground = this.pagePath === '/playground2';
   private readonly canvasPlayground = this.pagePath === '/playground3';
   private readonly runKey = this.canvasPlayground ? RUN_KEY + '.canvas2d' : RUN_KEY;
   private readonly bestMovesKey = this.canvasPlayground ? BEST_MOVES_KEY + '.canvas2d' : BEST_MOVES_KEY;
-  private readonly boardEditor = this.holePlayground || this.pagePath === '/playground' || this.pagePath === '/playground4';
-  private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY : EDITOR_KEY;
+  private readonly fourthPlayground = this.pagePath === '/playground4';
+  private readonly boardEditor = this.holePlayground || this.fourthPlayground || this.pagePath === '/playground';
+  private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY
+    : this.fourthPlayground ? EDITOR_KEY + '.outlined' : EDITOR_KEY;
   private readonly colorPlayground = this.pagePath === '/colorplayground';
   protected readonly gameTitle = this.colorPlayground ? 'Color Playground'
     : this.holePlayground ? 'Hole Playground'
@@ -39,6 +42,7 @@ export class TriplesPage {
     this.colorPlayground ? '/mini-games/triples/colorplayground.html'
       : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
       : this.canvasPlayground ? '/mini-games/triples/index.html?playground=canvas2d'
+      : this.fourthPlayground ? '/mini-games/triples/index.html?playground=board-editor-4'
       : this.boardEditor ? '/mini-games/triples/index.html?playground=board-editor'
       : this.hasHome ? 'mini-games/triples/index.html?home=1&skipIntro=1'
       : this.mainGameUrl(),
@@ -48,14 +52,24 @@ export class TriplesPage {
     if (this.hasHome) this.refreshHome();
   }
 
-  protected openInstructions(dialog: HTMLDialogElement): void {
-    this.instructionsPaused.set(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    dialog.showModal();
+  protected dismissThemePicker(event: MouseEvent, dialog: HTMLDialogElement): void {
+    if (event.target !== dialog) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+      dialog.close();
+    }
   }
 
-  protected openGame(mode: 'new' | 'resume'): void {
-    if (mode === 'resume' && this.savedMoves() === null) return;
-    this.startMode = mode;
+  protected startNewGame(domain: TileDomain, dialog: HTMLDialogElement): void {
+    dialog.close();
+    this.startMode = 'new';
+    this.startDomain = domain;
+    this.homeVisible.set(false);
+  }
+
+  protected resumeGame(): void {
+    if (this.savedMoves() === null) return;
+    this.startMode = 'resume';
     this.homeVisible.set(false);
   }
 
@@ -90,27 +104,29 @@ export class TriplesPage {
       : 'mini-games/triples/index.html';
   }
 
-  protected restoreGame(): void {
-    if (this.colorPlayground) return;
-    if (this.boardEditor) {
-      let snapshot: string | null = null;
-      try {
-        snapshot = localStorage.getItem(this.editorKey);
-      } catch {
-        // Storage may be disabled.
-      }
-      this.gameFrame()?.nativeElement.contentWindow?.postMessage(
-        { type: 'triples:restore-editor', snapshot }, '*',
-      );
-      return;
+  protected restoreEditor(): void {
+    if (!this.boardEditor) return;
+    let snapshot: string | null = null;
+    try {
+      snapshot = localStorage.getItem(this.editorKey);
+    } catch {
+      // Storage may be disabled.
     }
+    this.gameFrame()?.nativeElement.contentWindow?.postMessage(
+      { type: 'triples:restore-editor', snapshot }, '*',
+    );
+  }
+
+  private restoreGame(): void {
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined;
     const freshBoard = this.startMode ? this.startMode === 'new'
       : initialFrameLoad && navigation?.type === 'reload' &&
         new URL(navigation.name).pathname === window.location.pathname;
+    const domain = this.startDomain;
     this.startMode = null;
+    this.startDomain = null;
     initialFrameLoad = false;
     let snapshot: string | null = null;
     let bestMoves: string | null = null;
@@ -127,13 +143,17 @@ export class TriplesPage {
       // Play remains available without saved records.
     }
     this.gameFrame()?.nativeElement.contentWindow?.postMessage(
-      { type: 'triples:restore-run', snapshot, freshBoard, bestMoves, holeAppearance }, '*',
+      { type: 'triples:restore-run', snapshot, freshBoard, domain, bestMoves, holeAppearance }, '*',
     );
   }
 
   protected handleGameMessage(event: MessageEvent): void {
     if (this.colorPlayground) return;
     if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
+    if (!this.boardEditor && event.data === 'triples:ready') {
+      this.restoreGame();
+      return;
+    }
     if (this.hasHome && event.data === 'triples:home') {
       this.refreshHome();
       this.homeVisible.set(true);

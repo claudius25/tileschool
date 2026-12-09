@@ -63,7 +63,7 @@ if (!boardEditor) {
   document.body.classList.add('main-canvas-board', 'board-editor-picture-tile-colors');
   applyBoardColor('--editor-black', specialTiles.black.canvasColor, true);
   applyBoardColor('--editor-gray', specialTiles.fixed.canvasColor, true);
-  families.forEach(({ tileColor, canvasHighlight }, index) => {
+  allFamilies.forEach(({ tileColor, canvasHighlight }, index) => {
     applyBoardColor('--editor-family-' + (index + 1), tileColor, true, canvasHighlight);
   });
   if (window.parent !== window) {
@@ -86,7 +86,8 @@ if (!boardEditor) {
 
 if (boardEditor) {
   const editorStyle = document.body.style;
-  const storageKey = holePlayground ? holeAppearanceKey : 'triples.boardEditor.v1';
+  const storageKey = holePlayground ? holeAppearanceKey
+    : fourthPlayground ? 'triples.boardEditor.v1.outlined' : 'triples.boardEditor.v1';
   const controlsByKey = new Map();
 
   function saveAppearance() {
@@ -264,7 +265,8 @@ if (boardEditor) {
     addSlider(dimensions, 'Tile height', '--editor-tile-height', 24, 112, 80);
     addSlider(dimensions, 'Tile border radius', '--editor-tile-radius', 0, 56, 9);
 
-    addToggle(dimensions, 'Show picture tile colors', 'showPictureTileColors', true, (visible) => {
+    const pictureColorKey = fourthPlayground ? 'showPictureTileFill' : 'showPictureTileColors';
+    addToggle(dimensions, 'Show picture tile colors', pictureColorKey, true, (visible) => {
       document.body.classList.toggle('board-editor-picture-tile-colors', visible);
     });
   }
@@ -279,9 +281,9 @@ if (boardEditor) {
     const palette = addSection('Tile colors', 'board-editor-palette');
     addColor(palette, 'Black tile', '--editor-black', specialTiles.black.canvasColor, true);
     addColor(palette, 'Fixed gray tiles', '--editor-gray', specialTiles.fixed.canvasColor, true);
-    families.forEach(({ tileColor, canvasHighlight }, index) => {
-      addColor(palette, familyDisplayName(index), '--editor-family-' + (index + 1),
-        tileColor, true, canvasHighlight);
+    families.forEach((family, index) => {
+      addColor(palette, familyDisplayName(family, index), '--editor-family-' + (index + 1),
+        family.tileColor, true, family.canvasHighlight);
     });
   }
 

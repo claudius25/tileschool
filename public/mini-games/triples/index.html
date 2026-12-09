@@ -7,8 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&amp;display=swap" />
     <link rel="stylesheet" href="theme.css?v=intro-rationale" />
-    <link rel="stylesheet" href="game.css?v=centered-toolbar" />
-    <link rel="stylesheet" href="board-editor.css?v=desktop-board-overflow" />
+    <link rel="stylesheet" href="game.css?v=shared-theme-rules" />
+    <link rel="stylesheet" href="board-editor.css?v=shared-theme-rules" />
   </head>
   <body>
     <section class="intro" aria-labelledby="intro-title" hidden>
@@ -30,6 +30,13 @@
       <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <button id="settings-close" type="button" aria-label="Close settings">×</button>
+        <label class="domain-setting" for="tile-domain">
+          Tile theme
+          <select id="tile-domain">
+            <option value="animals">Animals</option>
+            <option value="cars">Cars</option>
+          </select>
+        </label>
         <div class="settings-slider">
           <div class="difficulty-selection" aria-hidden="true">
             <span id="difficulty-current"></span>
@@ -81,12 +88,13 @@
       <p id="status" role="status"></p>
     </main>
     <script src="tile-families.js?v=expanded-animal-roster"></script>
-    <script src="settings.js?v=insane"></script>
-    <script src="game.js?v=production-canvas"></script>
+    <script src="car-families.js?v=shared-theme-rules"></script>
+    <script src="settings.js?v=shared-theme-rules"></script>
+    <script src="game.js?v=shared-theme-rules"></script>
     <script src="black-tile-eyes.js"></script>
-    <script src="board-editor-canvas.js?v=centered-toolbar"></script>
-    <script src="canvas-game.js?v=production-canvas"></script>
-    <script src="board-editor.js?v=production-canvas"></script>
-    <script src="intro.js?v=production-canvas"></script>
+    <script src="board-editor-canvas.js?v=shared-theme-rules"></script>
+    <script src="canvas-game.js?v=shared-theme-rules"></script>
+    <script src="board-editor.js?v=tile-domains"></script>
+    <script src="intro.js?v=shared-theme-rules"></script>
   </body>
 </html>
