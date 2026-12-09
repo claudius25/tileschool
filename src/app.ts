@@ -7,7 +7,7 @@ const RUN_KEY = 'triples.activeRun.v1';
 const BEST_MOVES_KEY = 'triples.bestMoves.v1';
 const EDITOR_KEY = 'triples.boardEditor.v1';
 const HOLE_EDITOR_KEY = EDITOR_KEY + '.holes';
-type TileDomain = 'animals' | 'cars';
+type TileDomain = 'animals' | 'cars' | 'fruit';
 let initialFrameLoad = true;
 
 @Component({

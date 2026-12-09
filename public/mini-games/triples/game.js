@@ -9,9 +9,12 @@ const boardEditor = playgroundMode === 'board-editor' || holePlayground || fourt
 const playground = boardEditor;
 const playgroundProfile = { columns: 6, rows: 6, groupSize: 3, moveLimit: Infinity, holeMilestones: [], startingHoles: 2 };
 
-const { rules, copy, specialTiles, families, carFamilies, difficulty, factFonts } = TRIPLES_SETTINGS;
-const familiesByDomain = { animals: families, cars: carFamilies };
-const allFamilies = [...families, ...carFamilies];
+const { rules, copy, specialTiles, families, carFamilies, fruitFamilies, difficulty, factFonts } = TRIPLES_SETTINGS;
+const familiesByDomain = { animals: families, cars: carFamilies, fruit: fruitFamilies };
+const familyEntries = Object.entries(familiesByDomain).flatMap(([domain, roster]) =>
+  roster.map(family => ({ domain, family })),
+);
+const allFamilies = familyEntries.map(({ family }) => family);
 const domains = Object.keys(familiesByDomain);
 const colorsByDomain = Object.fromEntries(domains.map(domain =>
   [domain, familiesByDomain[domain].map(family => family.id)]));
@@ -111,14 +114,14 @@ function toOklab(channels) {
 }
 
 const tiles = Object.fromEntries(
-  allFamilies.map((family, index) => {
+  familyEntries.map(({ domain, family }, index) => {
     const { id, tileColor: color, actor } = family;
     const paletteColor = familyPaletteColor(family);
     return [
       id,
       {
         color,
-        actorPath: actor && `triples/${index < families.length ? 'animals' : 'cars'}/${actor}`,
+        actorPath: actor && `triples/${domain}/${actor}`,
         family,
         paletteColor,
         lab: toOklab(rgb(paletteColor)),
@@ -263,6 +266,7 @@ function prepareBoard(profile) {
 }
 
 function familyDisplayName(family, index) {
+  if (family.name) return family.name;
   const name = family.maker && family.model ? `${family.maker} ${family.model}`
     : family.actor?.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
   return name ? name[0].toUpperCase() + name.slice(1) : `Family ${index + 1}`;
@@ -1426,7 +1430,7 @@ function restoreBestMoves(snapshot) {
 }
 
 function bestMovesId(id, domain) {
-  return domain === 'cars' ? `cars-${id}` : id;
+  return domain === 'animals' ? id : `${domain}-${id}`;
 }
 
 function recordBestMoves(id, count, domain = activeDomain) {
