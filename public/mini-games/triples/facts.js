@@ -1,6 +1,6 @@
 // Facts are grouped by theme and keyed by the tile family ID.
 // Keep each fact on its own line. Write #key term# to highlight a phrase.
-// The first sentence of every fact is automatically bold.
+// The first sentence of every fact is automatically highlighted.
 const TRIPLES_FACTS = {
   animals: {
     // Flamingo
@@ -31,126 +31,126 @@ const TRIPLES_FACTS = {
     // https://qrius.si.edu/taxonomy/term/11865
     // https://gardens.si.edu/exhibitions/traveling/habitat/where-do-insects-live/
     "group-4": [
-      "A praying mantis can turn its head as far as <span class='important'>180 degrees</span> to spot prey.",
-      "<span class='important'>Spines</span> on a mantis's front legs help it catch and hold prey.",
-      "A praying mantis lays its eggs in a protective case called an <span class='important'>ootheca</span>.",
+      "Praying mantises can turn their heads 180 degrees. Unlike most insects, they have a flexible neck that allows them to look behind themselves without moving their bodies.",
+      "Praying mantises have five eyes. They have two large compound eyes that help them judge distances and three smaller eyes that detect changes in light.",
+      "Praying mantises have a single ear in their chest. In most species, this unusual ear can detect ultrasonic sounds produced by bats, allowing the mantis to perform emergency diving manoeuvres to escape predators.",
     ],
 
     // Cheetah
     // https://nationalzoo.si.edu/animals/cheetah
     "group-5": [
-      "At full speed, a cheetah can cover about <span class='important'>seven meters</span> in a single stride.",
-      "A cheetah swings its <span class='important'>long tail</span> to help it turn sharply at speed.",
-      "Researchers can identify individual cheetahs by their <span class='important'>unique spots and tail rings</span>.",
+      "Cheetahs are the fastest land animals on Earth. They can reach speeds of around 110 km/h in short bursts and accelerate from 0 to 100 km/h in approximately three seconds.",
+      "Cheetahs use their tails like steering wheels. Their long, muscular tails help them maintain balance and change direction rapidly while chasing prey.",
+      "Cheetahs have built-in running spikes. Unlike most cats, cheetahs have semi-retractable claws that grip the ground like the spikes on a sprinter`s shoes, providing extra traction during high-speed chases.",
     ],
 
     // Shark
     // https://ocean.si.edu/ocean-life/sharks-rays/sharks
     "group-6": [
-      "A shark's skeleton is made of <span class='important'>cartilage</span>, the flexible material in your ears.",
-      "A shark can replace <span class='important'>thousands of teeth</span> over its lifetime.",
-      "Tiny pores on a shark's head detect faint <span class='important'>electric signals</span> from nearby animals.",
+      "Sharks can detect electricity. Special sensory organs called the ampullae of Lorenzini allow them to detect tiny electrical signals produced by other animals, even when their prey is hidden beneath the sand.",
+      "Sharks can grow tens of thousands of teeth. Some species replace up to 30,000 teeth during their lifetime. Their teeth are arranged in rows that move forward like a conveyor belt, automatically replacing lost or damaged ones.",
+      "Sharks have no bones. Their skeletons are made entirely of cartilage, the same flexible material found in human ears and noses. This makes their bodies lighter and more flexible than those of bony fish.",
     ],
 
     // Crocodile
     // https://animals.sandiegozoo.org/animals/crocodilian
     "group-7": [
-      "A crocodile's eyes sit high on its head so it can see while <span class='important'>nearly submerged</span>.",
-      "Crocodiles grow <span class='important'>replacement teeth</span> as old ones wear out or break.",
-      "A mother crocodile can carry her hatchlings to water <span class='important'>in her mouth</span>.",
+      "Nile crocodiles have one of the strongest bites in the animal kingdom. Their powerful jaws can crush bones, yet the muscles responsible for opening their mouths are surprisingly weak.",
+      "The temperature of their eggs determines their gender. Cooler and hotter incubation temperatures generally produce females, while intermediate temperatures favour males.",
+      "Nile crocodiles swallow stones to help them dive. These swallowed stones, called gastroliths, may act as ballast, helping crocodiles control their buoyancy and remain submerged while waiting for prey.",
     ],
 
     // Jellyfish
     // https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/jellies
     "group-8": [
-      "A jellyfish has <span class='important'>no brain or bones</span>.",
-      "A jellyfish's body is more than <span class='important'>95 percent water</span>.",
-      "A jellyfish's <span class='important'>stinging cells</span> can fire tiny barbs to catch prey.",
+      "Jellyfish have no brain, heart or bones. Instead of a brain, they have a simple network of nerves that allows them to detect light, touch and changes in their surroundings.",
+      "Some jellyfish are biologically immortal. The immortal jellyfish can reverse its life cycle, returning to a younger stage when injured or stressed, potentially repeating this process indefinitely.",
+      "Jellyfish can sting even after they die. Their tentacles contain microscopic, spring-loaded stinging cells that can release venom upon contact, even when the jellyfish is dead or its tentacles have become detached.",
     ],
 
     // Emperor Penguin
     // https://legacy.bas.ac.uk/about_antarctica/wildlife/birds/penguins/emperor.php
     // https://legacy.bas.ac.uk/about_antarctica/wildlife/birds/penguins/index.php
     "group-9": [
-      "A male emperor penguin keeps its egg warm <span class='important'>on its feet</span> under a fold of skin.",
-      "Emperor penguins shuffle around in a <span class='important'>huddle</span> so each bird takes a turn at the cold edge.",
-      "Scientists recorded a female emperor penguin diving <span class='important'>deeper than 500 meters</span>.",
+      "Male emperor penguins incubate their eggs without eating for around two months. They balance the egg on their feet, keeping it warm beneath a fold of skin while enduring the harsh Antarctic winter.",
+      "Emperor penguins can dive deeper than 500 metres. They can also hold their breath for more than 20 minutes, allowing them to hunt fish and squid deep beneath the ocean's surface.",
+      "Emperor penguins survive temperatures below -50°C by huddling together. They continuously change positions within the group so that penguins on the freezing outer edges get a chance to warm up in the centre.",
     ],
 
     // Red Fox
     // https://www.nps.gov/articles/red-fox.htm
     "group-10": [
-      "A red fox can <span class='important'>hear a mouse moving under snow</span> and pounce on the sound.",
-      "Red foxes can have red, silver, or black fur and still have a <span class='important'>white tail tip</span>.",
-      "Red foxes raise their pups in <span class='important'>underground dens</span> that can have several entrances.",
+      "Red foxes have exceptional hearing. They can detect tiny rodents moving beneath snow or underground, locating their prey without even seeing it.",
+      "Red foxes use their bushy tails as blankets. During cold winter nights, they curl up and wrap their thick tails around their bodies and noses to conserve heat and stay warm.",
+      "Red foxes can make more than 20 different sounds. Their vocal repertoire includes barks, screams, whines and a distinctive high-pitched call that can sound remarkably like a human scream.",
     ],
 
     // Polar Bear
     // https://www.fws.gov/media/polar-bear
     // https://www.fws.gov/story/weathering-cold
     "group-11": [
-      "Polar bear fur looks white, but the <span class='important'>individual hairs are clear</span>.",
-      "Polar bears use their <span class='important'>broad front paws</span> like paddles when swimming.",
-      "Polar bears hunt seals from <span class='important'>Arctic sea ice</span>.",
+      "Polar bears have black skin and transparent fur. Their individual hairs contain no white pigment but scatter visible light, giving the bears their distinctive white appearance and helping them blend into snowy surroundings.",
+      "Polar bears have an extraordinary sense of smell. They can detect seals from more than a kilometre away and locate them even when they are hidden beneath thick layers of snow.",
+      "Polar bears have built-in snowshoes. Their enormous paws can measure up to 30 centimetres across, distributing their weight over thin ice. Small bumps and thick fur on their paw pads provide extra grip, preventing them from slipping on icy surfaces.",
     ],
 
     // Bald Eagle
     // https://www.fws.gov/eagle-fun-facts-for-educators
     "bald-eagle": [
-      "A bald eagle grows its <span class='important'>white head and tail feathers</span> at about four or five years old.",
-      "Bald eagles may return to the <span class='important'>same nest</span> year after year, adding more sticks each season.",
-      "A bald eagle can have a <span class='important'>wingspan</span> of about two meters or more.",
+      "Bald eagles have eyesight up to eight times sharper than humans. Their exceptional vision allows them to spot fish from high above the water, even while flying at considerable speeds.",
+      "Bald eagles build enormous nests. They reuse and expand their nests every year. The largest recorded bald eagle nest measured approximately 3 metres wide, 6 metres deep and weighed nearly 2 tonnes.",
+      "Bald eagles are not actually bald. Their distinctive white head and tail feathers only fully develop when they reach approximately five years of age. Younger bald eagles are predominantly brown.",
     ],
 
     // Green Anaconda
     // https://nationalzoo.si.edu/animals/green-anaconda
     anaconda: [
-      "A green anaconda can <span class='important'>see and breathe</span> with most of its body underwater.",
-      "Green anacondas are among the <span class='important'>largest snakes</span> in the world.",
-      "A green anaconda gives birth to <span class='important'>live young</span> and can have 20 to 40 at once.",
+      "Green anacondas are the heaviest snakes in the world. Large females can exceed 6 metres in length and weigh more than 100 kilograms, making them considerably heavier than most other snakes.",
+      "Green anacondas give birth to live babies. Unlike many snakes that lay eggs, female green anacondas typically give birth to 20-40 fully developed young, which can swim and hunt shortly after birth.",
+      "Green anacondas are masters of underwater ambush. Their eyes and nostrils are positioned on top of their heads, allowing them to see and breathe while keeping almost their entire bodies hidden beneath the water.",
     ],
 
     // Leafcutter Ant
     // https://stri.si.edu/story/blind-spots
     // https://biogenomics.si.edu/research/research-action/mutual-attraction-evolution-agriculture-ants
     ant: [
-      "Leafcutter ants use their antennae to follow <span class='important'>chemical trails</span> left by other ants.",
-      "Leafcutter ants bring leaves underground to feed the <span class='important'>fungus</span> they grow for food.",
-      "When a young leafcutter queen starts a colony, she takes a bit of <span class='important'>fungus</span> with her.",
+      "Leafcutter ants are farmers. They do not eat the leaves they collect. Instead, they use them to grow a special fungus inside their underground nests, which serves as their main food source.",
+      "Leafcutter ants can carry up to 50 times their own body weight. This is comparable to a human carrying a small elephant while walking.",
+      "Leafcutter ants produce their own antibiotics. Many species carry beneficial bacteria on their bodies that produce antibiotic substances, helping protect their underground fungus gardens from harmful parasites.",
     ],
 
     // Honeybee
     // https://www.si.edu/object/10-incredible-facts-about-honeybees%3Ayt_3cfNbbrXOAc
     // https://www.fsa.usda.gov/Internet/FSA_File/pollinator_activity_book.pdf#page=6
     bee: [
-      "A honeybee uses a <span class='important'>waggle dance</span> to tell its hive mates how far and where to fly for food.",
-      "Worker honeybees carry <span class='important'>pollen</span> in baskets on their hind legs.",
-      "Honeybees build <span class='important'>six-sided wax cells</span> to store food and raise their young.",
+      "Honeybees communicate through dancing. They perform a special movement called the waggle dance to tell other bees the direction and distance of a food source relative to the Sun.",
+      "A queen bee can lay up to 2,000 eggs per day. While worker bees typically live for several weeks during summer, a queen can live for several years.",
+      "Honeybees can recognize human faces. Despite having a brain smaller than a grain of rice, honeybees can learn to distinguish between different human faces by recognizing visual patterns.",
     ],
 
     // King Cobra
     // https://nationalzoo.si.edu/animals/king-cobra
     cobra: [
-      "A king cobra spreads the <span class='important'>ribs in its neck</span> to open its hood.",
-      "King cobras often hunt <span class='important'>other snakes</span>.",
-      "A female king cobra builds a nest and <span class='important'>guards her eggs</span>.",
+      "The king cobra is the world's longest venomous snake. It can grow up to 5.5 metres in length and raise roughly a third of its body off the ground when threatened.",
+      "King cobras specialise in eating other snakes. Their diet includes other venomous snakes, such as cobras and kraits, and occasionally even smaller king cobras.",
+      "King cobras build nests for their eggs. Unlike most snakes, the female gathers leaves and vegetation to construct a nest, which she guards against predators during much of the incubation period.",
     ],
 
     // Ruby-throated Hummingbird
     // https://www.allaboutbirds.org/guide/Ruby-Throated_Hummingbird/
     // https://www.allaboutbirds.org/guide/Ruby-throated_Hummingbird/lifehistory
     hummingbird: [
-      "A hummingbird can hover, fly sideways, and even <span class='important'>fly backward</span>.",
-      "A ruby-throated hummingbird beats its wings about <span class='important'>53 times a second</span>.",
-      "Ruby-throated hummingbirds use <span class='important'>spider silk</span> to hold their tiny nests together.",
+      "Hummingbirds are the only birds that can fly backwards. Their unique wing movement allows them to hover in mid-air, fly sideways and even briefly fly upside down.",
+      "Hummingbirds have incredibly fast heartbeats. Their hearts can beat more than 1,200 times per minute during intense activity, while their wings can flap around 50-80 times per second in many small species.",
+      "Hummingbirds enter an energy-saving state at night. Called torpor, this state dramatically reduces their body temperature, heartbeat and metabolism, allowing them to survive several hours without feeding.",
     ],
 
     // Bottlenose Dolphin
     // https://www.fisheries.noaa.gov/species/common-bottlenose-dolphin
     dolphin: [
-      "Bottlenose dolphins use <span class='important'>echoes from their clicks</span> to locate prey.",
-      "Bottlenose dolphins can work together to <span class='important'>herd fish</span> into a tight group.",
-      "A bottlenose dolphin often swallows a fish <span class='important'>headfirst</span> so the spines do not snag.",
+      "Dolphins sleep with half of their brain awake. While one half rests, the other remains alert, allowing them to breathe, swim and watch for potential predators.",
+      "Dolphins have their own individual names. Bottlenose dolphins develop unique signature whistles that other dolphins can imitate to call them, much like humans use names.",
+      "Dolphins use tools to hunt. Some bottlenose dolphins protect their snouts with marine sponges while searching for food along the rocky seabed. This clever technique is passed down from mothers to their offspring.",
     ],
 
     // Grizzly Bear

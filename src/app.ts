@@ -31,18 +31,21 @@ export class TriplesPage {
   private readonly bestMovesKey = this.canvasPlayground ? BEST_MOVES_KEY + '.canvas2d' : BEST_MOVES_KEY;
   private readonly fourthPlayground = this.pagePath === '/playground4';
   private readonly fifthPlayground = this.pagePath === '/playground5';
+  private readonly factPlayground = this.pagePath === '/playground6';
   private readonly boardEditor = this.holePlayground || this.fourthPlayground || this.pagePath === '/playground';
   private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY
     : this.fourthPlayground ? EDITOR_KEY + '.outlined' : EDITOR_KEY;
   private readonly colorPlayground = this.pagePath === '/colorplayground';
   protected readonly gameTitle = this.colorPlayground ? 'Color Playground'
     : this.fifthPlayground ? 'Black Tile Animation Playground'
+    : this.factPlayground ? 'Description Playground'
     : this.holePlayground ? 'Hole Playground'
     : this.canvasPlayground ? 'Triples Canvas 2D Playground'
     : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
   protected readonly gameUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
     this.colorPlayground ? '/mini-games/triples/colorplayground.html'
       : this.fifthPlayground ? '/mini-games/triples/animation-playground.html'
+      : this.factPlayground ? '/mini-games/triples/index.html?playground=facts'
       : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
       : this.canvasPlayground ? '/mini-games/triples/index.html?playground=canvas2d'
       : this.fourthPlayground ? '/mini-games/triples/index.html?playground=board-editor-4'

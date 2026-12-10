@@ -1,6 +1,9 @@
 'use strict';
 
-if (!playground) {
+if (factPlayground) {
+  main.hidden = false;
+  newBoard();
+} else if (!playground) {
   const intro = document.querySelector('.intro');
   const board = intro.querySelector('.intro-board');
   const source = intro.querySelector('#intro-source');

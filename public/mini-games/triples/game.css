@@ -243,6 +243,7 @@ button {
   order: -1;
   align-self: center;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   box-sizing: border-box;
   flex: 0 0 var(--match-fact-height);
@@ -251,9 +252,8 @@ button {
   margin-top: var(--match-fact-margin);
   padding-inline: 8px;
 }
-.match-fact-content {
-  display: flex;
-  justify-content: center;
+.match-fact:has(#match-fact-text:not(:empty)):not(:has(.match-fact-content[hidden])) {
+  outline: 2px dashed #892438;
 }
 .match-fact-content[hidden] {
   display: none;
@@ -263,19 +263,23 @@ button {
   overflow: visible;
 }
 #match-fact-text {
-  min-width: 0;
+  display: block;
   overflow-wrap: anywhere;
   color: #231815;
   font: 600 27px/1.1 'Fredoka', sans-serif;
   text-align: left;
 }
-#match-fact-text .important {
+#match-fact-text .important:not(:empty) {
   background-color: #892438;
   color: #fff;
   border-radius: 0.25em;
   padding-inline: 0.25em;
   font-weight: 700;
   box-decoration-break: clone;
+}
+#match-fact-text .important.fact-opening {
+  font-size: 1.15em;
+  font-weight: inherit;
 }
 .move-counter {
   grid-area: 1 / 2;
@@ -371,6 +375,20 @@ body:not(.main-canvas-board) .move-count {
 #settings-open {
   grid-area: 1 / 3;
   justify-self: end;
+}
+.fact-playground .toolbar {
+  grid-template-columns: minmax(44px, 1fr) auto minmax(92px, 1fr);
+}
+#next-fact {
+  grid-area: 1 / 3;
+  justify-self: end;
+  margin-inline-end: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 0;
+  background: transparent;
+  color: #2c2723;
+  cursor: pointer;
 }
 .settings-dialog {
   position: fixed;

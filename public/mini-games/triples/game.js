@@ -1,6 +1,7 @@
 'use strict';
 
 const playgroundMode = new URLSearchParams(window.location.search).get('playground');
+const factPlayground = playgroundMode === 'facts';
 const canvasPlayground = playgroundMode === 'canvas2d';
 let canvasGame;
 const holePlayground = playgroundMode === 'holes';
@@ -80,11 +81,12 @@ function format(text, values) {
 }
 
 document.title = canvasPlayground ? 'Triples Canvas 2D Playground'
-  : boardEditor ? 'Board Editor Playground' : copy.title;
+  : boardEditor ? 'Board Editor Playground' : factPlayground ? 'Description Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const matchFactContent = document.querySelector('#match-fact-content');
 const matchFactText = document.querySelector('#match-fact-text');
 let currentMatchFact = null;
+let previewFactIndex = 0;
 let matchFactFade;
 const matchFactLine = matchFactContent.parentElement;
 if (!playground) matchFactLine.append(organFact);
@@ -252,7 +254,7 @@ function shuffleInPlace(items) {
 
 function prepareBoard(profile) {
   lastMove = null;
-  showMatchFact(null, false);
+  if (!factPlayground) showMatchFact(null, false);
   finishDrag();
   for (const finish of activeEffects) finish();
   activeProfile = profile;
@@ -374,6 +376,10 @@ function newBoard(profile = activeProfile, domain = activeDomain) {
   merged = 0;
   result = null;
   render(!holePlayground);
+  if (factPlayground) {
+    previewFactIndex = 0;
+    showPreviewFact();
+  }
   status.textContent = copy.ready;
   saveTriplesRun();
 }
@@ -447,8 +453,11 @@ function slideDistance(source, target) {
 }
 
 function renderBoardHeading() {
+  if (factPlayground) return;
+  const restoreFact = !result && matchFactContent.hidden;
   organFact.hidden = !result;
   matchFactContent.hidden = Boolean(result);
+  if (restoreFact) fitMatchFactText();
   organFact.classList.toggle('game-result', Boolean(result));
   const text = result ? copy[result === 'win' ? 'winTitle' : 'lossTitle'] : '';
   if (organFact.textContent !== text) organFact.textContent = text;
@@ -466,7 +475,7 @@ function positionResultEffect() {
 }
 
 function syncResultEffect() {
-  if (playground) return;
+  if (playground || factPlayground) return;
   if (!result) {
     cancelAnimationFrame(resultEffectFrame);
     resultEffectFrame = undefined;
@@ -505,25 +514,22 @@ window.addEventListener('scroll', positionResultEffect, { capture: true, passive
 
 function fitMatchFactText() {
   const availableHeight = matchFactLine.clientHeight;
-  if (!availableHeight || !matchFactText.textContent) return;
+  const availableWidth = matchFactContent.clientWidth;
+  if (!availableHeight || !availableWidth || !matchFactText.textContent) return;
   matchFactText.style.fontSize = '';
-  const maxSize = parseFloat(getComputedStyle(matchFactText).fontSize);
-  const fits = () => {
-    const lineHeight = parseFloat(getComputedStyle(matchFactText).lineHeight);
-    return matchFactText.getBoundingClientRect().height <= Math.min(availableHeight, 3 * lineHeight) + 0.1;
-  };
-  if (fits()) return;
-
-  // Keep the entire fact visible at the largest size that fits the reserved row.
-  let min = 1;
-  let max = Math.floor(maxSize);
+  const style = getComputedStyle(matchFactText);
+  const lineHeightRatio = parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+  const precision = 4;
+  let min = precision;
+  let max = Math.floor(availableHeight / lineHeightRatio * precision);
   while (min < max) {
     const size = Math.ceil((min + max) / 2);
-    matchFactText.style.fontSize = `${size}px`;
-    if (fits()) min = size;
+    matchFactText.style.fontSize = `${size / precision}px`;
+    if (matchFactText.getBoundingClientRect().height <= availableHeight &&
+        matchFactText.scrollWidth <= availableWidth) min = size;
     else max = size - 1;
   }
-  matchFactText.style.fontSize = `${min}px`;
+  matchFactText.style.fontSize = `${min / precision}px`;
 }
 
 new ResizeObserver(fitMatchFactText).observe(matchFactLine);
@@ -559,11 +565,19 @@ function renderMatchFact(fact) {
     const firstSentence = document.createRange();
     firstSentence.setStart(content, 0);
     firstSentence.setEnd(end, remaining);
-    const strong = document.createElement('strong');
-    strong.append(firstSentence.extractContents());
-    content.prepend(strong);
+    const highlight = document.createElement('span');
+    highlight.className = 'important fact-opening';
+    highlight.textContent = firstSentence.toString();
+    firstSentence.deleteContents();
+    content.prepend(highlight);
   }
   matchFactText.replaceChildren(content);
+}
+
+function showPreviewFact() {
+  const facts = Object.values(TRIPLES_FACTS[activeDomain]).flat();
+  showMatchFact(facts[previewFactIndex], false);
+  previewFactIndex = (previewFactIndex + 1) % facts.length;
 }
 
 function showMatchFact(fact, animate = true) {
@@ -783,7 +797,7 @@ function play(index, route, releaseOffset) {
       animateAbsorptionCost(buttons[suctionTarget], captured.length, grayCost, delay);
     }
   }
-  if (mergedFact && !playground) showMatchFact(mergedFact);
+  if (mergedFact && !playground && !factPlayground) showMatchFact(mergedFact);
 }
 
 const buttons = [];
@@ -1528,6 +1542,7 @@ function restoreBestMoves(snapshot) {
 }
 
 function recordBestMoves(id, count) {
+  if (factPlayground) return;
   if (!Number.isInteger(count) || count < 2 || count >= (bestMoves.get(id) ?? Infinity)) return;
   bestMoves.set(id, count);
   if (window.parent !== window) {
@@ -1545,7 +1560,7 @@ function recordBestMoves(id, count) {
 const triplesRunKey = canvasPlayground ? 'triples.activeRun.v1.canvas2d' : 'triples.activeRun.v1';
 
 function saveTriplesRun() {
-  if (playground || main.hidden) return;
+  if (playground || factPlayground || main.hidden) return;
   const snapshot = JSON.stringify({
     domain: activeDomain,
     carRules: activeDomain === 'cars' ? 'shared' : undefined,
@@ -1702,13 +1717,19 @@ showDifficulty();
 
 const settingsDialog = document.querySelector('#settings-dialog');
 const settingsOpen = document.querySelector('#settings-open');
+if (factPlayground) {
+  const nextFact = document.querySelector('#next-fact');
+  document.body.classList.add('fact-playground');
+  nextFact.hidden = false;
+  nextFact.addEventListener('click', showPreviewFact);
+}
 const undoButton = document.querySelector('#undo-move');
 undoButton.addEventListener('click', () => {
   if (!lastMove) return;
   const previous = lastMove;
   lastMove = null;
   finishDrag();
-  if (currentMatchFact !== previous.matchFact) showMatchFact(previous.matchFact);
+  if (!factPlayground && currentMatchFact !== previous.matchFact) showMatchFact(previous.matchFact);
   for (const finish of activeEffects) finish();
   ({ cells, moves, merged, nextHole, diamondAt, diamondPosition, diamondCollected } = previous);
   tileLabels.clear();

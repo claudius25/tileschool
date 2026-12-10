@@ -65,7 +65,7 @@ const TRIPLES_SETTINGS = {
         moveLimit: 90,
         holeMilestones: [40, 60],
       },
-      { id: "normal", label: "Normal", moveMultiplier: 1 },
+      { id: "normal", label: "Normal", moveMultiplier: 1, holeMilestones: [40, 60, 75] },
       {
         id: "hard",
         label: "Hard",
