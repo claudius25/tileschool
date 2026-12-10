@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Black Tile Animation Playground</title>
+    <link rel="stylesheet" href="animation-playground.css?v=shared-effects" />
+    <script defer src="black-tile-animations.js?v=shared-effects"></script>
+    <script defer src="animation-playground.js?v=separate-animations"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Black Tile Animations</h1>
+      <div class="controls" role="group" aria-label="Animation preview">
+        <button type="button" data-preview="win" aria-pressed="true">Win</button>
+        <button type="button" data-preview="lose" aria-pressed="false">Lose</button>
+        <button type="button" id="pause">Pause</button>
+      </div>
+      <section id="stage" class="black-tile-effect" data-outcome="win" aria-label="Preview">
+        <h2 id="outcome" aria-live="polite">YOU WON</h2>
+        <div class="shadow" aria-hidden="true"></div>
+        <div class="tile-motion" aria-hidden="true">
+          <div class="tile-flip">
+            <div class="black-tile">
+              <i class="eye"></i><i class="eye"></i>
+            </div>
+          </div>
+        </div>
+        <div class="weather" aria-hidden="true"></div>
+      </section>
+    </main>
+  </body>
+</html>

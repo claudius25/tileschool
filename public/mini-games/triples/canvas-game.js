@@ -316,7 +316,7 @@ function mountCanvasGame(surface) {
     const gather = mergedGroup.length ? editorMergeGatherMs : 0;
     const fade = mergedGroup.length ? editorMergeFadeMs : 0;
     const absorption = captured.length ? absorbedSlideMs : 0;
-    const duration = travel + gather + fade + absorption + (grayCost && captured.length ? 400 : 0);
+    const duration = travel + gather + fade + absorption + (grayCost && captured.length ? absorptionCostMs : 0);
 
     return new Promise(resolve => {
       const finish = () => {
@@ -357,13 +357,13 @@ function mountCanvasGame(surface) {
             { scale: 1 - progress * .65, alpha: 1 - progress });
         }
         if (grayCost && sinceMerge > absorption) {
-          const p = Math.min(1, (sinceMerge - absorption) / 400);
+          const p = Math.min(1, (sinceMerge - absorption) / absorptionCostMs);
           context.save();
           context.globalAlpha = 1 - p;
           context.fillStyle = '#231815';
-          context.font = `500 14px ${layout.font}`;
+          context.font = `800 22px ${layout.font}`;
           context.textAlign = 'center';
-          context.fillText('+' + grayCost * captured.length, black.x, black.y - layout.height / 2 - p * 15);
+          context.fillText(`-${grayCost * captured.length}`, black.x, black.y - layout.height / 2 - p * 15);
           context.restore();
         }
       } };
@@ -398,7 +398,7 @@ function mountCanvasGame(surface) {
     }
     const { gaze, delay } = sampleEyes(now, reducedMotion.matches);
     const black = cells.indexOf('black');
-    if (black >= 0 && !motion?.hidden.has(black) && !preview?.unit.includes(black)) {
+    if (black >= 0 && black !== resultTileIndex && !motion?.hidden.has(black) && !preview?.unit.includes(black)) {
       drawTile(context, 'black', tileLabels.get(black), cellCenter(black), {
         gaze,
         scale: selected === black ? layout.scale : 1,
@@ -421,8 +421,9 @@ function mountCanvasGame(surface) {
       context.lineWidth = 2;
       context.strokeRect(x - layout.width / 2, y - layout.height / 2, layout.width, layout.height);
     }
-    if (motion || openingHoles.size || (black >= 0 && !delay && !reducedMotion.matches)) invalidate();
-    else if (black >= 0 && delay > 0) eyeTimer = setTimeout(invalidate, delay);
+    const showBlackEyes = black >= 0 && black !== resultTileIndex;
+    if (motion || openingHoles.size || (showBlackEyes && !delay && !reducedMotion.matches)) invalidate();
+    else if (showBlackEyes && delay > 0) eyeTimer = setTimeout(invalidate, delay);
   }
 
   function announceFocus() {

@@ -63,6 +63,7 @@ const TRIPLES_SETTINGS = {
         rows: 5,
         groupSize: 3,
         moveLimit: 90,
+        holeMilestones: [40, 60],
       },
       { id: "normal", label: "Normal", moveMultiplier: 1 },
       {

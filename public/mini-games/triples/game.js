@@ -149,6 +149,10 @@ shuffle.title = copy.newBoard;
 const groupSizeControl = document.querySelector('#group-size');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const activeEffects = new Set();
+let resultEffect;
+let resultEffectFrame;
+let resultTileSource;
+let resultTileIndex = -1;
 const slideDurationMs = 180;
 const slideHoldMs = 100;
 const slideSettleMs = 150;
@@ -278,10 +282,11 @@ function familyDisplayName(family, index) {
 
 function setTileLabel(position, tile, role) {
   const { family, symbol } = tiles[tile];
+  const facts = TRIPLES_FACTS[activeDomain][family.id];
   tileLabels.set(position, {
     role,
     type: familyDisplayName(family, symbol - 1),
-    fact: family.facts[role] ?? family.facts[0],
+    fact: facts[role] ?? facts[0],
     requiredGroupSize: familyGroupSizes.get(family.id),
   });
 }
@@ -449,6 +454,55 @@ function renderBoardHeading() {
   if (organFact.textContent !== text) organFact.textContent = text;
 }
 
+function positionResultEffect() {
+  if (!resultEffect) return;
+  const rect = canvasGame ? canvasGame.cellRect(resultTileIndex, true) : resultTileSource.getBoundingClientRect();
+  Object.assign(resultEffect.firstElementChild.style, {
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+  });
+}
+
+function syncResultEffect() {
+  if (playground) return;
+  if (!result) {
+    cancelAnimationFrame(resultEffectFrame);
+    resultEffectFrame = undefined;
+    resultEffect?.remove();
+    resultEffect = undefined;
+    resultTileSource?.classList.remove('result-tile-source');
+    resultTileSource = undefined;
+    resultTileIndex = -1;
+    return;
+  }
+  if (resultEffect || resultEffectFrame !== undefined) return;
+
+  const start = () => {
+    if (activeEffects.size > 0) {
+      resultEffectFrame = requestAnimationFrame(start);
+      return;
+    }
+    resultEffectFrame = undefined;
+    const index = cells.indexOf('black');
+    if (index < 0) return;
+    resultTileIndex = index;
+    resultTileSource = buttons[index]?.firstElementChild;
+    resultEffect = createBlackTileResultEffect(result === 'win' ? 'win' : 'lose');
+    document.body.append(resultEffect);
+    positionResultEffect();
+    resultTileSource?.classList.add('result-tile-source');
+    canvasGame?.render(false);
+  };
+  resultEffectFrame = requestAnimationFrame(start);
+}
+
+new ResizeObserver(() => {
+  if (resultEffect) requestAnimationFrame(positionResultEffect);
+}).observe(board);
+window.addEventListener('scroll', positionResultEffect, { capture: true, passive: true });
+
 function fitMatchFactText() {
   const availableHeight = matchFactLine.clientHeight;
   if (!availableHeight || !matchFactText.textContent) return;
@@ -475,6 +529,43 @@ function fitMatchFactText() {
 new ResizeObserver(fitMatchFactText).observe(matchFactLine);
 document.fonts.addEventListener('loadingdone', fitMatchFactText);
 
+const factSentences = new Intl.Segmenter('en', { granularity: 'sentence' });
+
+function renderMatchFact(fact) {
+  const content = document.createDocumentFragment();
+  const markup = (fact ?? '').replace(/#([^#<>\r\n]+)#/g, "<span class='important'>$1</span>");
+  let parent = content;
+  for (const part of markup.split(/(<strong>|<span class='important'>|<\/strong>|<\/span>)/)) {
+    if (part === '<strong>' || part === "<span class='important'>") {
+      const element = document.createElement(part === '<strong>' ? 'strong' : 'span');
+      if (element.localName === 'span') element.className = 'important';
+      parent.append(element);
+      parent = element;
+    } else if (part === `</${parent.localName}>`) {
+      parent = parent.parentNode;
+    } else {
+      parent.append(part);
+    }
+  }
+  const first = factSentences.segment(content.textContent)[Symbol.iterator]().next().value;
+  let remaining = first?.segment.trimEnd().length ?? 0;
+  if (remaining > 0) {
+    const textNodes = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    let end = textNodes.nextNode();
+    while (remaining > end.length) {
+      remaining -= end.length;
+      end = textNodes.nextNode();
+    }
+    const firstSentence = document.createRange();
+    firstSentence.setStart(content, 0);
+    firstSentence.setEnd(end, remaining);
+    const strong = document.createElement('strong');
+    strong.append(firstSentence.extractContents());
+    content.prepend(strong);
+  }
+  matchFactText.replaceChildren(content);
+}
+
 function showMatchFact(fact, animate = true) {
   currentMatchFact = fact;
   const opacity = matchFactFade ? Number(getComputedStyle(matchFactContent).opacity) : 1;
@@ -482,14 +573,7 @@ function showMatchFact(fact, animate = true) {
   matchFactFade = undefined;
   const useFade = animate && !reducedMotion.matches;
   const swap = () => {
-    const parts = (fact ?? '').split(/<span class='important'>([^<]+)<\/span>/);
-    matchFactText.replaceChildren(...parts.map((part, index) => {
-      if (index % 2 === 0) return part;
-      const span = document.createElement('span');
-      span.className = 'important';
-      span.textContent = part;
-      return span;
-    }));
+    renderMatchFact(fact);
     fitMatchFactText();
     if (useFade && fact) {
       matchFactFade = matchFactContent.animate([{ opacity: 0 }, { opacity: 1 }], 100);
@@ -907,6 +991,7 @@ function animateEditorMerge(slide, followers, surface = board, boardColumns = co
 }
 
 const absorbedSlideMs = 150;
+const absorptionCostMs = 1050;
 
 function editorAbsorptionDelay(formationDelay, travelDuration) {
   return formationDelay ? formationDelay + editorMergeFadeMs : travelDuration;
@@ -926,7 +1011,7 @@ function animateAbsorptionCost(destination, count, cost, delay) {
     const label = document.createElement('span');
     label.className = 'absorption-cost';
     label.setAttribute('aria-hidden', 'true');
-    label.textContent = `+${cost}`;
+    label.textContent = `-${cost}`;
     label.style.left = `${destination.offsetLeft + destination.offsetWidth / 2}px`;
     label.style.top = `${destination.offsetTop}px`;
     board.append(label);
@@ -935,7 +1020,7 @@ function animateAbsorptionCost(destination, count, cost, delay) {
         { opacity: 1, transform: 'translateY(0)' },
         { opacity: 0, transform: reducedMotion.matches ? 'translateY(0)' : 'translateY(-28px)' },
       ],
-      { delay: delay + index * 190, duration: 650, easing: 'ease-out', fill: 'forwards' },
+      { delay: delay + index * 190, duration: absorptionCostMs, easing: 'ease-out', fill: 'forwards' },
     );
     const finish = () => {
       motion.cancel();
@@ -1006,7 +1091,8 @@ function cellLabel(index, destination, partner) {
 
 function render(animateNewHoles = true) {
   renderBoardHeading();
-  undoButton.hidden = lastMove === null;
+  syncResultEffect();
+  undoButton.hidden = lastMove === null || Boolean(result);
   if (!playground) renderMoveCount();
   if (canvasGame) {
     canvasGame.render(animateNewHoles);

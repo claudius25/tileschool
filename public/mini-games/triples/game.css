@@ -618,7 +618,7 @@ body:not(.main-canvas-board) .move-count {
   translate: -50% -50%;
   opacity: 0;
   color: #fff;
-  font: 800 1.15rem/1 var(--ui-font);
+  font: 800 1.6rem/1 var(--ui-font);
   text-shadow: 0 1px 3px #12141d, 0 0 2px #12141d;
   pointer-events: none;
 }
