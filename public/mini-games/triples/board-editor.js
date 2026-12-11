@@ -60,7 +60,9 @@ board.before(viewport);
 viewport.append(board);
 
 if (!boardEditor) {
-  document.body.classList.add('main-canvas-board', 'board-editor-picture-tile-colors');
+  document.body.classList.add('main-canvas-board');
+  document.body.classList.toggle('lines-board', linesMode);
+  document.body.classList.toggle('board-editor-picture-tile-colors', !linesMode);
   applyBoardColor('--editor-black', specialTiles.black.canvasColor, true);
   applyBoardColor('--editor-gray', specialTiles.fixed.canvasColor, true);
   allFamilies.forEach(({ tileColor, canvasHighlight }, index) => {

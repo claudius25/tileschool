@@ -20,6 +20,10 @@
   --editor-canvas-gutter: calc(40px + 2.13 * var(--editor-highlight-width, 1px));
 }
 
+.canvas-board.lines-board {
+  --editor-partner-scale: 1;
+}
+
 .canvas-board main {
   --tile-lift: 0px;
   --tile-depth: 0px;

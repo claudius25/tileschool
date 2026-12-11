@@ -119,13 +119,13 @@ function mountCanvasGame(surface) {
     return image.complete && image.naturalWidth ? image : null;
   }
 
-  function drawImage(ctx, path, width, height) {
+  function drawImage(ctx, path, width, height, tint, outlined) {
     const image = getImage(path);
     if (!image) return;
     const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
     const w = image.naturalWidth * scale;
     const h = image.naturalHeight * scale;
-    ctx.drawImage(image, -w / 2, -h / 2, w, h);
+    drawTileArtwork(ctx, tintTileImage(image, tint), -w / 2, -h / 2, w, h, outlined);
   }
 
   function drawTile(ctx, tile, label, { x, y }, { scale = 1, alpha = 1, highlight, gaze = [0, 0, 1] } = {}) {
@@ -134,24 +134,29 @@ function mountCanvasGame(surface) {
     if (!style || alpha <= 0) return;
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(scale, scale);
     ctx.globalAlpha = alpha;
+    ctx.scale(scale, scale);
     ctx.beginPath();
     ctx.roundRect(-width / 2, -height / 2, width, height, radius);
     ctx.fillStyle = style.canvasColor ?? style.color;
     ctx.fill();
-    if (highlight) {
+    if (highlight && !linesMode) {
       ctx.strokeStyle = highlight;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
     ctx.clip();
-    if (style.actorPath) drawImage(ctx, style.actorPath, width, height);
-    const merged = tile === 'fixed' && tiles[label?.mergedFamily]?.actorPath;
-    if (merged) {
+    const outlined = linesMode && Boolean(highlight);
+    if (style.filledActorPath && getImage(style.filledActorPath)) {
+      drawImage(ctx, style.filledActorPath, width, height, undefined, outlined);
+    } else if (style.actorPath) {
+      drawImage(ctx, style.actorPath, width, height, style.idleTint, outlined);
+    }
+    const merged = tile === 'fixed' && tiles[label?.mergedFamily];
+    if (merged?.actorPath) {
       ctx.filter = 'grayscale(1)';
       ctx.globalAlpha *= .7;
-      drawImage(ctx, merged, width / 2, height / 2);
+      drawImage(ctx, merged.actorPath, width / 2, height / 2);
     }
     if (tile === 'black') {
       const r = Math.min(width, height) * .12;

@@ -1,9 +1,12 @@
 'use strict';
 
-const playgroundMode = new URLSearchParams(window.location.search).get('playground');
+const gameParameters = new URLSearchParams(window.location.search);
+const playgroundMode = gameParameters.get('playground');
+const linesMode = !playgroundMode && gameParameters.get('lines') === '1';
 const factPlayground = playgroundMode === 'facts';
 const boardSettings = !playgroundMode;
 const canvasPlayground = playgroundMode === 'canvas2d';
+const gameStorageSuffix = linesMode ? '.lines' : canvasPlayground ? '.canvas2d' : '';
 let canvasGame;
 const holePlayground = playgroundMode === 'holes';
 const fourthPlayground = playgroundMode === 'board-editor-4' || playgroundMode === 'outlined-board';
@@ -81,7 +84,7 @@ function format(text, values) {
   return text.replace(/\{(\w+)\}/g, (token, key) => values[key] ?? token);
 }
 
-document.title = canvasPlayground ? 'Triples Canvas 2D Playground'
+document.title = linesMode ? 'Tile School Lines' : canvasPlayground ? 'Triples Canvas 2D Playground'
   : boardEditor ? 'Board Editor Playground' : factPlayground ? 'Description Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const matchFactContent = document.querySelector('#match-fact-content');
@@ -124,11 +127,17 @@ const tiles = Object.fromEntries(
   familyEntries.map(({ domain, family }, index) => {
     const { id, tileColor: color, actor } = family;
     const paletteColor = familyPaletteColor(family);
+    const actorPath = actor && (linesMode
+      ? `doodles/${actor.replace(/\.[^.]+$/, '.webp')}`
+      : `triples/${domain}/${actor}`);
     return [
       id,
       {
         color,
-        actorPath: actor && `triples/${domain}/${actor}`,
+        actorPath,
+        filledActorPath: linesMode && actorPath ? actorPath.replace(/\.webp$/, '-filled.webp') : undefined,
+        canvasColor: linesMode ? 'transparent' : undefined,
+        idleTint: linesMode && domain === 'animals' ? color : undefined,
         family,
         paletteColor,
         lab: toOklab(rgb(paletteColor)),
@@ -139,6 +148,66 @@ const tiles = Object.fromEntries(
 );
 tiles.black = { ...specialTiles.black, kind: 'black' };
 tiles.fixed = { ...specialTiles.fixed };
+
+const tintedTileImages = new WeakMap();
+const outlinedTileImages = new WeakMap();
+
+function drawTileArtwork(context, image, x, y, width, height, outlined) {
+  if (!outlined) {
+    context.drawImage(image, x, y, width, height);
+    return;
+  }
+
+  const sourceWidth = image.naturalWidth ?? image.width;
+  const sourceHeight = image.naturalHeight ?? image.height;
+  const scale = width / sourceWidth;
+  const padding = Math.ceil(3 / scale);
+  let cached = outlinedTileImages.get(image);
+  if (cached?.padding !== padding) {
+    const canvas = document.createElement('canvas');
+    canvas.width = sourceWidth + padding * 2;
+    canvas.height = sourceHeight + padding * 2;
+    const outline = canvas.getContext('2d');
+    if (!outline) {
+      context.drawImage(image, x, y, width, height);
+      return;
+    }
+
+    for (let step = 0; step < 16; step++) {
+      const angle = step * (Math.PI * 2 / 16);
+      outline.drawImage(image, padding + Math.cos(angle) * padding, padding + Math.sin(angle) * padding);
+    }
+    outline.globalCompositeOperation = 'source-in';
+    outline.fillStyle = '#fff';
+    outline.fillRect(0, 0, canvas.width, canvas.height);
+    outline.globalCompositeOperation = 'source-over';
+    outline.drawImage(image, padding, padding);
+    cached = { canvas, padding };
+    outlinedTileImages.set(image, cached);
+  }
+
+  const inset = padding * scale;
+  context.drawImage(cached.canvas, x - inset, y - inset, width + inset * 2, height + inset * 2);
+}
+
+function tintTileImage(image, color) {
+  if (!color) return image;
+  const cached = tintedTileImages.get(image);
+  if (cached?.color === color) return cached.canvas;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d');
+  if (!context) return image;
+
+  context.drawImage(image, 0, 0);
+  context.globalCompositeOperation = 'source-in';
+  context.fillStyle = color;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  tintedTileImages.set(image, { color, canvas });
+  return canvas;
+}
 
 const board = document.querySelector('#board');
 const main = document.querySelector('main');
@@ -815,6 +884,8 @@ function showTileFace(element, tile, { shape, mergedFamily, solid = false } = {}
     const image = document.createElement('img');
     image.className = 'editor-tile-picture';
     image.alt = '';
+    if (!mergedTile && tile.filledActorPath) image.dataset.filledPath = tile.filledActorPath;
+    if (!mergedTile && tile.idleTint) image.dataset.idleTint = tile.idleTint;
     image.src = '../../assets/' + picture;
     top.append(image);
   }
@@ -1463,7 +1534,7 @@ const difficultyInput = document.querySelector('#difficulty');
 const domainInput = document.querySelector('#tile-domain');
 const difficultyCurrent = document.querySelector('#difficulty-current');
 const bestMoves = new Map();
-const bestMovesKey = canvasPlayground ? 'triples.bestMoves.v1.canvas2d' : 'triples.bestMoves.v1';
+const bestMovesKey = 'triples.bestMoves.v1' + gameStorageSuffix;
 const lastDifficultyIndex = difficulty.levels.length - 1;
 difficultyInput.max = lastDifficultyIndex;
 difficultyInput.value = difficulty.initialIndex;
@@ -1519,7 +1590,7 @@ function recordBestMoves(id, count) {
   }
 }
 
-const triplesRunKey = canvasPlayground ? 'triples.activeRun.v1.canvas2d' : 'triples.activeRun.v1';
+const triplesRunKey = 'triples.activeRun.v1' + gameStorageSuffix;
 
 function saveTriplesRun() {
   if (playground || factPlayground || main.hidden) return;

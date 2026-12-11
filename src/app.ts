@@ -27,8 +27,10 @@ export class TriplesPage {
   private startDomain: TileDomain | null = null;
   private readonly holePlayground = this.pagePath === '/playground2';
   private readonly canvasPlayground = this.pagePath === '/playground3';
-  private readonly runKey = this.canvasPlayground ? RUN_KEY + '.canvas2d' : RUN_KEY;
-  private readonly bestMovesKey = this.canvasPlayground ? BEST_MOVES_KEY + '.canvas2d' : BEST_MOVES_KEY;
+  private readonly linesPage = this.pagePath === '/lines';
+  private readonly gameStorageSuffix = this.linesPage ? '.lines' : this.canvasPlayground ? '.canvas2d' : '';
+  private readonly runKey = RUN_KEY + this.gameStorageSuffix;
+  private readonly bestMovesKey = BEST_MOVES_KEY + this.gameStorageSuffix;
   private readonly fourthPlayground = this.pagePath === '/playground4';
   private readonly fifthPlayground = this.pagePath === '/playground5';
   private readonly factPlayground = this.pagePath === '/playground6';
@@ -43,6 +45,7 @@ export class TriplesPage {
     : this.factPlayground ? 'Description Playground'
     : this.factsPage ? 'Explore Facts'
     : this.settingsPreview ? 'Tile School Settings Preview'
+    : this.linesPage ? 'Tile School Lines'
     : this.holePlayground ? 'Hole Playground'
     : this.canvasPlayground ? 'Triples Canvas 2D Playground'
     : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
@@ -52,6 +55,7 @@ export class TriplesPage {
       : this.factPlayground ? '/mini-games/triples/index.html?playground=facts'
       : this.factsPage ? '/mini-games/triples/facts.html'
       : this.settingsPreview ? 'mini-games/triples/index.html?skipIntro=1&home=1'
+      : this.linesPage ? 'mini-games/triples/index.html?lines=1&skipIntro=1&home=1'
       : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
       : this.canvasPlayground ? '/mini-games/triples/index.html?playground=canvas2d'
       : this.fourthPlayground ? '/mini-games/triples/index.html?playground=board-editor-4'
@@ -170,7 +174,7 @@ export class TriplesPage {
       this.restoreGame();
       return;
     }
-    if (this.settingsPreview && event.data === 'triples:home') {
+    if ((this.settingsPreview || this.linesPage) && event.data === 'triples:home') {
       window.location.assign('/');
       return;
     }
