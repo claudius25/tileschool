@@ -252,9 +252,6 @@ button {
   margin-top: var(--match-fact-margin);
   padding-inline: 8px;
 }
-.match-fact:has(#match-fact-text:not(:empty)):not(:has(.match-fact-content[hidden])) {
-  outline: 2px dashed #892438;
-}
 .match-fact-content[hidden] {
   display: none;
 }

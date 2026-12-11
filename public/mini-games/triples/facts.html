@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explore Facts · TileSchool</title>
+    <link rel="stylesheet" href="facts-page.css" />
+    <script defer src="tile-families.js"></script>
+    <script defer src="car-families.js"></script>
+    <script defer src="fruit-families.js"></script>
+    <script defer src="facts.js"></script>
+    <script defer src="fact-format.js"></script>
+    <script defer src="facts-page.js"></script>
+  </head>
+  <body>
+    <main>
+      <a id="facts-home" href="../../../">← Home</a>
+      <h1>Explore facts</h1>
+      <div class="filters">
+        <div class="themes" role="group" aria-label="Fact theme">
+          <button type="button" data-theme="animals" aria-pressed="true">Animals</button>
+          <button type="button" data-theme="cars" aria-pressed="false">Cars</button>
+          <button type="button" data-theme="fruit" aria-pressed="false">Fruit</button>
+        </div>
+        <label for="facts-search">Search facts</label>
+        <input id="facts-search" type="search" placeholder="Search by name or keyword" />
+      </div>
+      <p id="facts-empty" role="status" hidden>No matching facts.</p>
+      <div id="fact-cards"></div>
+    </main>
+  </body>
+</html>

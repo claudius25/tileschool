@@ -32,6 +32,7 @@ export class TriplesPage {
   private readonly fourthPlayground = this.pagePath === '/playground4';
   private readonly fifthPlayground = this.pagePath === '/playground5';
   private readonly factPlayground = this.pagePath === '/playground6';
+  private readonly factsPage = this.pagePath === '/facts';
   private readonly boardEditor = this.holePlayground || this.fourthPlayground || this.pagePath === '/playground';
   private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY
     : this.fourthPlayground ? EDITOR_KEY + '.outlined' : EDITOR_KEY;
@@ -39,6 +40,7 @@ export class TriplesPage {
   protected readonly gameTitle = this.colorPlayground ? 'Color Playground'
     : this.fifthPlayground ? 'Black Tile Animation Playground'
     : this.factPlayground ? 'Description Playground'
+    : this.factsPage ? 'Explore Facts'
     : this.holePlayground ? 'Hole Playground'
     : this.canvasPlayground ? 'Triples Canvas 2D Playground'
     : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
@@ -46,6 +48,7 @@ export class TriplesPage {
     this.colorPlayground ? '/mini-games/triples/colorplayground.html'
       : this.fifthPlayground ? '/mini-games/triples/animation-playground.html'
       : this.factPlayground ? '/mini-games/triples/index.html?playground=facts'
+      : this.factsPage ? '/mini-games/triples/facts.html'
       : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
       : this.canvasPlayground ? '/mini-games/triples/index.html?playground=canvas2d'
       : this.fourthPlayground ? '/mini-games/triples/index.html?playground=board-editor-4'
@@ -156,6 +159,10 @@ export class TriplesPage {
   protected handleGameMessage(event: MessageEvent): void {
     if (this.colorPlayground) return;
     if (event.source !== this.gameFrame()?.nativeElement.contentWindow) return;
+    if (this.factsPage) {
+      if (event.data === 'tileschool:facts-home') window.location.assign('/');
+      return;
+    }
     if (!this.boardEditor && event.data === 'triples:ready') {
       this.restoreGame();
       return;
