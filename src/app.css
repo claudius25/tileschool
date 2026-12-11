@@ -238,6 +238,10 @@ iframe {
   font-size: 22px;
 }
 
+#domain-title {
+  font-weight: 300;
+}
+
 .home-instructions .home-button {
   width: 100%;
 }
