@@ -2,6 +2,7 @@
 
 const playgroundMode = new URLSearchParams(window.location.search).get('playground');
 const factPlayground = playgroundMode === 'facts';
+const boardSettings = !playgroundMode;
 const canvasPlayground = playgroundMode === 'canvas2d';
 let canvasGame;
 const holePlayground = playgroundMode === 'holes';
@@ -1712,33 +1713,71 @@ if (window.parent !== window && new URLSearchParams(window.location.search).get(
   });
 }
 const settingsOffscreen = 'translateY(calc(-100% - 16px))';
+const settingsForeground = 'perspective(900px) translateZ(760px)';
 let settingsEntrance;
+let settingsImpact;
 let settingsClosing = false;
+
+function positionSettingsOnBoard() {
+  const { top, left, width, height } = board.getBoundingClientRect();
+  settingsDialog.style.setProperty('--settings-top', `${top}px`);
+  settingsDialog.style.setProperty('--settings-left', `${left}px`);
+  settingsDialog.style.setProperty('--settings-width', `${width}px`);
+  settingsDialog.style.setProperty('--settings-height', `${height}px`);
+}
+
+if (boardSettings) {
+  settingsDialog.classList.add('settings-drop');
+  window.addEventListener('resize', () => {
+    if (settingsDialog.open) positionSettingsOnBoard();
+  });
+}
 
 settingsOpen.addEventListener('click', () => {
   if (settingsDialog.open) return;
   domainInput.value = activeDomain;
   settingsDialog.showModal();
-  if (!reducedMotion.matches) {
-    settingsEntrance = settingsDialog.animate(
-      [{ transform: settingsOffscreen }, { transform: 'none' }],
-      { duration: 240, easing: 'ease-out' },
-    );
+  if (boardSettings) positionSettingsOnBoard();
+  if (reducedMotion.matches) return;
+  if (boardSettings) {
+    const duration = 560;
+    const impact = 0.74;
+    settingsEntrance = settingsDialog.animate([
+      { transform: settingsForeground, opacity: 0, easing: 'cubic-bezier(.42, 0, .9, .55)' },
+      { transform: 'perspective(900px) translateZ(-5px)', opacity: 1, offset: impact, easing: 'ease-out' },
+      { transform: 'perspective(900px) translateZ(16px)', opacity: 1, offset: 0.87, easing: 'ease-in' },
+      { transform: 'perspective(900px) translateZ(0)', opacity: 1 },
+    ], { duration });
+    settingsImpact = board.animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translate(-2px, 5px)', offset: 0.20 },
+      { transform: 'translate(2px, -2px)', offset: 0.48 },
+      { transform: 'translateY(0)' },
+    ], { duration: 180, delay: duration * impact });
+    return;
   }
+  settingsEntrance = settingsDialog.animate(
+    [{ transform: settingsOffscreen }, { transform: 'none' }],
+    { duration: 240, easing: 'ease-out' },
+  );
 });
 
 function closeSettings() {
   if (!settingsDialog.open || settingsClosing) return;
+  settingsImpact?.cancel();
   if (reducedMotion.matches) {
     settingsEntrance?.cancel();
     settingsDialog.close();
     return;
   }
   settingsClosing = true;
-  const start = getComputedStyle(settingsDialog).transform;
+  const { transform, opacity } = getComputedStyle(settingsDialog);
   settingsEntrance?.cancel();
+  const exitTarget = boardSettings
+    ? { transform: settingsForeground, opacity: 0 }
+    : { transform: settingsOffscreen, opacity: 1 };
   const exit = settingsDialog.animate(
-    [{ transform: start }, { transform: settingsOffscreen }],
+    [{ transform, opacity }, exitTarget],
     { duration: 200, easing: 'ease-in', fill: 'forwards' },
   );
   exit.onfinish = () => {

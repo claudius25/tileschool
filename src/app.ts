@@ -33,6 +33,7 @@ export class TriplesPage {
   private readonly fifthPlayground = this.pagePath === '/playground5';
   private readonly factPlayground = this.pagePath === '/playground6';
   private readonly factsPage = this.pagePath === '/facts';
+  private readonly settingsPreview = this.pagePath === '/settings';
   private readonly boardEditor = this.holePlayground || this.fourthPlayground || this.pagePath === '/playground';
   private readonly editorKey = this.holePlayground ? HOLE_EDITOR_KEY
     : this.fourthPlayground ? EDITOR_KEY + '.outlined' : EDITOR_KEY;
@@ -41,6 +42,7 @@ export class TriplesPage {
     : this.fifthPlayground ? 'Black Tile Animation Playground'
     : this.factPlayground ? 'Description Playground'
     : this.factsPage ? 'Explore Facts'
+    : this.settingsPreview ? 'Tile School Settings Preview'
     : this.holePlayground ? 'Hole Playground'
     : this.canvasPlayground ? 'Triples Canvas 2D Playground'
     : this.boardEditor ? 'Board Editor Playground' : 'Slide & Match: Triples';
@@ -49,6 +51,7 @@ export class TriplesPage {
       : this.fifthPlayground ? '/mini-games/triples/animation-playground.html'
       : this.factPlayground ? '/mini-games/triples/index.html?playground=facts'
       : this.factsPage ? '/mini-games/triples/facts.html'
+      : this.settingsPreview ? 'mini-games/triples/index.html?skipIntro=1&home=1'
       : this.holePlayground ? '/mini-games/triples/index.html?playground=holes'
       : this.canvasPlayground ? '/mini-games/triples/index.html?playground=canvas2d'
       : this.fourthPlayground ? '/mini-games/triples/index.html?playground=board-editor-4'
@@ -165,6 +168,10 @@ export class TriplesPage {
     }
     if (!this.boardEditor && event.data === 'triples:ready') {
       this.restoreGame();
+      return;
+    }
+    if (this.settingsPreview && event.data === 'triples:home') {
+      window.location.assign('/');
       return;
     }
     if (this.hasHome && event.data === 'triples:home') {

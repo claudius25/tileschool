@@ -402,6 +402,30 @@ body:not(.main-canvas-board) .move-count {
 .settings-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
+.settings-drop {
+  inset: var(--settings-top) auto auto var(--settings-left);
+  width: var(--settings-width);
+  height: var(--settings-height);
+  max-height: none;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--board-radius);
+  background: var(--editor-background, var(--page-background));
+  box-shadow: 0 12px 26px rgb(0 0 0 / 34%);
+}
+.main-canvas-board .settings-drop {
+  color: #2c2723;
+}
+.settings-drop::backdrop {
+  background: transparent;
+}
+.settings-drop[open] {
+  display: flex;
+  flex-direction: column;
+}
+.settings-drop > * {
+  flex-shrink: 0;
+}
 .settings-dialog h2 {
   margin: 0 42px 14px 0;
   font-size: 1.15rem;
@@ -418,10 +442,37 @@ body:not(.main-canvas-board) .move-count {
   font-size: 1.35rem;
   line-height: 1;
 }
+.settings-drop h2 {
+  font: var(--score-font-weight) 1.65rem/1.1 var(--score-font-family);
+}
+.settings-drop #settings-close {
+  color: var(--settings-icon-color, var(--text-light));
+}
+.settings-drop #tile-domain {
+  max-width: 62%;
+  color: var(--text-light);
+}
+.settings-drop .domain-setting,
+.settings-drop .settings-slider {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.main-canvas-board .settings-drop .settings-slider {
+  color: inherit;
+}
+.settings-drop #difficulty-current {
+  width: max-content;
+  max-width: 100%;
+  transform: translateX(calc(-1 * var(--range-progress)));
+}
 .settings-actions {
   display: flex;
   gap: 8px;
   margin-top: 8px;
+}
+.settings-drop .settings-actions {
+  margin-top: auto;
+  padding-top: 8px;
 }
 .settings-actions > button {
   min-height: 44px;

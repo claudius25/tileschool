@@ -27,6 +27,7 @@
 }
 
 .main-canvas-board {
+  --settings-icon-color: var(--page-background);
   --main-board-side-padding: var(--editor-canvas-gutter);
   --main-board-tile-width: var(--editor-tile-width);
   background: var(--editor-background);
@@ -123,7 +124,7 @@
 .main-canvas-board :is(#settings-open, #undo-move) {
   border: 0;
   background: transparent;
-  color: var(--page-background);
+  color: var(--settings-icon-color);
 }
 .main-canvas-board .board-editor-viewport {
   overflow: visible;
