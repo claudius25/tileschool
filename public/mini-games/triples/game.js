@@ -1,13 +1,10 @@
 'use strict';
 
-const gameParameters = new URLSearchParams(window.location.search);
-const playgroundMode = gameParameters.get('playground');
-const linesPreview = !playgroundMode && gameParameters.get('lines') === '1';
-const linesMode = !playgroundMode;
+const playgroundMode = new URLSearchParams(window.location.search).get('playground');
+const mainGameMode = !playgroundMode;
 const factPlayground = playgroundMode === 'facts';
-const drawerSettings = !playgroundMode;
 const canvasPlayground = playgroundMode === 'canvas2d';
-const gameStorageSuffix = linesPreview ? '.lines' : canvasPlayground ? '.canvas2d' : '';
+const gameStorageSuffix = canvasPlayground ? '.canvas2d' : '';
 let canvasGame;
 const holePlayground = playgroundMode === 'holes';
 const fourthPlayground = playgroundMode === 'board-editor-4' || playgroundMode === 'outlined-board';
@@ -85,7 +82,7 @@ function format(text, values) {
   return text.replace(/\{(\w+)\}/g, (token, key) => values[key] ?? token);
 }
 
-document.title = linesPreview ? 'Tile School Lines' : canvasPlayground ? 'Triples Canvas 2D Playground'
+document.title = canvasPlayground ? 'Triples Canvas 2D Playground'
   : boardEditor ? 'Board Editor Playground' : factPlayground ? 'Description Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const matchFactContent = document.querySelector('#match-fact-content');
@@ -134,6 +131,7 @@ const tiles = Object.fromEntries(
       {
         color,
         actorPath,
+        artworkScale: domain === 'fruit' ? TRIPLES_SETTINGS.fruitArtworkScale : 1,
         family,
         paletteColor,
         lab: toOklab(rgb(paletteColor)),
@@ -860,6 +858,7 @@ function showTileFace(element, tile, { shape, mergedFamily, solid = false } = {}
     const image = document.createElement('img');
     image.className = 'editor-tile-picture';
     image.alt = '';
+    image.dataset.artworkScale = String((mergedTile ?? tile).artworkScale);
     image.src = '../../assets/' + picture;
     top.append(image);
   }
@@ -1757,11 +1756,11 @@ if (window.parent !== window && new URLSearchParams(window.location.search).get(
     window.parent.postMessage('triples:home', '*');
   });
 }
-const settingsOffscreen = drawerSettings ? 'translateX(calc(100% + 28px))' : 'translateY(calc(-100% - 16px))';
+const settingsOffscreen = mainGameMode ? 'translateX(calc(100% + 28px))' : 'translateY(calc(-100% - 16px))';
 let settingsEntrance;
 let settingsClosing = false;
 
-if (drawerSettings) settingsDialog.classList.add('settings-drawer');
+if (mainGameMode) settingsDialog.classList.add('settings-drawer');
 
 settingsOpen.addEventListener('click', () => {
   if (settingsDialog.open) return;
@@ -1770,7 +1769,7 @@ settingsOpen.addEventListener('click', () => {
   if (reducedMotion.matches) return;
   settingsEntrance = settingsDialog.animate(
     [{ transform: settingsOffscreen }, { transform: 'none' }],
-    { duration: drawerSettings ? 300 : 240, easing: 'ease-out' },
+    { duration: mainGameMode ? 300 : 240, easing: 'ease-out' },
   );
 });
 

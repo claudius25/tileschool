@@ -140,19 +140,21 @@ function mountCanvasGame(surface) {
     ctx.roundRect(-width / 2, -height / 2, width, height, radius);
     ctx.fillStyle = style.canvasColor ?? style.color;
     ctx.fill();
-    if (highlight && !linesMode) {
+    if (highlight && !mainGameMode) {
       ctx.strokeStyle = highlight;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-    const outlined = linesMode && Boolean(highlight);
+    const outlined = mainGameMode && Boolean(highlight);
     ctx.clip();
-    if (style.actorPath) drawImage(ctx, style.actorPath, width, height, outlined);
+    if (style.actorPath) {
+      drawImage(ctx, style.actorPath, width * style.artworkScale, height * style.artworkScale, outlined);
+    }
     const merged = tile === 'fixed' && tiles[label?.mergedFamily];
     if (merged?.actorPath) {
       ctx.filter = 'grayscale(1)';
       ctx.globalAlpha *= .7;
-      drawImage(ctx, merged.actorPath, width / 2, height / 2);
+      drawImage(ctx, merged.actorPath, width * merged.artworkScale / 2, height * merged.artworkScale / 2);
     }
     if (tile === 'black') {
       const r = Math.min(width, height) * .12;

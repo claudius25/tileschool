@@ -312,7 +312,7 @@ function mountBoardEditorCanvas(board) {
             context.scale(partnerScale, partnerScale);
           }
           if (diamond) context.rotate(Math.PI / 4);
-          if (highlight && highlights && !linesMode) {
+          if (highlight && highlights && !mainGameMode) {
             context.beginPath();
             context.roundRect(-tileWidth / 2 - highlights, -tileHeight / 2 - highlights,
               tileWidth + 2 * highlights, tileHeight + 2 * highlights, radius + highlights);
@@ -334,8 +334,11 @@ function mountBoardEditorCanvas(board) {
             context.beginPath();
             context.roundRect(-tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight, radius);
             context.clip();
-            drawContainedImage(picture, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight,
-              linesMode && highlight);
+            const artworkScale = Number(picture.dataset.artworkScale) || 1;
+            const artworkWidth = tileWidth * artworkScale;
+            const artworkHeight = tileHeight * artworkScale;
+            drawContainedImage(picture, -artworkWidth / 2, -artworkHeight / 2, artworkWidth, artworkHeight,
+              mainGameMode && highlight);
           }
           context.restore();
         }

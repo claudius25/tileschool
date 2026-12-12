@@ -55,7 +55,13 @@ const TRIPLES_SETTINGS = {
   difficulty: {
     initialIndex: 2,
     levels: [
-      { id: "easy", label: "Easy", size: 5, moveLimit: 70, holeMilestones: [30] },
+      {
+        id: "easy",
+        label: "Easy",
+        size: 5,
+        moveLimit: 70,
+        holeMilestones: [30],
+      },
       {
         id: "regular",
         label: "Regular",
@@ -65,7 +71,12 @@ const TRIPLES_SETTINGS = {
         moveLimit: 90,
         holeMilestones: [40, 60],
       },
-      { id: "normal", label: "Normal", moveMultiplier: 1, holeMilestones: [40, 60, 75] },
+      {
+        id: "normal",
+        label: "Normal",
+        moveMultiplier: 1,
+        holeMilestones: [40, 60, 75],
+      },
       {
         id: "hard",
         label: "Hard",
@@ -87,4 +98,5 @@ const TRIPLES_SETTINGS = {
   families: TRIPLES_ANIMAL_FAMILIES,
   carFamilies: TRIPLES_CAR_FAMILIES,
   fruitFamilies: TRIPLES_FRUIT_FAMILIES,
+  fruitArtworkScale: 0.7,
 };

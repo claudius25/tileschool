@@ -20,7 +20,7 @@
   --editor-canvas-gutter: calc(40px + 2.13 * var(--editor-highlight-width, 1px));
 }
 
-.canvas-board.lines-board {
+.canvas-board.main-game-board {
   --editor-grid-line-y: 6px;
   --editor-partner-scale: 1;
   --main-board-tile-aspect: 1;
