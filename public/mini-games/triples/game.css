@@ -161,6 +161,10 @@ main::after {
   padding-inline: 26px;
   color: var(--difficulty-accent);
 }
+.settings-slider > label {
+  display: block;
+  margin-bottom: 4px;
+}
 .domain-setting:not([hidden]) {
   display: flex;
   align-items: center;
@@ -247,7 +251,7 @@ button {
   align-items: center;
   box-sizing: border-box;
   flex: 0 0 var(--match-fact-height);
-  width: min(calc(100% - 44px), 560px);
+  width: min(100%, 560px);
   height: var(--match-fact-height);
   margin-top: var(--match-fact-margin);
   padding-inline: 8px;
@@ -262,21 +266,24 @@ button {
 #match-fact-text {
   display: block;
   overflow-wrap: anywhere;
-  color: #231815;
-  font: 600 27px/1.1 'Fredoka', sans-serif;
-  text-align: left;
+  color: #704026;
+  font: 400 20px/1.16 'Fredoka', sans-serif;
+  text-align: center;
+  text-wrap: balance;
 }
-#match-fact-text .important:not(:empty) {
-  background-color: #892438;
-  color: #fff;
-  border-radius: 0.25em;
-  padding-inline: 0.25em;
+#match-fact-text:has(.fact-opening) {
+  padding: clamp(3px, calc(var(--match-fact-height) * 0.09), 10px) clamp(10px, 3vw, 22px);
+  border-radius: clamp(14px, 3vw, 22px);
+  background: #fff5da;
+}
+#match-fact-text .important {
+  font-weight: 600;
+}
+#match-fact-text .fact-opening {
+  display: block;
+  margin-bottom: 0.12em;
+  font-size: 1.18em;
   font-weight: 700;
-  box-decoration-break: clone;
-}
-#match-fact-text .important.fact-opening {
-  font-size: 1.15em;
-  font-weight: inherit;
 }
 .move-counter {
   grid-area: 1 / 2;

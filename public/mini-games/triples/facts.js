@@ -15,8 +15,8 @@ const TRIPLES_FACTS = {
     // https://www.fisheries.noaa.gov/species/blue-whale
     "group-2": [
       "The blue whale is the largest animal ever known to have lived. It can reach around #30 metres in length# and weigh more than #150 tonnes#, making it heavier than any known dinosaur.",
-      "Its heart is as heavy as a motorcycle. A blue whale's heart can weigh around #180 kilograms#, and its heartbeat can slow to just #two beats per minute# during deep dives.",
-      "It survives by eating some of the ocean's smallest creatures. Despite its enormous size, a blue whale feeds primarily on #krill#, tiny shrimp-like creatures. It can consume around 40 million of them in a single day.",
+      "A blue whale's heart is as heavy as a motorcycle. It can weigh around #180 kilograms#, and its heartbeat can slow to just #two beats per minute# during deep dives.",
+      "A blue whale survives by eating some of the ocean's smallest creatures. Despite its enormous size, it feeds primarily on #krill#, tiny shrimp-like creatures. It can consume around 40 million of them in a single day.",
     ],
 
     // Hippo
@@ -56,7 +56,7 @@ const TRIPLES_FACTS = {
     // https://animals.sandiegozoo.org/animals/crocodilian
     "group-7": [
       "Nile crocodiles have one of the strongest bites in the animal kingdom. Their powerful jaws can crush bones, yet the muscles responsible for opening their mouths are surprisingly weak.",
-      "The temperature of their eggs determines their gender. Cooler and hotter incubation temperatures generally produce females, while intermediate temperatures favour males.",
+      "A Nile crocodile's gender is determined by the temperature of its egg. Cooler and hotter incubation temperatures generally produce females, while intermediate temperatures favour males.",
       "Nile crocodiles swallow stones to help them dive. These swallowed stones, called gastroliths, may act as ballast, helping crocodiles control their buoyancy and remain submerged while waiting for prey.",
     ],
 
@@ -124,7 +124,7 @@ const TRIPLES_FACTS = {
     // https://www.fsa.usda.gov/Internet/FSA_File/pollinator_activity_book.pdf#page=6
     bee: [
       "Honeybees communicate through dancing. They perform a special movement called the waggle dance to tell other bees the direction and distance of a food source relative to the Sun.",
-      "A queen bee can lay up to 2,000 eggs per day. While worker bees typically live for several weeks during summer, a queen can live for several years.",
+      "A honeybee queen can lay up to 2,000 eggs per day. While worker bees typically live for several weeks during summer, a queen can live for several years.",
       "Honeybees can recognize human faces. Despite having a brain smaller than a grain of rice, honeybees can learn to distinguish between different human faces by recognizing visual patterns.",
     ],
 
@@ -156,210 +156,258 @@ const TRIPLES_FACTS = {
     // Grizzly Bear
     // https://www.nps.gov/noca/learn/nature/grizzly-bears.htm
     // https://www.nps.gov/teachers/classrooms/it-s-not-easy-being-grizz.htm
+    // https://home.nps.gov/yell/learn/yellowstone-grizzly-bear-facts.htm
+    // https://www.nps.gov/yell/learn/nature/bear.htm
     grizzly: [
       "Grizzlies have built-in digging power. The hump above their shoulders is a mass of muscle that helps them dig up roots and pry apart logs.",
-      "A grizzly's fur can look frosted. Pale tips on some of its darker hairs give the bear the grizzled look behind its name.",
-      "Grizzlies can turn boulders into snack trays. They flip rocks to uncover ants and other insects hiding underneath.",
+      "Grizzly bears can outrun the fastest human on Earth. Despite their enormous size, they can reach speeds of up to 64 km/h over short distances.",
+      "Grizzly bears can go months without eating or drinking. During hibernation, they survive on stored body fat, and their heart rate can drop from 50 beats per minute to as few as 8.",
     ],
 
-    // Iguana
-    // https://animals.sandiegozoo.org/animals/iguana
+    // Green Iguana
+    // https://www.aucklandzoo.co.nz/animals/green-iguana
+    // https://animaldiversity.org/accounts/Iguana_iguana/
     iguana: [
-      "Green iguanas spend much of their lives in trees. They climb into the canopy to feed on leaves and bask in the sun.",
-      "Marine iguanas graze underwater. They swim along the rocky shores of the Galápagos and scrape algae off submerged rocks.",
-      "A green iguana can reach about two metres in length. Much of that length comes from its long tail.",
+      "Green iguanas have a third eye on top of their heads. Called the parietal eye, it cannot see detailed images but can detect changes in light and shadows, helping iguanas spot predators approaching from above.",
+      "Green iguanas can survive a fall from 15 metres without injury. That's roughly the height of a five-storey building. Their powerful claws help them grab branches and slow their fall.",
+      "Green iguanas can sacrifice their tails to escape predators. If caught by the tail, they can detach part of it and escape. A replacement tail can grow back, although it is usually shorter than the original.",
     ],
 
     // Kangaroo
     // https://animals.sandiegozoo.org/animals/kangaroo-and-wallaby
     // https://pmc.ncbi.nlm.nih.gov/articles/PMC4126630/
+    // https://pmc.ncbi.nlm.nih.gov/articles/PMC3020146/
     kangaroo: [
       "A newborn kangaroo is about the size of a jelly bean. The tiny joey climbs into its mother's pouch, where it stays warm and drinks milk.",
-      "A kangaroo's tail helps it steer. The long tail acts as a counterbalance when the kangaroo turns while hopping.",
+      "A kangaroo's hind legs work like springs. Each time it lands, the tendons in its legs stretch and store energy. They then spring back to power the next hop.",
       "A kangaroo uses its tail like an extra leg. When moving slowly, it presses its muscular tail against the ground to push itself forward.",
     ],
 
     // Lion
     // https://nationalzoo.si.edu/animals/news/do-lions-actually-purr-and-other-questions-answered
+    // https://denverzoo.org/animals/african-lion/
     lion: [
-      "A lion's roar can be heard kilometres away. The call helps separated pride members stay in touch and warns rival lions to keep their distance.",
-      "Lions can hunt as a team. Some approach prey from the sides while others wait for the animals to run toward them.",
+      "A lion's roar can be heard over 8 kilometres away on the open savanna. The call helps separated pride members stay in touch and warns rival lions to keep their distance.",
+      "A lion's tongue is as rough as sandpaper. It is covered in hundreds of tiny, backward-facing spines called papillae that help scrape meat off bones and groom its fur.",
       "A lion pride is often built around related females. Mothers, daughters and sisters can stay together and help raise one another's cubs.",
     ],
 
     // Ostrich
     // https://nationalzoo.si.edu/animals/ostrich
+    // https://www.guinnessworldrecords.com/world-records/516757-largest-eyes-for-a-bird
     ostrich: [
       "An ostrich can outrun many animals on the savanna. Its powerful legs can carry it at nearly 70 kilometres per hour in short bursts.",
-      "An ostrich has the largest eyes of any living bird. Each eye is about five centimetres across and helps it spot danger from far away.",
+      "An ostrich's eye is bigger than its brain. Ostriches have the largest eyes of any living bird. Each eye can measure up to five centimetres from front to back.",
       "An ostrich egg can weigh as much as about two dozen chicken eggs. Its thick shell protects the chick as it develops.",
     ],
 
     // Giant Panda
     // https://nationalzoo.si.edu/animals/giant-panda
+    // https://www.nationalgeographic.com/animals/article/150828-baby-mammal-size-differences-panda-kangaroo-science
     panda: [
-      "A giant panda has a built-in bamboo grip. An enlarged wrist bone works like a thumb to hold stems in place as the panda eats.",
-      "A newborn panda is tiny compared with its mother. It is born pink, nearly hairless and unable to see, so it depends on her for warmth and food.",
-      "A giant panda spends much of the day eating. Bamboo makes up nearly all of its diet, and it has to eat a lot to get enough energy.",
+      "Giant pandas have a false sixth finger on each front paw. An enlarged wrist bone acts like a thumb, helping them grip bamboo stems as they eat.",
+      "A giant panda mother weighs about 900 times as much as her newborn cub. The cub is born pink, nearly hairless and blind, and relies on its mother for warmth and food.",
+      "A giant panda can eat up to 45 kilograms of bamboo in a day. Pandas digest bamboo poorly, so they spend 10 to 16 hours a day finding and eating it.",
     ],
 
     // Scorpion
     // https://animals.sandiegozoo.org/animals/scorpion
     // https://entomology.mgcafe.uky.edu/content/emperor-scorpion
+    // https://academic.oup.com/ije/article/53/3/dyae070/7675638
+    // https://www.mayoclinic.org/diseases-conditions/scorpion-stings/symptoms-causes/syc-20353859
+    // https://www.americanarachnology.org/journal-joa/joa-all-volumes/detail/article/download/arac-49-02-185.pdf/?no_cache=1
     scorpion: [
       "Scorpions glow blue-green under ultraviolet light. Their outer covering contains substances that absorb ultraviolet light and give off visible light.",
-      "Baby scorpions ride on their mother's back. They stay there until they shed their first outer covering and can venture out on their own.",
-      "Scorpions can dance pincer to pincer. During courtship, the pair grips pincers and moves together as the male guides the female.",
+      "Brazilian yellow scorpions can reproduce without males. Through a process called parthenogenesis, females can produce offspring without mating, allowing a single scorpion to establish an entire population.",
+      "Scorpions kill around 3,000 people every year. More than a million people are stung annually worldwide, but only a small fraction of scorpion species produce venom powerful enough to kill a human.",
     ],
 
     // Galápagos Giant Tortoise
     // https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise?campaign=affiliatesection
     // https://impact.galapagos.org/
+    // https://australiazoo.com.au/about-us/history/harriet/
+    // https://www.abc.net.au/news/2006-06-23/harriet-the-tortoise-dies/1785220
     "galapagos-tortoise": [
-      "Some Galápagos tortoises have shells shaped like saddles. A raised front edge gives them room to stretch their necks toward higher plants.",
-      "Galápagos tortoises plant seeds as they travel. Seeds from the fruit they eat pass through them and are dropped in new places.",
-      "A Galápagos giant tortoise takes decades to grow up. It may be around 20 to 25 years old before it is ready to reproduce.",
+      "Male Galápagos giant tortoises can settle disputes with a stretching contest. Both stretch their necks upwards. The one that raises his head higher wins, even if he is much smaller.",
+      "A Galápagos giant tortoise named Harriet lived through parts of three centuries. She likely hatched around 1830 and died in 2006 at an estimated age of 175.",
+      "Galápagos giant tortoises can go up to a year without eating or drinking. They survive by drawing on the water and energy stored in their bodies.",
     ],
 
     // Wolf
     // https://www.nps.gov/articles/life-of-a-wolf.htm
     // https://home.nps.gov/yell/learn/nature/wolf.htm
+    // https://www.tandfonline.com/doi/full/10.1080/09524622.2013.817317
+    // https://wolf.org/wp-content/uploads/2020/03/wildkids_spring2020.pdf
     wolf: [
-      "A wolf pack is usually a family. Parents and their offspring travel together and help care for the youngest pups.",
-      "A howl can bring a scattered pack back together. The sound carries across long distances, letting wolves answer from places their packmates cannot see.",
-      "Wolves leave messages that other wolves can smell. They scent-mark paths and other landmarks to advertise which pack uses the area.",
+      "Wolves can travel nearly 50 kilometres in a single day. That's farther than a marathon, which covers just over 42 kilometres.",
+      "Wolves have distinctive howls, just as people have distinctive voices. Scientists can tell individual wolves apart by measuring how the pitch and volume of their howls change.",
+      "Wolves can smell prey from over two kilometres away. When conditions are right, they can pick up the scent of an animal long before they see it.",
     ],
 
     // African Buffalo
     // https://animaldiversity.org/accounts/Syncerus_caffer/
     // https://www.awf.org/wildlife-conservation/african-buffalo
+    // https://www.awf.org/sites/default/files/2024-09/Okello%20et%20al%20Natural%20Resources2015-Population_Status_and_Trend_of_Water_Dep.pdf
+    // https://pmc.ncbi.nlm.nih.gov/articles/PMC8074689/
     "african-buffalo": [
       "A mature male African buffalo wears a shield made of horn. The thick bases where his horns meet form a hard plate called a boss.",
-      "African buffalo can get nutrition from tough grass. Microbes in their stomachs break down plant fibres the buffalo could not digest on their own.",
-      "A buffalo herd has strength in numbers. When predators approach, adults can bunch together, making it harder to single out a calf.",
+      "African buffalo can turn the tables on lions. When a calf cries out for help, members of the herd may rush to its rescue. Buffalo have even been observed chasing lions up trees.",
+      "African buffalo appear to vote on where to travel next. While resting, adult females face the direction they prefer to travel. When the herd moves, it often follows the direction favoured by the group.",
     ],
 
     // American Bison
     // https://www.nps.gov/subjects/bison/bison-facts.htm
     // https://www.nps.gov/articles/bison-facts.htm
+    // https://www.nps.gov/articles/15-facts-about-bison.htm
+    // https://www.nps.gov/gosp/learn/nature/where-the-buffalo-roamed.htm
     bison: [
       "The American bison is North America's largest land mammal. A big bull can weigh around 900 kilograms.",
-      "Baby bison start out reddish brown. Their coats darken as they grow, so a young calf stands out beside the adults.",
-      "Bison can carry seeds without eating them. Seeds hitch a ride in their shaggy fur and drop off as the animals move across the grassland.",
+      "American bison can run at up to 56 kilometres per hour. Despite their size, they can also turn sharply and leap over tall fences.",
+      "American bison nearly went extinct in a single century. An estimated 30 to 60 million roamed North America in the early 1800s. By 1900, fewer than 1,000 remained.",
     ],
 
     // Bobcat
     // https://www.nps.gov/bith/learn/nature/bobcat.htm
+    // https://dnr.maryland.gov/wildlife/pages/plants_wildlife/bobcat.aspx
+    // https://www.usgs.gov/publications/face-novel-depredation-and-nest-defense-behaviors-between-invasive-and-a-native
+    // https://www.mass.gov/info-details/learn-about-bobcats
     bobcat: [
-      "The bobcat is named for its stubby tail. The short tail looks as though it has been trimmed, or bobbed.",
-      "A bobcat's spots help break up its outline. That makes the cat harder to see among brush and patches of shadow.",
-      "Bobcats often hunt by waiting quietly. When a rabbit or rodent comes close enough, they can catch it with a sudden pounce.",
+      "Bobcats can jump up to three metres into the air. Their powerful hind legs allow them to leap roughly the height of a basketball hoop.",
+      "A bobcat was caught on camera raiding a giant python's nest. In Florida's Everglades, scientists recorded a bobcat eating Burmese python eggs. When the enormous snake returned to guard its nest, the bobcat even took a swipe at it.",
+      "Bobcats hide leftovers for later. When they catch more food than they can eat, they cover it with leaves, grass or snow and return several times to finish their meal.",
     ],
 
     // Spectacled Caiman
     // https://animaldiversity.org/accounts/Caiman_crocodilus/
+    // https://www.palaeogeography.net/uploads/1/0/0/8/100869804/markwick_1998.pdf#page=13
     caiman: [
       "Spectacled caimans look as though they wear glasses. A bony ridge between their eyes resembles the bridge of a pair of spectacles.",
-      "A female spectacled caiman builds a nest from plants. The mound helps keep her eggs warm as the leaves and other plant material break down.",
+      "Spectacled caimans can change colour when they get cold. Dark pigment spreads through their skin cells, helping them absorb more heat from the sun.",
       "Baby caimans can call before they hatch. Their squeaks can prompt their mother to open the nest so they can get out.",
     ],
 
     // Chimpanzee
     // https://animals.sandiegozoo.org/animals/chimpanzee
+    // https://www.mpg.de/8820717/nut-cracking-chimpanzees
+    // https://humanorigins.si.edu/evidence/genetics
+    // https://www.snexplores.org/article/primate-memory-showdown
     chimpanzee: [
-      "Chimpanzees can fish for termites. A chimp pushes a thin stick into a mound and pulls it out with termites clinging to it.",
-      "Chimpanzees often walk on their knuckles. Folding their fingers lets them support their weight on the backs of their hands as they walk.",
-      "A chimpanzee can make a bed in a tree. It bends branches into a platform and adds leaves to make a sleeping nest.",
+      "Chimpanzees use hammers and anvils to crack nuts. In parts of West Africa, wild chimpanzees balance a nut on a rock or tree root and strike it with a stone or a piece of wood.",
+      "Chimpanzees and humans have remarkably similar DNA. When scientists line up matching stretches of our genetic code, about 99 out of every 100 letters are the same.",
+      "A chimpanzee named Ayumu could remember where five numbers flashed on a screen. After seeing them for just a fifth of a second, he could tap their hiding places in numerical order.",
     ],
 
     // Cougar
     // https://home.nps.gov/redw/learn/nature/mountain-lion.htm
+    // https://panthera.org/sites/default/files/2024-03/Panthera_CatFactSheet_Puma_2024.pdf
+    // https://www.nps.gov/mnrr/learn/nature/mountain-lion.htm
+    // https://www.nps.gov/articles/000/felines-wica.htm
     cougar: [
-      "A cougar has several names. Puma and mountain lion are two names people use for the same wide-ranging cat.",
-      "Cougar kittens wear camouflage. Their spots break up their outline while they hide, then fade as they grow.",
-      "Adult cougars usually travel alone. Each cat moves through its own range in search of prey such as deer.",
+      "Cougars live in 23 countries across the Americas. From southern Alaska to the southern tip of Chile, they make their homes in forests, mountain deserts and open grasslands.",
+      "Cougars can leap about 12 metres forwards in a single bound. They can also jump up to 5.5 metres straight up.",
+      "Cougars are the largest cats that can purr. Despite being called mountain lions, they cannot roar like African lions.",
     ],
 
     // Gorilla
     // https://nationalzoo.si.edu/animals/western-lowland-gorilla
+    // https://www.eva.mpg.de/press/news/article/unexpected-nut-eating-by-gorillas/
+    // https://gorillafund.org/uncategorized/gorilla-vocalizations/
+    // https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.0030380
     gorilla: [
-      "Gorillas are the largest living apes. Adult males can grow much larger than females, with especially broad shoulders and powerful arms.",
-      "A silverback gets his name from his fur. As a male matures, the hair across his back turns silvery grey.",
-      "Even a huge gorilla can live mostly on plants. Western lowland gorillas eat fruit, leaves and stems, with occasional insects.",
+      "Gorillas in Gabon use their jaws as nutcrackers. Researchers watched western lowland gorillas bite through the hard, woody shells of African walnuts.",
+      "Gorillas laugh when they are tickled. Just like humans, gorillas produce chuckling sounds when playing, wrestling or chasing one another. They even have a distinctive playful facial expression.",
+      "Gorillas can use tools to test the water. In the Republic of the Congo, scientists watched a wild gorilla use a branch to check the depth of a pool and steady herself as she waded in.",
     ],
 
     // Red-tailed Hawk
     // https://www.allaboutbirds.org/guide/Red-Tailed_Hawk/lifehistory
     // https://www.allaboutbirds.org/news/bird-cams-faq-red-tailed-hawk-nest
+    // https://parksandrecreation.idaho.gov/wp-content/uploads/activities/junior-ranger/HAWK1.pdf
+    // https://www.nps.gov/hafe/learn/nature/hawks-eagles-and-kites.htm
     "red-tailed-hawk": [
-      "A young red-tailed hawk starts out with a brown tail. It grows the familiar rusty-red feathers as it matures.",
+      "Red-tailed hawks can spot prey from about 1.6 kilometres away. Their sharp eyesight helps them pick out tiny movements in the grass below.",
       "Red-tailed hawks can ride rising columns of warm air. Circling in these thermals lets them gain height with very little flapping.",
-      "A red-tailed hawk can hunt from a roadside perch. A fence post or power pole gives it a clear view of small mammals moving below.",
+      "Red-tailed hawks often supply the voice of bald eagles in films. When an eagle swoops across the screen, the piercing scream you hear may actually belong to a hawk.",
     ],
 
     // Spotted Hyena
     // https://animals.sandiegozoo.org/animals/spotted-hyena
     "spotted-hyena": [
-      "Spotted hyenas live in groups called clans. Members can split up to forage and come back together to defend their territory.",
+      "Female spotted hyenas lead their clans. Even the cubs of a low-ranking female can outrank every adult male who has joined from another clan.",
       "A hyena's laugh can be a sign of tension. Spotted hyenas may giggle when they are being chased or jostling over food.",
-      "Spotted hyenas can call clanmates from far away. Their rising whoops carry across open ground, even when the animals are out of sight.",
+      "Spotted hyenas can crush and digest bones. Their powerful jaws crack the bones into pieces, and acid in their stomachs breaks them down.",
     ],
 
     // Jaguar
     // https://animals.sandiegozoo.org/animals/jaguar
+    // https://panthera.org/sites/default/files/science-documents/Panthera_JaguarsofthePantanal_DigitalAD.pdf#page=10
     jaguar: [
-      "Many jaguar spots have spots of their own. The larger ring-shaped marks are called rosettes, and many contain a smaller dot.",
+      "Black jaguars are often called black panthers. Look closely at their dark fur and you can still see the faint outlines of their ring-shaped spots.",
       "Jaguars are at home in the water. They can swim across rivers and catch prey such as fish and caimans.",
-      "Jaguars have an exceptionally powerful bite. Their strong jaws let them tackle hard-shelled prey such as turtles.",
+      "Jaguars have the strongest bite of any big cat for their body weight. Their jaws are powerful enough to bite through a sea turtle's shell.",
     ],
 
     // Orangutan
     // https://nationalzoo.si.edu/animals/news/are-orangutans-monkeys-and-other-orangutan-facts
+    // https://www.worldwildlife.org/resources/facts/where-do-orangutans-live-and-8-other-orangutan-facts/
+    // https://www.worldwildlife.org/species/orangutan/
     orangutan: [
-      "Wild orangutans are found only on Borneo and Sumatra. They live in forests where they can find fruit and move through the canopy.",
+      "All three species of orangutan are critically endangered. The rarest, the Tapanuli orangutan, has fewer than 800 individuals remaining in the wild, making it the most endangered great ape in the world.",
       "An orangutan can use its feet like extra hands. Its grasping toes hold branches while its long arms reach for the next one.",
       "A young orangutan spends years learning from its mother. It watches her to learn which foods to eat and how to find them.",
     ],
 
     // Great Horned Owl
     // https://www.allaboutbirds.org/guide/Great_Horned_Owl/lifehistory
+    // https://cpw.state.co.us/species/great-horned-owl
+    // https://extension.umd.edu/iaa.umd.edu/sites/extension.umd.edu/files/2021-03/FS802_WMgtGrtHornedOwl.pdf
     "great-horned-owl": [
       "Great horned owls can hunt almost silently. Soft, fringed flight feathers muffle the sound of their wings on the way to their prey.",
-      "Great horned owls often move into secondhand nests. A pair may raise its young in a nest left by a hawk, crow or squirrel.",
-      "A great horned owl's horns are made of feathers. The tufts sit on top of its head, while its ears are openings hidden beneath other feathers.",
+      "Great horned owls can rotate their heads up to 270 degrees. That's three-quarters of a full circle! Since their eyes are fixed in their sockets, they must turn their heads to look around.",
+      "Great horned owls use their faces like satellite dishes. Special feathers surrounding their eyes funnel sound towards their ears, helping them pinpoint tiny movements of prey in near-total darkness.",
     ],
 
     // Rhinoceros
     // https://animals.sandiegozoo.org/animals/rhinoceros
+    // https://rhinos.org/wp-content/uploads/2020/10/Attachment-2_Revised-edition-of-rhino-teachers-guidebooks-2-1.pdf#page=11
+    // https://donate.olpejetaconservancy.org/adopt/najin-and-fatu/
+    // https://biorescue.org/
     rhinoceros: [
       "A rhino's horn is made of the same material as your fingernails. The material is called keratin, and it also forms hair.",
-      "Rhinos use mud as a protective coating. A wallow cools them down, and the mud helps shield their skin from sun and biting insects.",
-      "A rhino can swivel its ears to track sounds. Each ear can point a different way, helping the animal work out where a noise came from.",
+      "Black rhinos can charge at up to 55 kilometres per hour. That's an impressive sprint for an animal that can weigh over a tonne.",
+      "Northern white rhinos are down to just two known survivors. Both are female and live at Ol Pejeta Conservancy in Kenya. Their names are Najin and Fatu.",
     ],
 
     // Tarantula
     // https://animals.sandiegozoo.org/animals/tarantula
+    // https://media.eaza.net/uploads/2021_Monserrat_tarantula_EAZA_Best_Practice_Guidelines_Approved_NV_831f7863c4.pdf#page=32
+    // https://nationalzoo.si.edu/animals/goliath-bird-eating-tarantula
     tarantula: [
-      "Some tarantulas have an itchy defence. They brush tiny barbed hairs from their abdomen toward a threat, where the hairs can irritate skin.",
-      "A tarantula has to shed its outer covering to grow. During a molt, it slips free of the old shell and waits for the new one to harden.",
+      "Tarantulas can regrow a lost leg. A smaller leg emerges when the spider sheds its outer shell. It can take several moults for the new leg to reach full size.",
+      "The Goliath birdeater is the world's largest tarantula. With its legs stretched out, it can measure 28 centimetres across, about the width of a dinner plate.",
       "Some tarantulas turn silk into a doorbell. Threads near the entrance of a burrow carry vibrations that tell the spider when something is moving nearby.",
     ],
 
     // Tiger
     // https://nationalzoo.si.edu/animals/tiger
+    // https://www.bristol.ac.uk/news/2019/may/camouflage-study.html
+    // https://animals.sandiegozoo.org/animals/tiger
+    // https://www.worldwildlife.org/news/stories/new-tiger-population-estimate-of-5574-wild-tigers-announced-by-global-tiger-forum/
     tiger: [
-      "No two tigers have the same stripe pattern. Researchers can use photos of their stripes to tell individuals apart.",
-      "Tigers are strong swimmers. They can cross rivers and may soak in pools to cool down on hot days.",
-      "A tiger's stripes help it disappear in tall grass. Light and dark bands break up the outline of its body as it stalks prey.",
+      "A tiger's orange coat can look green to a deer. Deer have trouble telling orange and green apart, so a tiger can blend into leafy surroundings.",
+      "Tigers greet each other with a sound called a chuff. Mother tigers and their cubs often exchange these soft, friendly snorts.",
+      "Tigers are endangered. In 2023, the Global Tiger Forum estimated that only about 5,600 tigers remained in the wild. Poaching and habitat loss still threaten them.",
     ],
 
     // Zebra
     // https://animals.sandiegozoo.org/animals/zebra
     // https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0210831
+    // https://www.ifaw.org/animals/zebras
+    // https://www.cambridge.org/core/books/abs/life-extinction-and-rebreeding-of-quagga-zebras/coat-coloration/D92F37D0A41EF8C05E3DA7880C945D79
     zebra: [
-      "Every zebra has its own stripe pattern. The arrangement of stripes can help people identify individual animals in a herd.",
+      "Zebras are black with white stripes. A pigment called melanin gives the black hairs their colour. The white stripes grow where the hairs lack this pigment.",
       "Zebra stripes can make it hard for biting flies to land. In experiments, flies landed less often on striped surfaces than on plain ones.",
-      "Zebras use their ears to signal their mood. An alert zebra points its ears forward, while a zebra that feels threatened may flatten them back.",
+      "Zebra foals can run just an hour after birth. They can take their first steps after only 20 minutes, helping them keep up with the herd.",
     ],
   },
 

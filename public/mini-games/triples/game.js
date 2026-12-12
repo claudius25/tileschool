@@ -562,10 +562,10 @@ function fitMatchFactText() {
   if (!availableHeight || !availableWidth || !matchFactText.textContent) return;
   matchFactText.style.fontSize = '';
   const style = getComputedStyle(matchFactText);
-  const lineHeightRatio = parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+  // Cap short facts at the CSS font size. The measured height includes bubble padding.
   const precision = 4;
   let min = precision;
-  let max = Math.floor(availableHeight / lineHeightRatio * precision);
+  let max = Math.floor(parseFloat(style.fontSize) * precision);
   while (min < max) {
     const size = Math.ceil((min + max) / 2);
     matchFactText.style.fontSize = `${size / precision}px`;
