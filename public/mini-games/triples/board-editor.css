@@ -21,7 +21,9 @@
 }
 
 .canvas-board.lines-board {
+  --editor-grid-line-y: 6px;
   --editor-partner-scale: 1;
+  --main-board-tile-aspect: 1;
 }
 
 .canvas-board main {
@@ -34,6 +36,7 @@
   --settings-icon-color: var(--page-background);
   --main-board-side-padding: var(--editor-canvas-gutter);
   --main-board-tile-width: var(--editor-tile-width);
+  --main-board-tile-aspect: calc(80 / 56);
   background: var(--editor-background);
 }
 .main-canvas-board main {
@@ -48,7 +51,7 @@
     - var(--editor-grid-line-y) * (var(--rows) - 1)
     - 2 * max(0px, var(--editor-grid-line-y)))
     / (var(--rows) + var(--main-board-top-overhang, 0) + var(--main-board-bottom-overhang, 0)));
-  --main-board-height-limited-width: calc(var(--main-board-fit-height) * 56 / 80);
+  --main-board-height-limited-width: calc(var(--main-board-fit-height) / var(--main-board-tile-aspect));
   --main-board-cell-width: min(var(--main-board-fit-width),
     var(--main-board-height-limited-width), var(--main-board-tile-width));
 }
@@ -62,9 +65,9 @@
   --intro-gap: var(--editor-grid-line-x);
   --intro-row-gap: var(--editor-grid-line-y);
   --intro-fit-height: calc((100dvh - 2 * var(--page-padding-block) - 128px
-    - 4 * var(--intro-row-gap)) / 5 * 56 / 80);
+    - 4 * var(--intro-row-gap)) / 5 / var(--main-board-tile-aspect));
   --intro-tile-width: min(var(--editor-tile-width), var(--intro-fit-height));
-  --intro-tile-height: calc(var(--intro-tile-width) * 80 / 56);
+  --intro-tile-height: calc(var(--intro-tile-width) * var(--main-board-tile-aspect));
   width: max-content;
   margin-inline: auto;
   grid-template-columns: repeat(5, var(--intro-tile-width));
@@ -138,7 +141,7 @@
 }
 .main-canvas-board #board {
   --editor-tile-width: var(--main-board-cell-width);
-  --editor-tile-height: calc(var(--editor-tile-width) * 80 / 56);
+  --editor-tile-height: calc(var(--editor-tile-width) * var(--main-board-tile-aspect));
 }
 .main-canvas-board.canvas-only-board #board {
   display: block;
@@ -191,7 +194,7 @@
     --main-board-bottom-clearance: calc(2px + var(--editor-highlight-width, 1px) * var(--editor-selected-scale));
     --main-board-bottom-overhang: calc((var(--editor-selected-scale) - 1) / 2);
     --main-board-bottom-padding: calc(var(--main-board-bottom-clearance)
-      + var(--main-board-cell-width) * 80 / 56 * var(--main-board-bottom-overhang));
+      + var(--main-board-cell-width) * var(--main-board-tile-aspect) * var(--main-board-bottom-overhang));
     --main-board-cell-width: min(var(--main-board-fit-width), var(--main-board-height-limited-width));
   }
   .main-canvas-board main[data-difficulty='impossible-mixed'] {
@@ -230,9 +233,9 @@
       - 2 * var(--portrait-board-clearance) - (var(--rows) + 1) * var(--editor-grid-line-y));
     /* Fit the grid with only the minimum fact space reserved, then give spare height back to the fact. */
     --main-board-height-limited-width: calc((var(--portrait-board-budget) - var(--portrait-fact-minimum))
-      / var(--portrait-board-rows) * 56 / 80);
+      / var(--portrait-board-rows) / var(--main-board-tile-aspect));
     --match-fact-height: clamp(var(--portrait-fact-minimum),
-      var(--portrait-board-budget) - var(--main-board-cell-width) * 80 / 56 * var(--portrait-board-rows),
+      var(--portrait-board-budget) - var(--main-board-cell-width) * var(--main-board-tile-aspect) * var(--portrait-board-rows),
       89.1px);
   }
   .main-canvas-board .toolbar {
@@ -242,7 +245,7 @@
   .main-canvas-board main[data-difficulty='impossible-mixed'] .board-editor-viewport {
     flex: none;
     padding-block: calc(var(--portrait-board-clearance)
-      + var(--main-board-cell-width) * 80 / 56 * var(--portrait-board-overhang) / 2);
+      + var(--main-board-cell-width) * var(--main-board-tile-aspect) * var(--portrait-board-overhang) / 2);
   }
 }
 

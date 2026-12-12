@@ -1,5 +1,6 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { HOME_DOODLES } from './home-doodles';
 
 const SKIP_INTRO_KEY = 'triples.skipIntro';
 const SKIP_INTRO_THRESHOLD = 5;
@@ -18,9 +19,13 @@ let initialFrameLoad = true;
 })
 export class TriplesPage {
   private readonly gameFrame = viewChild<ElementRef<HTMLIFrameElement>>('gameFrame');
+  private readonly wallpaper = viewChild<ElementRef<HTMLDivElement>>('wallpaper');
   private readonly pagePath = window.location.pathname.replace(/\/$/, '');
   private readonly hasHome = this.pagePath === '';
   protected readonly homeVisible = signal(this.hasHome);
+  protected readonly doodleLayout = signal<{ spacing: number; columns: number; items: string[] }>({
+    spacing: 48, columns: 1, items: [],
+  });
   protected readonly savedMoves = signal<number | null>(null);
   protected readonly bestMoves = signal<number | null>(null);
   private startMode: 'new' | 'resume' | null = null;
@@ -66,6 +71,21 @@ export class TriplesPage {
 
   constructor() {
     if (this.hasHome) this.refreshHome();
+    effect(onCleanup => {
+      const wallpaper = this.wallpaper()?.nativeElement;
+      if (!wallpaper) return;
+      const observer = new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        const spacing = Math.round(Math.min(58, Math.max(43, width * .095)));
+        const columns = Math.ceil(width / spacing);
+        const rows = Math.ceil(height / spacing);
+        const items = Array.from({ length: columns * rows }, (_, index) =>
+          HOME_DOODLES[(index * 37) % HOME_DOODLES.length]);
+        this.doodleLayout.set({ spacing, columns, items });
+      });
+      observer.observe(wallpaper);
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   protected dismissThemePicker(event: MouseEvent, dialog: HTMLDialogElement): void {

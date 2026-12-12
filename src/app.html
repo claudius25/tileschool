@@ -4,13 +4,24 @@
   href="https://fonts.googleapis.com/css2?family=Knewave&amp;family=Quicksand:wght@300;500;600;700&amp;display=swap"
 />
 <main class="home">
+  <div
+    #wallpaper
+    class="home-wallpaper"
+    aria-hidden="true"
+    [style.--doodle-spacing.px]="doodleLayout().spacing"
+    [style.--doodle-columns]="doodleLayout().columns"
+  >
+    @for (doodle of doodleLayout().items; track $index) {
+      <img class="home-doodle" [src]="'assets/doodles/' + doodle + '.webp'" alt="" />
+    }
+  </div>
   <header class="home-brand">
     <div class="tile-mark" aria-hidden="true">
       <span class="mark-tile mark-blue"></span>
       <span class="mark-tile mark-blue"></span>
       <span class="mark-tile mark-purple">
         <img
-          src="assets/triples/animals/jellyfish.svg"
+          src="assets/doodles/jellyfish-filled.webp"
           alt=""
           width="68"
           height="68"
@@ -73,7 +84,7 @@
         (click)="startNewGame('animals', domainPicker)"
       >
         <img
-          src="assets/triples/animals/jellyfish.svg"
+          src="assets/triples/animals/jellyfish.webp"
           alt=""
           width="64"
           height="64"
@@ -86,7 +97,7 @@
         (click)="startNewGame('cars', domainPicker)"
       >
         <img
-          src="assets/triples/cars/ferrari.svg"
+          src="assets/triples/cars/ferrari.webp"
           alt=""
           width="64"
           height="64"
@@ -123,17 +134,17 @@
     <div class="instructions-grid" aria-hidden="true">
       <div class="demo-piece demo-first">
         <span class="demo-face"
-          ><img src="assets/triples/animals/jellyfish.svg" alt=""
+          ><img src="assets/doodles/jellyfish-filled.webp" alt=""
         /></span>
       </div>
       <div class="demo-piece demo-second">
         <span class="demo-face"
-          ><img src="assets/triples/animals/jellyfish.svg" alt=""
+          ><img src="assets/doodles/jellyfish-filled.webp" alt=""
         /></span>
       </div>
       <div class="demo-piece demo-third">
         <span class="demo-face"
-          ><img src="assets/triples/animals/jellyfish.svg" alt=""
+          ><img src="assets/doodles/jellyfish-filled.webp" alt=""
         /></span>
       </div>
       <div class="demo-piece demo-gray"><span class="demo-face"></span></div>

@@ -2,11 +2,12 @@
 
 const gameParameters = new URLSearchParams(window.location.search);
 const playgroundMode = gameParameters.get('playground');
-const linesMode = !playgroundMode && gameParameters.get('lines') === '1';
+const linesPreview = !playgroundMode && gameParameters.get('lines') === '1';
+const linesMode = !playgroundMode;
 const factPlayground = playgroundMode === 'facts';
-const boardSettings = !playgroundMode;
+const drawerSettings = !playgroundMode;
 const canvasPlayground = playgroundMode === 'canvas2d';
-const gameStorageSuffix = linesMode ? '.lines' : canvasPlayground ? '.canvas2d' : '';
+const gameStorageSuffix = linesPreview ? '.lines' : canvasPlayground ? '.canvas2d' : '';
 let canvasGame;
 const holePlayground = playgroundMode === 'holes';
 const fourthPlayground = playgroundMode === 'board-editor-4' || playgroundMode === 'outlined-board';
@@ -84,7 +85,7 @@ function format(text, values) {
   return text.replace(/\{(\w+)\}/g, (token, key) => values[key] ?? token);
 }
 
-document.title = linesMode ? 'Tile School Lines' : canvasPlayground ? 'Triples Canvas 2D Playground'
+document.title = linesPreview ? 'Tile School Lines' : canvasPlayground ? 'Triples Canvas 2D Playground'
   : boardEditor ? 'Board Editor Playground' : factPlayground ? 'Description Playground' : copy.title;
 const organFact = document.querySelector('#organ-fact');
 const matchFactContent = document.querySelector('#match-fact-content');
@@ -136,7 +137,6 @@ const tiles = Object.fromEntries(
         color,
         actorPath,
         filledActorPath: linesMode && actorPath ? actorPath.replace(/\.webp$/, '-filled.webp') : undefined,
-        canvasColor: linesMode ? 'transparent' : undefined,
         idleTint: linesMode && domain === 'animals' ? color : undefined,
         family,
         paletteColor,
@@ -1783,76 +1783,41 @@ if (window.parent !== window && new URLSearchParams(window.location.search).get(
     window.parent.postMessage('triples:home', '*');
   });
 }
-const settingsOffscreen = 'translateY(calc(-100% - 16px))';
-const settingsForeground = 'perspective(900px) translateZ(760px)';
+const settingsOffscreen = drawerSettings ? 'translateX(calc(100% + 28px))' : 'translateY(calc(-100% - 16px))';
 let settingsEntrance;
-let settingsImpact;
 let settingsClosing = false;
 
-function positionSettingsOnBoard() {
-  const { top, left, width, height } = board.getBoundingClientRect();
-  settingsDialog.style.setProperty('--settings-top', `${top}px`);
-  settingsDialog.style.setProperty('--settings-left', `${left}px`);
-  settingsDialog.style.setProperty('--settings-width', `${width}px`);
-  settingsDialog.style.setProperty('--settings-height', `${height}px`);
-}
-
-if (boardSettings) {
-  settingsDialog.classList.add('settings-drop');
-  window.addEventListener('resize', () => {
-    if (settingsDialog.open) positionSettingsOnBoard();
-  });
-}
+if (drawerSettings) settingsDialog.classList.add('settings-drawer');
 
 settingsOpen.addEventListener('click', () => {
   if (settingsDialog.open) return;
   domainInput.value = activeDomain;
   settingsDialog.showModal();
-  if (boardSettings) positionSettingsOnBoard();
   if (reducedMotion.matches) return;
-  if (boardSettings) {
-    const duration = 560;
-    const impact = 0.74;
-    settingsEntrance = settingsDialog.animate([
-      { transform: settingsForeground, opacity: 0, easing: 'cubic-bezier(.42, 0, .9, .55)' },
-      { transform: 'perspective(900px) translateZ(-5px)', opacity: 1, offset: impact, easing: 'ease-out' },
-      { transform: 'perspective(900px) translateZ(16px)', opacity: 1, offset: 0.87, easing: 'ease-in' },
-      { transform: 'perspective(900px) translateZ(0)', opacity: 1 },
-    ], { duration });
-    settingsImpact = board.animate([
-      { transform: 'translateY(0)' },
-      { transform: 'translate(-2px, 5px)', offset: 0.20 },
-      { transform: 'translate(2px, -2px)', offset: 0.48 },
-      { transform: 'translateY(0)' },
-    ], { duration: 180, delay: duration * impact });
-    return;
-  }
   settingsEntrance = settingsDialog.animate(
     [{ transform: settingsOffscreen }, { transform: 'none' }],
-    { duration: 240, easing: 'ease-out' },
+    { duration: drawerSettings ? 300 : 240, easing: 'ease-out' },
   );
 });
 
 function closeSettings() {
   if (!settingsDialog.open || settingsClosing) return;
-  settingsImpact?.cancel();
   if (reducedMotion.matches) {
     settingsEntrance?.cancel();
     settingsDialog.close();
     return;
   }
   settingsClosing = true;
-  const { transform, opacity } = getComputedStyle(settingsDialog);
+  settingsDialog.classList.add('settings-closing');
+  const { transform } = getComputedStyle(settingsDialog);
   settingsEntrance?.cancel();
-  const exitTarget = boardSettings
-    ? { transform: settingsForeground, opacity: 0 }
-    : { transform: settingsOffscreen, opacity: 1 };
   const exit = settingsDialog.animate(
-    [{ transform, opacity }, exitTarget],
+    [{ transform }, { transform: settingsOffscreen }],
     { duration: 200, easing: 'ease-in', fill: 'forwards' },
   );
   exit.onfinish = () => {
     settingsDialog.close();
+    settingsDialog.classList.remove('settings-closing');
     exit.cancel();
     settingsClosing = false;
   };

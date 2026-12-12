@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 function mountCanvasGame(surface) {
   const canvas = document.createElement('canvas');
@@ -145,8 +145,8 @@ function mountCanvasGame(surface) {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-    ctx.clip();
     const outlined = linesMode && Boolean(highlight);
+    ctx.clip();
     if (style.filledActorPath && getImage(style.filledActorPath)) {
       drawImage(ctx, style.filledActorPath, width, height, undefined, outlined);
     } else if (style.actorPath) {

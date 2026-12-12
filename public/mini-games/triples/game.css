@@ -402,28 +402,47 @@ body:not(.main-canvas-board) .move-count {
 .settings-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
-.settings-drop {
-  inset: var(--settings-top) auto auto var(--settings-left);
-  width: var(--settings-width);
-  height: var(--settings-height);
+.settings-drawer {
+  inset: 0 0 0 auto;
+  width: min(420px, calc(100% - 24px));
+  height: 100%;
   max-height: none;
+  padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+  padding-inline-end: max(16px, env(safe-area-inset-right));
   overflow: auto;
   border: 0;
-  border-radius: var(--board-radius);
+  border-radius: 0;
   background: var(--editor-background, var(--page-background));
-  box-shadow: 0 12px 26px rgb(0 0 0 / 34%);
+  box-shadow: -8px 0 20px rgb(0 0 0 / 28%);
 }
-.main-canvas-board .settings-drop {
+.main-canvas-board .settings-drawer {
   color: #2c2723;
 }
-.settings-drop::backdrop {
-  background: transparent;
+.settings-drawer::backdrop {
+  background: rgb(0 0 0 / 45%);
+  opacity: 0;
+  transition: opacity 200ms ease-in;
 }
-.settings-drop[open] {
+.settings-drawer[open]:not(.settings-closing)::backdrop {
+  opacity: 1;
+  transition: opacity 300ms ease-out;
+}
+@starting-style {
+  .settings-drawer[open]:not(.settings-closing)::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-drawer::backdrop,
+  .settings-drawer[open]:not(.settings-closing)::backdrop {
+    transition: none;
+  }
+}
+.settings-drawer[open] {
   display: flex;
   flex-direction: column;
 }
-.settings-drop > * {
+.settings-drawer > * {
   flex-shrink: 0;
 }
 .settings-dialog h2 {
@@ -442,25 +461,27 @@ body:not(.main-canvas-board) .move-count {
   font-size: 1.35rem;
   line-height: 1;
 }
-.settings-drop h2 {
+.settings-drawer h2 {
   font: var(--score-font-weight) 1.65rem/1.1 var(--score-font-family);
 }
-.settings-drop #settings-close {
+.settings-drawer #settings-close {
+  inset-block-start: max(8px, env(safe-area-inset-top));
+  inset-inline-end: max(8px, env(safe-area-inset-right));
   color: var(--settings-icon-color, var(--text-light));
 }
-.settings-drop #tile-domain {
+.settings-drawer #tile-domain {
   max-width: 62%;
   color: var(--text-light);
 }
-.settings-drop .domain-setting,
-.settings-drop .settings-slider {
+.settings-drawer .domain-setting,
+.settings-drawer .settings-slider {
   margin-inline: 0;
   padding-inline: 0;
 }
-.main-canvas-board .settings-drop .settings-slider {
+.main-canvas-board .settings-drawer .settings-slider {
   color: inherit;
 }
-.settings-drop #difficulty-current {
+.settings-drawer #difficulty-current {
   width: max-content;
   max-width: 100%;
   transform: translateX(calc(-1 * var(--range-progress)));
@@ -470,7 +491,7 @@ body:not(.main-canvas-board) .move-count {
   gap: 8px;
   margin-top: 8px;
 }
-.settings-drop .settings-actions {
+.settings-drawer .settings-actions {
   margin-top: auto;
   padding-top: 8px;
 }

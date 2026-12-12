@@ -1,0 +1,17 @@
+export const HOME_DOODLES = [
+  "africanbuffalo", "americaneagle", "anaconda", "ant", "apple", "banana",
+  "bee", "bison", "blackberry", "blueberries", "bluewhale", "bobcat",
+  "bugatti", "caiman", "cheetah", "cherries", "chimp", "citroen",
+  "cobra", "coconut", "colibri", "cougar", "croco", "db7",
+  "defender", "dolphin", "dragonfruit", "ferrari", "fiat", "fig",
+  "flamingo", "fox", "gorilla", "grapes", "grizzly", "gwagon",
+  "hawk", "hienna", "hippo", "iguana", "imperialpenguin", "jaguar",
+  "jeep", "jellyfish", "kangaroo", "kiwi", "lambo", "landcruiser",
+  "lemon", "lime", "lion", "mango", "mini", "mini2",
+  "modelt", "mustang", "orange", "orangutan", "ostrich", "owl",
+  "panda", "papaya", "peach", "pear", "pineapple", "plum",
+  "polarbear", "pomegranate", "porsche911", "praingmantis", "prius", "raspberry",
+  "rhino", "scorpion", "shark", "sls", "strawberry", "tarantula",
+  "teslas", "teslas2", "tiger", "turtlegalapagos", "vwbeetle", "vwbus",
+  "watermelon", "wolf", "zebra",
+] as const;
