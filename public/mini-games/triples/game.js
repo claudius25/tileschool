@@ -128,16 +128,12 @@ const tiles = Object.fromEntries(
   familyEntries.map(({ domain, family }, index) => {
     const { id, tileColor: color, actor } = family;
     const paletteColor = familyPaletteColor(family);
-    const actorPath = actor && (linesMode
-      ? `doodles/${actor.replace(/\.[^.]+$/, '.webp')}`
-      : `triples/${domain}/${actor}`);
+    const actorPath = actor && `triples/${domain}/${actor}`;
     return [
       id,
       {
         color,
         actorPath,
-        filledActorPath: linesMode && actorPath ? actorPath.replace(/\.webp$/, '-filled.webp') : undefined,
-        idleTint: linesMode && domain === 'animals' ? color : undefined,
         family,
         paletteColor,
         lab: toOklab(rgb(paletteColor)),
@@ -149,7 +145,6 @@ const tiles = Object.fromEntries(
 tiles.black = { ...specialTiles.black, kind: 'black' };
 tiles.fixed = { ...specialTiles.fixed };
 
-const tintedTileImages = new WeakMap();
 const outlinedTileImages = new WeakMap();
 
 function drawTileArtwork(context, image, x, y, width, height, outlined) {
@@ -188,25 +183,6 @@ function drawTileArtwork(context, image, x, y, width, height, outlined) {
 
   const inset = padding * scale;
   context.drawImage(cached.canvas, x - inset, y - inset, width + inset * 2, height + inset * 2);
-}
-
-function tintTileImage(image, color) {
-  if (!color) return image;
-  const cached = tintedTileImages.get(image);
-  if (cached?.color === color) return cached.canvas;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const context = canvas.getContext('2d');
-  if (!context) return image;
-
-  context.drawImage(image, 0, 0);
-  context.globalCompositeOperation = 'source-in';
-  context.fillStyle = color;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  tintedTileImages.set(image, { color, canvas });
-  return canvas;
 }
 
 const board = document.querySelector('#board');
@@ -884,8 +860,6 @@ function showTileFace(element, tile, { shape, mergedFamily, solid = false } = {}
     const image = document.createElement('img');
     image.className = 'editor-tile-picture';
     image.alt = '';
-    if (!mergedTile && tile.filledActorPath) image.dataset.filledPath = tile.filledActorPath;
-    if (!mergedTile && tile.idleTint) image.dataset.idleTint = tile.idleTint;
     image.src = '../../assets/' + picture;
     top.append(image);
   }

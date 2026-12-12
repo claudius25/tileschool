@@ -119,13 +119,13 @@ function mountCanvasGame(surface) {
     return image.complete && image.naturalWidth ? image : null;
   }
 
-  function drawImage(ctx, path, width, height, tint, outlined) {
+  function drawImage(ctx, path, width, height, outlined) {
     const image = getImage(path);
     if (!image) return;
     const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
     const w = image.naturalWidth * scale;
     const h = image.naturalHeight * scale;
-    drawTileArtwork(ctx, tintTileImage(image, tint), -w / 2, -h / 2, w, h, outlined);
+    drawTileArtwork(ctx, image, -w / 2, -h / 2, w, h, outlined);
   }
 
   function drawTile(ctx, tile, label, { x, y }, { scale = 1, alpha = 1, highlight, gaze = [0, 0, 1] } = {}) {
@@ -147,11 +147,7 @@ function mountCanvasGame(surface) {
     }
     const outlined = linesMode && Boolean(highlight);
     ctx.clip();
-    if (style.filledActorPath && getImage(style.filledActorPath)) {
-      drawImage(ctx, style.filledActorPath, width, height, undefined, outlined);
-    } else if (style.actorPath) {
-      drawImage(ctx, style.actorPath, width, height, style.idleTint, outlined);
-    }
+    if (style.actorPath) drawImage(ctx, style.actorPath, width, height, outlined);
     const merged = tile === 'fixed' && tiles[label?.mergedFamily];
     if (merged?.actorPath) {
       ctx.filter = 'grayscale(1)';

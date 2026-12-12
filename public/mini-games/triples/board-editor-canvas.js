@@ -12,7 +12,6 @@ function mountBoardEditorCanvas(board) {
   let frame = null;
   let eyeTimer;
   const holeOpenTimes = new WeakMap();
-  const filledPictures = new Map();
   const holeSinkDuration = 550;
   const holeReplayDelay = 2000;
   let holeReplayTimer;
@@ -30,11 +29,11 @@ function mountBoardEditorCanvas(board) {
   const mainBoard = document.body.classList.contains('main-canvas-board');
   const gemImage = mainBoard ? loadBoardImage('gem.png') : null;
 
-  function drawContainedImage(image, x, y, width, height, tint, outlined) {
+  function drawContainedImage(image, x, y, width, height, outlined) {
     const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
     const imageWidth = image.naturalWidth * scale;
     const imageHeight = image.naturalHeight * scale;
-    drawTileArtwork(context, tintTileImage(image, tint), x + (width - imageWidth) / 2, y + (height - imageHeight) / 2,
+    drawTileArtwork(context, image, x + (width - imageWidth) / 2, y + (height - imageHeight) / 2,
       imageWidth, imageHeight, outlined);
   }
 
@@ -293,12 +292,6 @@ function mountBoardEditorCanvas(board) {
           const color = topStyle.backgroundColor;
           const radius = round ? tileWidth / 2 : parseFloat(topStyle.borderTopLeftRadius) || 0;
           const highlight = isCell && element.matches('.partner, .drag-family, .drag-source, [aria-pressed="true"]');
-          const filledPath = picture?.dataset.filledPath;
-          if (filledPath && !filledPictures.has(filledPath)) {
-            filledPictures.set(filledPath, loadBoardImage(filledPath));
-          }
-          const filled = filledPictures.get(filledPath);
-          const artwork = filled?.complete && filled.naturalWidth ? filled : picture;
 
           context.save();
           context.translate(x + rect.width / 2, y + rect.height / 2);
@@ -337,12 +330,12 @@ function mountBoardEditorCanvas(board) {
             context.globalAlpha *= .7;
             context.scale(.5, .5);
           }
-          if (artwork?.complete && artwork.naturalWidth) {
+          if (picture?.complete && picture.naturalWidth) {
             context.beginPath();
             context.roundRect(-tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight, radius);
             context.clip();
-            drawContainedImage(artwork, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight,
-              artwork === picture ? picture.dataset.idleTint : undefined, linesMode && highlight);
+            drawContainedImage(picture, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight,
+              linesMode && highlight);
           }
           context.restore();
         }
